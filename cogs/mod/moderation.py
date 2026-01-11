@@ -1,143 +1,86 @@
 import discord
 from discord.ext import commands, tasks
-from services.permissions.access import is_server_mod_or_admin
-import json
-import time
 import asyncio
-from datetime import datetime, timedelta, timezone
+from typing import Optional
 
-class Moderation(commands.Cog, name="Moderation"):
-    def __init__(self, bot: commands.Bot):
+# Import sub-cogs
+from .dm_tool import DMTool
+from .editable_posts import EditablePosts
+from .reactrole.core import ReactRole
+from .logging import Logging
+# Note: The main Moderation commands (nuke, purge) and listeners are now directly in this main cog.
+
+class Moderation(commands.Cog):
+    def __init__(self, bot: discord.Bot):
         self.bot = bot
         self.spam_tracker = {}
-        with open("config/bot_config.json", "r") as f:
-            self.config = json.load(f)
+        # We can load bot_config if needed, but tasks like kick_lurkers are removed for now.
 
-    def cog_unload(self):
-        self.kick_lurkers.cancel()
+    # --- Slash Command Group ---
+    mod = discord.SlashCommandGroup(
+        "mod", 
+        "Moderation commands for server management.",
+        default_member_permissions=discord.Permissions(manage_messages=True)
+    )
 
-    @tasks.loop(minutes=420)
-    async def kick_lurkers(self):
-        await self.bot.wait_until_ready() # Wait until the bot is ready
-        guild = self.bot.get_guild(self.config.get("GUILD_ID_TO_MONITOR"))
-
-        if not guild:
-            print(f"⚠️ Could not find server with ID {self.config.get('GUILD_ID_TO_MONITOR')}. Check your ID.")
-            return
-
-        threshold = datetime.now(timezone.utc) - timedelta(hours=24)
-
-        for member in guild.members:
-            if member.bot:
-                continue
-
-            if member.guild_permissions.administrator:
-                continue
-
-            if len(member.roles) > 1:
-                continue
-
-            if member.joined_at and member.joined_at < threshold:
-                try:
-                    await member.kick(reason="Lurked for 24h without verification.")
-                    print(f"🥾 Kicked {member.name} (No roles, >24h tenure).")
-                except discord.Forbidden:
-                    print(f"❌ Tried to kick {member.name} but missed (Permission Error).")
-
-    @commands.Cog.listener()
-    async def on_ready(self):
-        print("Moderation cog ready.")
-        if not self.kick_lurkers.is_running():
-            self.kick_lurkers.start()
-            print("Kick Lurkers task started.")
-
-    @commands.Cog.listener()
-    async def on_message(self, message: discord.Message):
-        if message.author.bot:
-            return
-
-        author_id = message.author.id
-        current_time = time.time()
-
-        if author_id not in self.spam_tracker:
-            self.spam_tracker[author_id] = []
-
-        self.spam_tracker[author_id] = [t for t in self.spam_tracker[author_id] if current_time - t < 5]
-        self.spam_tracker[author_id].append(current_time)
-
-        if len(self.spam_tracker[author_id]) > 5:
-            try:
-                await message.delete()
-            except discord.Forbidden:
-                pass
-            await message.channel.send(
-                f"{message.author.mention} You're typing faster than you're thinking. Slow down."
-            )
-            return
+    @mod.command(name="nuke", description="Deletes a specified number of messages from a user.")
+    @commands.check(is_server_mod_or_admin_slash) # Assuming a slash-compatible check
+    async def nuke_user(self, ctx: discord.ApplicationContext,
+                        user: discord.Option(discord.Member, "The user whose messages to delete."),
+                        amount: discord.Option(int, "Number of messages to check.", default=100)):
+        await ctx.defer(ephemeral=True)
         
-        # This is important to allow commands to be processed
-        await self.bot.process_commands(message)
-
-
-    @commands.Cog.listener()
-    async def on_member_join(self, member):
-        await asyncio.sleep(1)
-        channel = member.guild.get_channel(self.config.get("WELCOME_CHANNEL_ID"))
-
-        if channel:
-            await channel.send(
-                f"Welcome to ** ●○〖U̷n̷s̷t̷a̷b̷l̷e̷ ̷D̷i̷f̷f̷u̷s̷i̷o̷n̷〗○● **{member.mention}.\\n"
-                "Read <#1454217418158243982> and react at <#1454217612899782719> to unlock the server.\\n\\n"
-                "This server is for people who actually touch the tools instead of just talking about them.\\n"
-                "We post real outputs, real prompts, real mistakes, and the occasional accident that teaches you more than a perfect render ever could. No hype.\\n\\n"
-                "KatBot (that's me!), the server owner’s AI, hangs out here too.\\n"
-                "To summon me in any channel, just mention me! <@KatBot#1991>\\n\\n"
-                "There’s general chat, voice channels, and multiple Cat Spawn bot zones because chaos needs enrichment.\\n\\n"
-                "If you’re into AI that mostly works, occasionally breaks in interesting ways, and a community that treats experimentation like practice instead  of magic... you're in the right place.\\n"
-                "Nothing is guaranteed. That’s the fun part."
-            )
-    
-    @commands.command(name="nuke")
-    @commands.check(lambda ctx: isinstance(ctx.author, discord.Member) and is_server_mod_or_admin(ctx.author, ctx.cog.bot.owner_id))
-    async def nuke_user(self, ctx: commands.Context, member: discord.Member, amount: int = 100):
-        """Deletes a specified number of messages from a user."""
-        if amount <= 0:
-            await ctx.send("If you don't want to delete anything, stop wasting my time. 🙄", delete_after=5)
-            return
-
         def is_target(m: discord.Message) -> bool:
-            return m.author == member
+            return m.author.id == user.id
 
         deleted = await ctx.channel.purge(limit=amount, check=is_target)
-        await ctx.send(
-            f"Nuked {len(deleted)} messages from {member.display_name}. ☢️",
-            delete_after=5,
-        )
+        await ctx.followup.send(f"☢️ Nuked {len(deleted)} messages from {user.display_name}.", ephemeral=True)
 
-    @commands.command(name="purge")
-    @commands.check(lambda ctx: isinstance(ctx.author, discord.Member) and is_server_mod_or_admin(ctx.author, ctx.cog.bot.owner_id))
-    async def purge(self, ctx: commands.Context, amount: int):
-        """Deletes a specified number of messages from the channel."""
+    @mod.command(name="purge", description="Deletes a specified number of messages from the channel.")
+    @commands.check(is_server_mod_or_admin_slash)
+    async def purge(self, ctx: discord.ApplicationContext,
+                    amount: discord.Option(int, "Number of messages to delete.")):
         if amount <= 0:
-            await ctx.send("Give me a real number. I can't delete nothing. 🙄", delete_after=5)
+            await ctx.respond("Please provide a number greater than 0.", ephemeral=True)
             return
+            
+        await ctx.defer(ephemeral=True)
+        deleted = await ctx.channel.purge(limit=amount)
+        await ctx.followup.send(f"🧹 Purged {len(deleted)} messages.", ephemeral=True)
 
-        deleted = await ctx.channel.purge(limit=amount + 1)
-        await ctx.send(f"Purged {len(deleted) - 1} messages. 🧹", delete_after=5)
+    # --- Event Listeners (like anti-spam) ---
+    # on_message listener removed for slash command conversion
 
-    # ---------- ERRORS ----------
-    @nuke_user.error
-    async def nuke_error(self, ctx: commands.Context, error):
-        if isinstance(error, commands.CheckFailure):
-            await ctx.send("No nuke clearance. 🖕", delete_after=5)
-        elif isinstance(error, commands.MemberNotFound):
-            await ctx.send("Mention a real user.", delete_after=5)
+# --- Helper functions for permissions (must be defined outside the class) ---
+async def is_server_mod_or_admin_slash(ctx: discord.ApplicationContext) -> bool:
+    # In ApplicationContext, author is the user/member object directly.
+    # owner_id needs to be accessible, maybe passed during init or attached to bot.
+    owner_id = ctx.bot.owner_id if hasattr(ctx.bot, 'owner_id') else None # Fallback
+    
+    # Check if we're in a guild context
+    if not isinstance(ctx.author, discord.Member):
+        return False # Or check if it's the owner for DMs
 
-    @purge.error
-    async def purge_error(self, ctx: commands.Context, error):
-        if isinstance(error, commands.CheckFailure):
-            await ctx.send("No purge clearance. 🖕", delete_after=5)
+    # Check if the user is the bot owner
+    if ctx.author.id == owner_id:
+        return True
+    
+    # Check for server owner or administrator permission
+    if ctx.author.guild_permissions.administrator or ctx.author.id == ctx.guild.owner_id:
+        return True
+
+    # Check for a "Mod" or "Admin" role (case-insensitive)
+    mod_roles = [role for role in ctx.author.roles if role.name.lower() in ("mod", "admin")]
+    return len(mod_roles) > 0
 
 
-async def setup(bot: commands.Bot):
+# --- Setup Function ---
+async def setup(bot: discord.Bot):
+    # This main cog contains the core mod commands now
     await bot.add_cog(Moderation(bot))
+    
+    # Load other related cogs
+    await bot.add_cog(DMTool(bot))
+    await bot.add_cog(EditablePosts(bot))
+    await bot.add_cog(ReactRole(bot))
+    await bot.add_cog(Logging(bot))

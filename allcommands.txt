@@ -1,0 +1,81 @@
+# KatBot Command List (All Commands)
+# Prefix: !k
+
+---
+## General & Fun Commands
+---
+- !k inspire
+  - Gets a random inspire prompt.
+
+---
+## Art Commands
+---
+- !k art <prompt>
+  - Generates an image based on the provided prompt.
+
+- !k art_edit <prompt>
+  - Edits an attached or replied-to image based on the prompt.
+
+---
+## Witchcraft Commands
+---
+- !k witchcraft
+  - Displays the list of witchcraft commands.
+
+- !k tarot [question]
+  - Pulls a random tarot card.
+
+- !k yesno [question]
+  - Gives a yes/no/maybe style answer.
+
+- !k sigil [intent]
+  - Provides a focus for creating a sigil.
+
+- !k ground
+  - Gives a simple grounding exercise.
+
+---
+## Moderation & Utility Commands
+---
+- !k nuke <@user> [amount]
+  - Deletes a specified number of messages from a user. (Mod/Admin Only)
+
+- !k purge <amount>
+  - Deletes a specified number of messages from the channel. (Mod/Admin Only)
+
+- !k dm_user <@user> [embed: true/false] <message>
+  - Sends a DM to a user as the bot. Defaults to plain text. (Mod/Admin Only)
+
+- !k editableposts (or !kep)
+  - Group command for creating and managing editable posts. (Admin Only)
+  - !kep create <#channel> [is_embed: true/false] [title "Title"] <content>
+  - !kep edit <message_link_or_id> <new_content>
+  - !kep title <message_link_or_id> <new_title> (Embeds only)
+  - !kep remove <message_link_or_id>
+  - !kep list
+
+- !k reactrole (or !krr)
+  - Group command for managing reaction roles. (Admin Only)
+  - !krr add <msg_link|id> <@role> <custom_id> <emoji|None> <style_num> <label>
+  - !krr remove <msg_link|id> <custom_id>
+
+- !k setlogchannel <#channel>
+  - Sets the channel for server logging. (Admin Only)
+
+---
+## Owner Commands (These are hidden from regular users)
+---
+- !k shutdown
+  - Shuts down the bot.
+
+- !k reload
+  - Reloads all cogs.
+
+- !k at <message>
+  - Sends a message as the bot in the current channel.
+
+- !k atreply <message>
+  - Replies to a message as the bot.
+
+- !k inspire_reset
+  - Resets the inspire prompt generator.
