@@ -1,43 +1,113 @@
 import discord
 from discord.ext import commands
-from typing import Optional
+from typing import Optional, Dict
 
 from services.storage.json_store import JsonStore
 from .models import ButtonConfig, RRMConfig
 from .views import RoleView
-from .moderation import is_server_mod_or_admin_slash 
+from services.permissions.checks import is_server_mod_or_admin
 
 class ReactRole(commands.Cog):
-    def __init__(self, bot: discord.Bot):
+    def __init__(self, bot: commands.Bot):
         self.bot = bot
-        # ... (rest of __init__ logic is fine)
-    
-    rr_group = discord.SlashCommandGroup(
-        "reactrole", 
-        "Commands for managing reaction role messages.",
-        default_member_permissions=discord.Permissions(administrator=True)
-    )
+        self.store = JsonStore("react_role.json")
 
-    @rr_group.command(name="add", description="Add a react role button to a message.")
-    async def rr_add(self, ctx: discord.ApplicationContext,
-                     message_id: discord.Option(str, "The ID of the message to add the button to."),
-                     role: discord.Option(discord.Role, "The role to assign."),
-                     custom_id: discord.Option(str, "A unique ID for this button."),
-                     label: discord.Option(str, "The text to display on the button."),
-                     emoji: discord.Option(str, "The emoji for the button.", required=False),
-                     style: discord.Option(int, "The button style (1-4).", default=2, choices=[1, 2, 3, 4])):
+    @commands.group(name="rr", invoke_without_command=True)
+    @commands.check(is_server_mod_or_admin)
+    async def rr(self, ctx: commands.Context):
+        """Commands for managing reaction role messages."""
+        await ctx.send_help(ctx.command)
+
+    @rr.command(name="add")
+    @commands.check(is_server_mod_or_admin)
+    async def rr_add(self, ctx: commands.Context, message_id: str, role: discord.Role, custom_id: str, label: str, emoji: str = None, style: int = 2):
+        """Add a react role button to a message. Usage: !k rr add <msg_id> <role> <custom_id> "Label" [emoji] [style]"""
+        # Handle message link
+        if "/" in message_id:
+            message_id = message_id.split("/")[-1]
+
+        # Fetch message to ensure it exists and we can edit it
+        try:
+            msg = await ctx.channel.fetch_message(int(message_id))
+        except discord.NotFound:
+            await ctx.send("❌ Message not found in this channel.")
+            return
+        except ValueError:
+            await ctx.send("❌ Invalid message ID.")
+            return
+
+        if msg.author != ctx.bot.user:
+            await ctx.send("❌ I can only add buttons to my own messages.")
+            return
+
+        # Prepare config
+        config_key = str(message_id)
+        current_config: RRMConfig = self.store.get(config_key)
         
-        await ctx.defer(ephemeral=True)
-        # ... (logic for adding a button) ...
-        await ctx.followup.send("✅ Button added.", ephemeral=True)
+        if not current_config:
+            current_config = {
+                "guild": ctx.guild.id,
+                "channel": ctx.channel.id,
+                "message": int(message_id),
+                "buttons": []
+            }
+        
+        new_button: ButtonConfig = {
+            "role": role.id,
+            "custom_id": custom_id,
+            "label": label,
+            "emoji": emoji,
+            "style": style,
+            "message": int(message_id),
+            "guild": ctx.guild.id,
+            "channel": ctx.channel.id
+        }
+        
+        # Check for duplicates
+        if any(b["custom_id"] == custom_id for b in current_config["buttons"]):
+            await ctx.send(f"❌ A button with ID '{custom_id}' already exists on this message.")
+            return
 
-    @rr_group.command(name="remove", description="Remove a button from a reactrole message.")
-    async def rr_remove(self, ctx: discord.ApplicationContext,
-                      message_id: discord.Option(str, "The ID of the message."),
-                      custom_id: discord.Option(str, "The unique ID of the button to remove.")):
-        await ctx.defer(ephemeral=True)
-        # ... (logic for removing a button) ...
-        await ctx.followup.send("✅ Button removed.", ephemeral=True)
+        current_config["buttons"].append(new_button)
+        self.store.set(config_key, current_config)
 
-async def setup(bot: discord.Bot):
-    pass # Part of moderation cog bundle
+        # Update View
+        view = RoleView(self.bot, current_config)
+        await msg.edit(view=view)
+        await ctx.send(f"✅ Added button for {role.name} to message.")
+
+    @rr.command(name="remove")
+    @commands.check(is_server_mod_or_admin)
+    async def rr_remove(self, ctx: commands.Context, message_id: str, custom_id: str):
+        """Remove a button from a reactrole message."""
+        if "/" in message_id:
+            message_id = message_id.split("/")[-1]
+
+        config_key = str(message_id)
+        current_config: RRMConfig = self.store.get(config_key)
+        
+        if not current_config:
+            await ctx.send("❌ No react role config found for this message.")
+            return
+
+        # Filter out the button
+        original_count = len(current_config["buttons"])
+        current_config["buttons"] = [b for b in current_config["buttons"] if b["custom_id"] != custom_id]
+        
+        if len(current_config["buttons"]) == original_count:
+            await ctx.send(f"❌ Button with ID '{custom_id}' not found.")
+            return
+
+        self.store.set(config_key, current_config)
+        
+        # Update View
+        try:
+            msg = await ctx.channel.fetch_message(int(message_id))
+            view = RoleView(self.bot, current_config)
+            await msg.edit(view=view)
+            await ctx.send(f"✅ Removed button '{custom_id}'.")
+        except discord.NotFound:
+            await ctx.send("✅ Removed from config, but message was not found (maybe deleted?).")
+
+async def setup(bot: commands.Bot):
+    pass

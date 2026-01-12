@@ -18,37 +18,26 @@ INTENTS = discord.Intents.default()
 INTENTS.message_content = True
 INTENTS.members = True
 
+# --- Bot Class with Setup Hook ---
+class MyBot(commands.Bot):
+    async def setup_hook(self):
+        cogs_to_load = [
+            'cogs.core',
+            'cogs.ai.ai_brain',
+            'cogs.art.art',
+            'cogs.misc.witchcraft',
+            'cogs.mod.moderation',
+            'cogs.owner.owner'
+        ]
+        for cog in cogs_to_load:
+            try:
+                await self.load_extension(cog)
+                print(f"✅ Loaded {cog}")
+            except Exception as e:
+                print(f"⚠️  Could not load {cog}: {e}")
+
 # --- Bot Instance ---
-# Reverting to a prefix-based bot
-bot = commands.Bot(command_prefix="!k", intents=INTENTS)
-
-# --- Event: On Ready ---
-@bot.event
-async def on_ready():
-    print(f"✅ Logged in as {bot.user}")
-    print("🤖 Bot is ready and listening for !k commands.")
-
-# --- Ping Command ---
-@bot.command(name="ping")
-async def ping(ctx: commands.Context):
-    await ctx.send("Pong!")
-
-# --- Cog Loading ---
-cogs_to_load = [
-    'cogs.core',
-    'cogs.ai.ai_brain',
-    'cogs.art.art',
-    'cogs.misc.witchcraft',
-    'cogs.mod.moderation',
-    'cogs.owner.owner'
-]
-
-for cog in cogs_to_load:
-    try:
-        bot.load_extension(cog)
-        print(f"✅ Loaded {cog}")
-    except Exception as e:
-        print(f"⚠️  Could not load {cog}: {e}")
+bot = MyBot(command_prefix="!k", intents=INTENTS)
 
 # --- Main Execution ---
 if __name__ == "__main__":
