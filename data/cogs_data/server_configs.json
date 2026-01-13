@@ -1,5 +1,9 @@
 {
   "1454204272366325925": {
-    "logging_channel": 1454592956223979582
+    "logging_channel": 1454592956223979582,
+    "welcome_channel": 1454217169729487012,
+    "verification_enabled": true,
+    "verification_grace_period": 1440,
+    "welcome_message": "Hey {member.mention}! Welcome to {server.name}! Head to <#1454217612899782719> to open up the rest of the server. Introduce yourself in <#1456463174860541982>. And check out our latest announcements in <#1454217850305908910> !"
   }
 }

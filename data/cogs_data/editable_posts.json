@@ -3,5 +3,15 @@
     "editable": true,
     "channel": 1456463174860541982,
     "guild": 1454204272366325925
+  },
+  "1460500975696740395": {
+    "channel_id": 1454217850305908910,
+    "editable": true,
+    "type": "text"
+  },
+  "1460502287829962885": {
+    "channel_id": 1454217850305908910,
+    "editable": true,
+    "type": "text"
   }
 }

@@ -4,6 +4,9 @@
 ---
 ## General & Fun Commands
 ---
+- !k help
+  - Displays the bot's command list.
+
 - !k inspire
   - Gets a random inspire prompt.
 
@@ -60,3 +63,18 @@
 
 - !k setlogchannel <#channel>
   - Sets the channel for server logging. (Admin Only)
+
+- !k setwelcomechannel <#channel>
+  - Sets the channel for welcome messages. (Admin Only)
+
+- !k setwelcomemessage <message>
+  - Sets the welcome message. Supports {member.mention}, {member.name}, {server.name}. (Admin Only)
+
+- !k welcometest
+  - Sends a test welcome message to the configured channel. (Admin Only)
+
+- !k enableverification [grace_period]
+  - Enables auto-kick for unverified members. Default grace period is 1440 mins (24h). (Admin Only)
+
+- !k disableverification
+  - Disables auto-kick for unverified members. (Admin Only)

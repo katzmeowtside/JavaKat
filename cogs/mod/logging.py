@@ -79,7 +79,22 @@ class Logging(commands.Cog):
 
     @commands.Cog.listener()
     async def on_member_remove(self, member: discord.Member):
+        # Default message
         log_msg = f"📤 **Member Left**: {member.mention} (`{member.id}`)"
+        
+        # Check audit logs for kick
+        try:
+            async for entry in member.guild.audit_logs(limit=1, action=discord.AuditLogAction.kick):
+                if entry.target.id == member.id:
+                    # Check if the kick happened recently (e.g., within last 5 seconds)
+                    # This is a heuristic; audit log times are UTC.
+                    # Simple check: if the entry is very new.
+                    # For now, we'll just log it if we find a matching entry.
+                    log_msg = f"🥾 **Member Kicked**: {member.mention} (`{member.id}`) by {entry.user.mention}"
+                    break
+        except (discord.Forbidden, discord.HTTPException):
+            pass
+
         await self._send_log(member.guild.id, log_msg)
 
     @commands.Cog.listener()
@@ -91,6 +106,23 @@ class Logging(commands.Cog):
     async def on_member_unban(self, guild: discord.Guild, user: discord.User):
         log_msg = f"🔓 **Member Unbanned**: {user.mention} (`{user.id}`)"
         await self._send_log(guild.id, log_msg)
+
+    @commands.Cog.listener()
+    async def on_guild_channel_pins_update(self, channel: discord.abc.GuildChannel, last_pin: Optional[datetime]):
+        if not channel.guild:
+            return
+        # It's hard to get the exact pinner without audit logs, but we can log that pins changed.
+        log_msg = f"📌 **Pins Updated** in {channel.mention} at {last_pin or 'Unknown time'}"
+        await self._send_log(channel.guild.id, log_msg)
+
+    @commands.Cog.listener()
+    async def on_member_update(self, before: discord.Member, after: discord.Member):
+        if before.timed_out_until != after.timed_out_until:
+            if after.timed_out_until:
+                log_msg = f"🔇 **Member Timed Out**: {after.mention} until {after.timed_out_until}"
+            else:
+                log_msg = f"🔊 **Member Timeout Removed**: {after.mention}"
+            await self._send_log(after.guild.id, log_msg)
 
 
 async def setup(bot: commands.Bot):

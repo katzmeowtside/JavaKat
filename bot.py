@@ -37,7 +37,7 @@ class MyBot(commands.Bot):
                 print(f"⚠️  Could not load {cog}: {e}")
 
 # --- Bot Instance ---
-bot = MyBot(command_prefix="!k", intents=INTENTS)
+bot = MyBot(command_prefix="!k", intents=INTENTS, help_command=None)
 
 # --- Main Execution ---
 if __name__ == "__main__":

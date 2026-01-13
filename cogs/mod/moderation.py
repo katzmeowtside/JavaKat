@@ -8,6 +8,8 @@ from .dm_tool import DMTool
 from .editable_posts import EditablePosts
 from .reactrole.core import ReactRole
 from .logging import Logging
+from .welcome import Welcome
+from .verification import Verification
 
 from services.permissions.checks import is_server_mod_or_admin
 
@@ -53,3 +55,5 @@ async def setup(bot: commands.Bot):
     await bot.add_cog(EditablePosts(bot))
     await bot.add_cog(ReactRole(bot))
     await bot.add_cog(Logging(bot))
+    await bot.add_cog(Welcome(bot))
+    await bot.add_cog(Verification(bot))
