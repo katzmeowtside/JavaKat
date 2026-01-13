@@ -43,14 +43,13 @@
 - !k purge <amount>
   - Deletes a specified number of messages from the channel. (Mod/Admin Only)
 
-- !k dm_user <@user> [embed: true/false] <message>
-  - Sends a DM to a user as the bot. Defaults to plain text. (Mod/Admin Only)
+- !k dm_user <@user> <message>
+  - Sends a DM to a user as the bot. (Mod/Admin Only)
 
 - !k editableposts (or !kep)
   - Group command for creating and managing editable posts. (Admin Only)
-  - !kep create <#channel> [is_embed: true/false] [title "Title"] <content>
+  - !kep create <content>
   - !kep edit <message_link_or_id> <new_content>
-  - !kep title <message_link_or_id> <new_title> (Embeds only)
   - !kep remove <message_link_or_id>
   - !kep list
 

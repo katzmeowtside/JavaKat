@@ -10,6 +10,7 @@ from discord.ext import commands
 
 from services.OpenAI.client import get_openai_client, get_katbot_image_edit_model
 from services.OpenAI.openai_images import generate_image_file_service
+from services.permissions.paywall import check_paywall, record_usage
 
 _openai_client = get_openai_client()
 KATBOT_IMAGE_EDIT_MODEL = get_katbot_image_edit_model()
@@ -34,22 +35,73 @@ class ArtCog(commands.Cog, name="Art"):
             await ctx.reply("You need to provide a prompt to generate an image.")
             return
 
+        # Paywall Check: Usage quota
+        allowed, reason = await check_paywall(ctx, "art")
+        if not allowed:
+            await ctx.reply(f"🛑 {reason}")
+            return
+            
+        # Paywall Check: Detailed prompts
+        if len(prompt.strip()) > 400:
+            allowed, reason = await check_paywall(ctx, "detailed_prompts")
+            if not allowed:
+                await ctx.reply(f"🛑 {reason} (Prompt too long for free tier)")
+                return
+
         async with ctx.typing():
             try:
                 img_file = await generate_image_file_service(_openai_client, self.image_lock, KATBOT_IMAGE_EDIT_MODEL, prompt.strip())
+                record_usage(ctx.author.id, "art")
                 await ctx.reply(f"**Prompt:** {prompt.strip()}", file=img_file)
             except Exception as e:
                 await ctx.reply(f"❌ Art generation failed: `{type(e).__name__}: {e}`")
 
+    @art_group.command(name="batch")
+    async def art_batch(self, ctx: commands.Context, count: int, *, prompt: str):
+        """Generates multiple images at once. Max 4. (Requires s̷c̷r̷a̷p̷y̷a̷r̷d̷ 🛠️)"""
+        # Feature check
+        allowed, reason = await check_paywall(ctx, "creator_features")
+        if not allowed:
+            await ctx.reply(f"🛑 {reason}")
+            return
+
+        if count < 1 or count > 4:
+            await ctx.reply("Batch count must be between 1 and 4.")
+            return
+
+        # Quota check (check if they have enough left for the whole batch)
+        for _ in range(count):
+            allowed, reason = await check_paywall(ctx, "art")
+            if not allowed:
+                await ctx.reply(f"🛑 Not enough daily quota for a batch of {count}. {reason}")
+                return
+
+        await ctx.reply(f"🎨 Starting batch generation of {count} images...")
+        
+        for i in range(count):
+            async with ctx.typing():
+                try:
+                    img_file = await generate_image_file_service(_openai_client, self.image_lock, KATBOT_IMAGE_EDIT_MODEL, prompt.strip())
+                    record_usage(ctx.author.id, "art")
+                    await ctx.reply(f"**Batch {i+1}/{count}:** {prompt.strip()}", file=img_file)
+                except Exception as e:
+                    await ctx.reply(f"❌ Batch item {i+1} failed: `{type(e).__name__}: {e}`")
+
     @art_group.command(name="edit")
-    async def art_edit(self, ctx: commands.Context, *, prompt: str):
-        """Edits an attached image based on the prompt. Attach an image to your message!"""
+    async def art_edit(self, ctx: commands.Context, level: int = 1, *, prompt: str = None):
+        """Edits an attached image. Usage: !k art edit [level 1-10] <prompt>"""
         if _openai_client is None:
             await ctx.reply("The OpenAI API key is missing. This command is disabled.")
             return
             
         if not prompt or not prompt.strip():
             await ctx.reply("You need to provide a prompt to edit the image.")
+            return
+
+        # Paywall Check: Usage and Level
+        allowed, reason = await check_paywall(ctx, "art_edit", edit_level=level)
+        if not allowed:
+            await ctx.reply(f"🛑 {reason}")
             return
 
         if not ctx.message.attachments:
@@ -71,6 +123,12 @@ class ArtCog(commands.Cog, name="Art"):
                     elif lower.endswith(".webp"):
                         suffix = ".webp"
 
+                # Prompt modification based on level if you want to actually use it
+                # For now we just use it for gating.
+                final_prompt = prompt.strip()
+                if level > 5:
+                    final_prompt += " --high-detail --precision"
+
                 with tempfile.NamedTemporaryFile(delete=True, suffix=suffix) as tmp:
                     tmp.write(image_bytes)
                     tmp.flush()
@@ -79,19 +137,26 @@ class ArtCog(commands.Cog, name="Art"):
                         result = await _openai_client.images.edit(
                             model=KATBOT_IMAGE_EDIT_MODEL,
                             image=f,
-                            prompt=prompt.strip(),
+                            prompt=final_prompt,
                             n=1,
-                            size="1024x1024", # Specify a valid size
+                            size="1024x1024", 
                         )
                 
                 # The API returns b64_json, so we decode it
                 if result.data[0].b64_json:
                     out_bytes = base64.b64decode(result.data[0].b64_json)
                     output_file = discord.File(BytesIO(out_bytes), filename="art_edit.png")
-                    await ctx.reply(f"**Edit Prompt:** {prompt.strip()}", file=output_file)
+                    # Usage recording
+                    record_usage(ctx.author.id, "art")
+                    if level in range(7, 11):
+                        record_usage(ctx.author.id, "high_edit")
+                    await ctx.reply(f"**Edit Level {level}:** {prompt.strip()}", file=output_file)
                 else:
-                    # Fallback in case the API returns a URL
-                    await ctx.reply("Image edit complete, but could not retrieve image data directly. Here is the URL instead:\n" + result.data[0].url)
+                    # Fallback
+                    record_usage(ctx.author.id, "art")
+                    if level in range(7, 11):
+                        record_usage(ctx.author.id, "high_edit")
+                    await ctx.reply(f"**Edit Level {level} complete:**\n" + result.data[0].url)
 
             except Exception as e:
                 await ctx.reply(f"❌ Art edit failed: `{type(e).__name__}: {e}`")

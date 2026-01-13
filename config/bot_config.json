@@ -1,4 +1,27 @@
 {
   "WELCOME_CHANNEL_ID": 1454217169729487012,
-  "GUILD_ID_TO_MONITOR": 1454204272366325925
+  "GUILD_ID_TO_MONITOR": 1454204272366325925,
+  "ROLES": {
+    "allowed": 1454297783539470490,
+    "awake": 1454298685268557958,
+    "glitch": 1454298899312283668,
+    "prompter": 1454298967381905441,
+    "renderer": 1454298113744572620,
+    "overdrive": 1458216145336139963,
+    "witch": 1454298259425198152,
+    "scrapyard": 1458268396419551263,
+    "pullstrings": 1458268488299974854
+  },
+  "BASE_LIMITS": {
+    "allowed": {
+      "chat": 20,
+      "art": 3,
+      "high_edit": 1
+    }
+  },
+  "BONUSES": {
+    "glitch": { "art": 10, "chat": 100 },
+    "renderer": { "art": 15 },
+    "overdrive": { "art": 30, "high_edit": 999 }
+  }
 }

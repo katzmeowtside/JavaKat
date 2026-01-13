@@ -17,6 +17,7 @@ from services.ai.engine import get_creator_id, get_text_model, get_temperature, 
 from services.ai.memory_store import MemoryStore
 from services.ai.prompt_builder import convo_key, strip_bot_mentions, pick_meow, build_user_content
 from services.discord_utils import send_large_message_service
+from services.permissions.paywall import check_paywall, record_usage, get_user_capabilities
 
 
 # --- CONFIGURATION (loaded from services) ---
@@ -61,6 +62,12 @@ class AIBrain(commands.Cog):
         content_text = strip_bot_mentions(message.content, bot_id)
         if not content_text and not message.attachments:
             return
+            
+        if len(content_text) > 400:
+            allowed, reason = await check_paywall(message, "detailed_prompts")
+            if not allowed:
+                await message.reply(f"🛑 {reason} (Prompt too long for free tier)")
+                return
 
         # ----- AI CHAT ONLY BELOW THIS LINE -----
 
@@ -68,6 +75,17 @@ class AIBrain(commands.Cog):
         guild_id_str = str(message.guild.id) if message.guild else "dm"
 
         current_prompt = get_system_prompt()
+
+        # Get capabilities for personality and features
+        caps = await get_user_capabilities(message.author)
+
+        if "personality_flavor" in caps["features"]:
+            current_prompt += (
+                "\n\n🔮 WITCH MODE ACTIVE:\n"
+                "The user has the Witch role. Lean harder into occult themes, tarot symbolism, "
+                "lore, and ritualistic language where appropriate. Be a bit more mystical "
+                "while keeping your sharp Katbot edge.\n"
+            )
 
         local_rules = self.memory_store.get_server_protocol(guild_id_str)
         current_prompt += f"\n\n🏛️ CURRENT SERVER PROTOCOL:\n{local_rules}\n"
@@ -104,11 +122,14 @@ class AIBrain(commands.Cog):
                 )
 
             reply = resp.choices[0].message.content or ""
+            
+            # (Chat usage recording removed as per 'do not paywall general chat' request)
+            # record_usage(message.author.id, "chat")
 
-            mems = re.findall(r"[MEMORY:\s*(.*?)]", reply)
+            mems = re.findall(r"\[MEMORY:\s*(.*?)\]", reply)
             for m in mems:
                 self.memory_store.save_personal_memory(str(message.author.id), m.strip())
-            reply = re.sub(r"[MEMORY:.*?]", "", reply).strip()
+            reply = re.sub(r"\[MEMORY:.*?\]", "", reply).strip()
 
             if "meow" in content_text.lower() and not any(
                 x in reply.lower() for x in ["meow", "mrrp", "mrow"]
@@ -124,6 +145,53 @@ class AIBrain(commands.Cog):
             print(f"Chat Error: {e}")
             await message.reply(f"System crash: {e} 💀")
 
+    @commands.command(name="redo")
+    async def redo(self, ctx: commands.Context):
+        """Re-generates the last AI response. (Requires p̷u̷l̷l̷s̷t̷r̷i̷n̷g̷s̷ 🧠)"""
+        allowed, reason = await check_paywall(ctx, "memory_control")
+        if not allowed:
+            await ctx.reply(f"🛑 {reason}")
+            return
+
+        key = convo_key(ctx.message)
+        hist = self.history[key]
+        if len(hist) < 2:
+            await ctx.reply("Nothing to redo.")
+            return
+
+        # Remove the last assistant message
+        if hist[-1]["role"] == "assistant":
+            hist.pop()
+        
+        # Now the last message is the user message. 
+        # We trigger on_message again by spoofing a message or just calling a helper.
+        # Simplest: remove it, then re-send it.
+        last_user_msg = hist.pop()
+        
+        # Re-inject it and trigger
+        ctx.message.content = last_user_msg["content"]
+        await self.on_message(ctx.message)
+
+    @commands.command(name="rewind")
+    async def rewind(self, ctx: commands.Context, turns: int = 1):
+        """Removes the last X turns from conversation history. (Requires p̷u̷l̷l̷s̷t̷r̷i̷n̷g̷s̷ 🧠)"""
+        allowed, reason = await check_paywall(ctx, "memory_control")
+        if not allowed:
+            await ctx.reply(f"🛑 {reason}")
+            return
+
+        key = convo_key(ctx.message)
+        hist = self.history[key]
+        
+        removed = 0
+        for _ in range(turns * 2): # Each turn is 2 messages (user + assistant)
+            if hist:
+                hist.pop()
+                removed += 1
+            else:
+                break
+        
+        await ctx.reply(f"⏪ Rewound {removed // 2} turns.")
 
 async def setup(bot: commands.Bot):
     await bot.add_cog(AIBrain(bot))

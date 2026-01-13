@@ -10,7 +10,7 @@ class Logging(commands.Cog):
         self.config_store = JsonStore("server_configs.json")
         print("✅ Logging cog loaded.")
 
-    async def _send_log(self, guild_id: int, embed: discord.Embed):
+    async def _send_log(self, guild_id: int, message: str):
         guild_config = self.config_store.get(str(guild_id))
         if not guild_config or "logging_channel" not in guild_config:
             return
@@ -20,7 +20,7 @@ class Logging(commands.Cog):
 
         if log_channel:
             try:
-                await log_channel.send(embed=embed)
+                await log_channel.send(message)
             except (discord.Forbidden, discord.HTTPException) as e:
                 print(f"Error sending log to channel {log_channel_id}: {e}")
 
@@ -45,88 +45,52 @@ class Logging(commands.Cog):
         if message.author.bot or not message.guild:
             return
 
-        embed = discord.Embed(
-            title="Message Deleted",
-            color=discord.Color.orange(),
-            timestamp=datetime.utcnow()
+        log_msg = (
+            f"🗑️ **Message Deleted**\n"
+            f"**Author**: {message.author.mention} (`{message.author.id}`)\n"
+            f"**Channel**: {message.channel.mention}\n"
+            f"**Content**: {f'```\\n{message.content}\\n```' if message.content else '_No text content_'}\n"
+            f"**ID**: {message.id}"
         )
-        embed.add_field(name="Author", value=f"{message.author.mention} (`{message.author.id}`)", inline=True)
-        embed.add_field(name="Channel", value=message.channel.mention, inline=True)
-        embed.add_field(name="Content", value=f"```\n{message.content}\n```" if message.content else "_No text content_", inline=False)
-        embed.set_footer(text=f"Message ID: {message.id}")
         
-        await self._send_log(message.guild.id, embed)
+        await self._send_log(message.guild.id, log_msg)
 
     @commands.Cog.listener()
     async def on_message_edit(self, before: discord.Message, after: discord.Message):
         if before.author.bot or not before.guild or before.content == after.content:
             return
 
-        embed = discord.Embed(
-            title="Message Edited",
-            description=f"[Jump to Message]({after.jump_url})",
-            color=discord.Color.blue(),
-            timestamp=datetime.utcnow()
+        log_msg = (
+            f"📝 **Message Edited**\n"
+            f"**Author**: {after.author.mention} (`{after.author.id}`)\n"
+            f"**Channel**: {after.channel.mention}\n"
+            f"**Before**: {f'```\\n{before.content}\\n```' if before.content else '_No text content_'}\n"
+            f"**After**: {f'```\\n{after.content}\\n```' if after.content else '_No text content_'}\n"
+            f"**Link**: {after.jump_url}\n"
+            f"**ID**: {after.id}"
         )
-        embed.add_field(name="Author", value=f"{after.author.mention} (`{after.author.id}`)", inline=True)
-        embed.add_field(name="Channel", value=after.channel.mention, inline=True)
-        embed.add_field(name="Before", value=f"```\n{before.content}\n```" if before.content else "_No text content_", inline=False)
-        embed.add_field(name="After", value=f"```\n{after.content}\n```" if after.content else "_No text content_", inline=False)
-        embed.set_footer(text=f"Message ID: {after.id}")
         
-        await self._send_log(after.guild.id, embed)
+        await self._send_log(after.guild.id, log_msg)
 
     @commands.Cog.listener()
     async def on_member_join(self, member: discord.Member):
-        embed = discord.Embed(
-            title="Member Joined",
-            description=f"{member.mention} (`{member.id}`)",
-            color=discord.Color.green(),
-            timestamp=datetime.utcnow()
-        )
-        embed.set_thumbnail(url=member.display_avatar.url)
-        embed.set_footer(text=f"User Joined")
-        
-        await self._send_log(member.guild.id, embed)
+        log_msg = f"📥 **Member Joined**: {member.mention} (`{member.id}`)"
+        await self._send_log(member.guild.id, log_msg)
 
     @commands.Cog.listener()
     async def on_member_remove(self, member: discord.Member):
-        embed = discord.Embed(
-            title="Member Left",
-            description=f"{member.mention} (`{member.id}`)",
-            color=discord.Color.red(),
-            timestamp=datetime.utcnow()
-        )
-        embed.set_thumbnail(url=member.display_avatar.url)
-        embed.set_footer(text=f"User Left")
-        
-        await self._send_log(member.guild.id, embed)
+        log_msg = f"📤 **Member Left**: {member.mention} (`{member.id}`)"
+        await self._send_log(member.guild.id, log_msg)
 
     @commands.Cog.listener()
     async def on_member_ban(self, guild: discord.Guild, user: discord.User):
-        embed = discord.Embed(
-            title="Member Banned",
-            description=f"{user.mention} (`{user.id}`)",
-            color=0x000000,
-            timestamp=datetime.utcnow()
-        )
-        embed.set_thumbnail(url=user.display_avatar.url)
-        embed.set_footer(text=f"User Banned")
-
-        await self._send_log(guild.id, embed)
+        log_msg = f"🔨 **Member Banned**: {user.mention} (`{user.id}`)"
+        await self._send_log(guild.id, log_msg)
 
     @commands.Cog.listener()
     async def on_member_unban(self, guild: discord.Guild, user: discord.User):
-        embed = discord.Embed(
-            title="Member Unbanned",
-            description=f"{user.mention} (`{user.id}`)",
-            color=0xFFFFFF,
-            timestamp=datetime.utcnow()
-        )
-        embed.set_thumbnail(url=user.display_avatar.url)
-        embed.set_footer(text=f"User Unbanned")
-
-        await self._send_log(guild.id, embed)
+        log_msg = f"🔓 **Member Unbanned**: {user.mention} (`{user.id}`)"
+        await self._send_log(guild.id, log_msg)
 
 
 async def setup(bot: commands.Bot):

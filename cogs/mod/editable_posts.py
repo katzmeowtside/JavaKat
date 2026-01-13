@@ -22,26 +22,14 @@ class EditablePosts(commands.Cog):
 
     @ep.command(name="create")
     @commands.check(is_server_mod_or_admin)
-    async def create(self, ctx: commands.Context, channel: discord.TextChannel, *, content: str):
-        """Creates a new editable text post in the specified channel."""
+    async def create(self, ctx: commands.Context, *, content: str):
+        """Creates a new editable text post in the current channel."""
         try:
-            msg = await channel.send(content)
-            self.store.set(str(msg.id), {"channel_id": channel.id, "editable": True, "type": "text"})
-            await ctx.send(f"✅ Editable post created: {msg.jump_url}")
+            msg = await ctx.channel.send(content)
+            self.store.set(str(msg.id), {"channel_id": ctx.channel.id, "editable": True, "type": "text"})
+            await ctx.send(f"✅ Editable post created: {msg.jump_url}", delete_after=5)
         except Exception as e:
             await ctx.send(f"❌ Failed to create post: {e}")
-
-    @ep.command(name="create_embed")
-    @commands.check(is_server_mod_or_admin)
-    async def create_embed(self, ctx: commands.Context, channel: discord.TextChannel, title: str, *, content: str):
-        """Creates a new editable embed post. Usage: !k ep create_embed #channel "Title" Content"""
-        try:
-            embed = discord.Embed(title=title, description=content, color=discord.Color.blue())
-            msg = await channel.send(embed=embed)
-            self.store.set(str(msg.id), {"channel_id": channel.id, "editable": True, "type": "embed"})
-            await ctx.send(f"✅ Editable embed created: {msg.jump_url}")
-        except Exception as e:
-            await ctx.send(f"❌ Failed to create embed: {e}")
 
     @ep.command(name="edit")
     @commands.check(is_server_mod_or_admin)
@@ -63,45 +51,10 @@ class EditablePosts(commands.Cog):
 
         try:
             msg = await channel.fetch_message(int(message_id))
-            if data.get("type") == "embed":
-                embed = msg.embeds[0]
-                embed.description = new_content
-                await msg.edit(embed=embed)
-            else:
-                await msg.edit(content=new_content)
+            await msg.edit(content=new_content)
             await ctx.send("✅ Post updated.")
         except Exception as e:
             await ctx.send(f"❌ Failed to edit post: {e}")
-
-    @ep.command(name="title")
-    @commands.check(is_server_mod_or_admin)
-    async def title(self, ctx: commands.Context, message_id: str, *, new_title: str):
-        """Changes the title of an editable embed post."""
-        if "/" in message_id:
-            message_id = message_id.split("/")[-1]
-
-        data = self._get_post_data(int(message_id))
-        if not data:
-            await ctx.send("❌ This message is not registered as editable.")
-            return
-
-        if data.get("type") != "embed":
-            await ctx.send("❌ This command is only for embed posts.")
-            return
-
-        channel = self.bot.get_channel(data["channel_id"])
-        if not channel:
-            await ctx.send("❌ Channel not found.")
-            return
-
-        try:
-            msg = await channel.fetch_message(int(message_id))
-            embed = msg.embeds[0]
-            embed.title = new_title
-            await msg.edit(embed=embed)
-            await ctx.send("✅ Title updated.")
-        except Exception as e:
-            await ctx.send(f"❌ Failed to update title: {e}")
 
 async def setup(bot: commands.Bot):
     # This cog is loaded by the main moderation.py

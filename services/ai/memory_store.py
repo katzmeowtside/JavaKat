@@ -50,3 +50,14 @@ class MemoryStore:
 
     def get_server_protocol(self, guild_id: str) -> str:
         return self.server_memories.get(guild_id, "No special instructions.")
+
+    def delete_personal_memory(self, user_id: str, index: int) -> bool:
+        user_list = self.all_memories.get(user_id, [])
+        if 0 <= index < len(user_list):
+            user_list.pop(index)
+            self.memory_path.write_text(
+                json.dumps(self.all_memories, indent=2, ensure_ascii=False),
+                encoding="utf-8"
+            )
+            return True
+        return False

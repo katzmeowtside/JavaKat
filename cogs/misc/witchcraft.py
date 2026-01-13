@@ -1,11 +1,18 @@
 import random
 from discord.ext import commands
-
-# ... (Witchcraft data remains the same) ...
+from services.permissions.paywall import check_paywall
 
 class Witchcraft(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+
+    async def cog_check(self, ctx: commands.Context):
+        # All commands in this cog require the witch capability
+        allowed, reason = await check_paywall(ctx, "personality_flavor")
+        if not allowed:
+            await ctx.reply(f"🛑 {reason}")
+            return False
+        return True
 
     @commands.command()
     async def witchcraft(self, ctx):
