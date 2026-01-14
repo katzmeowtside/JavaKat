@@ -26,7 +26,6 @@ class MyBot(commands.Bot):
             'cogs.ai.ai_brain',
             'cogs.art.art',
             'cogs.misc.witchcraft',
-            'cogs.misc.interactions',
             'cogs.mod.moderation',
             'cogs.owner.owner'
         ]
