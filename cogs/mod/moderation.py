@@ -27,9 +27,7 @@ class Moderation(commands.Cog):
 
         async with ctx.typing():
             deleted = await ctx.channel.purge(limit=amount, check=is_target)
-            msg = await ctx.send(f"☢️ Nuked {len(deleted)} messages from {user.display_name}.")
-            await asyncio.sleep(5)
-            await msg.delete()
+            await ctx.send(f"☢️ Nuked {len(deleted)} messages from {user.display_name}.", delete_after=5)
 
     @commands.command(name="purge", help="Deletes a specified number of messages from the channel.")
     @commands.check(is_server_mod_or_admin)
@@ -41,9 +39,7 @@ class Moderation(commands.Cog):
             
         async with ctx.typing():
             deleted = await ctx.channel.purge(limit=amount)
-            msg = await ctx.send(f"🧹 Purged {len(deleted)} messages.")
-            await asyncio.sleep(5)
-            await msg.delete()
+            await ctx.send(f"🧹 Purged {len(deleted)} messages.", delete_after=5)
 
 # --- Setup Function ---
 async def setup(bot: commands.Bot):

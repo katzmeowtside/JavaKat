@@ -8,7 +8,6 @@ class Logging(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self.config_store = JsonStore("server_configs.json")
-        print("✅ Logging cog loaded.")
 
     async def _send_log(self, guild_id: int, message: str):
         guild_config = self.config_store.get(str(guild_id))
@@ -17,6 +16,13 @@ class Logging(commands.Cog):
 
         log_channel_id = guild_config["logging_channel"]
         log_channel = self.bot.get_channel(log_channel_id)
+
+        if not log_channel:
+            try:
+                log_channel = await self.bot.fetch_channel(log_channel_id)
+            except Exception as e:
+                print(f"⚠️ Could not fetch logging channel {log_channel_id}: {e}")
+                return
 
         if log_channel:
             try:

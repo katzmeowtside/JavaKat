@@ -7,8 +7,6 @@ class Verification(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self.config_store = JsonStore("server_configs.json")
-        self.verification_check.start()
-        print("✅ Verification cog loaded.")
 
     def cog_unload(self):
         self.verification_check.cancel()

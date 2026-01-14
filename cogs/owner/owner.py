@@ -43,14 +43,20 @@ class OwnerCog(commands.Cog, name="Owner"):
     @commands.is_owner()
     async def at(self, ctx: commands.Context, *, text: str):
         """Sends a message as the bot."""
-        await ctx.message.delete()
+        try:
+            await ctx.message.delete()
+        except (discord.errors.NotFound, discord.errors.Forbidden):
+            pass
         await ctx.send(text)
 
     @commands.command(name="atreply")
     @commands.is_owner()
     async def atreply(self, ctx: commands.Context, *, text: str):
         """Replies to a message as the bot."""
-        await ctx.message.delete()
+        try:
+            await ctx.message.delete()
+        except (discord.errors.NotFound, discord.errors.Forbidden):
+            pass
         if ctx.message.reference and isinstance(ctx.message.reference.resolved, discord.Message):
             await ctx.message.reference.resolved.reply(text, mention_author=False)
         else:
