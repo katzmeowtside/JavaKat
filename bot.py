@@ -40,6 +40,22 @@ class MyBot(commands.Bot):
 # --- Bot Instance ---
 bot = MyBot(command_prefix="!k", intents=INTENTS, help_command=None)
 
+# --- Global Restriction Check ---
+@bot.check
+async def globally_restrict_interactions(ctx):
+    # Creator ID from services/ai/engine.py
+    CREATOR_ID = 1429887737053581474
+    TARGET_USER_ID = 1460779123700924644
+    TARGET_GUILD_ID = 1454204272366325925
+
+    if ctx.author.id == CREATOR_ID:
+        return True
+
+    if ctx.guild and ctx.guild.id == TARGET_GUILD_ID and ctx.author.id == TARGET_USER_ID:
+        return True
+
+    return False
+
 # --- Main Execution ---
 if __name__ == "__main__":
     token = os.getenv("DISCORD_TOKEN")

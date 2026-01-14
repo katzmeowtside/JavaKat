@@ -16,26 +16,19 @@ class OwnerCog(commands.Cog, name="Owner"):
     @commands.command()
     @commands.is_owner()
     async def reload(self, ctx: commands.Context):
-        """Reloads all cogs."""
-        # ... (original reload logic) ...
-        extensions = []
-        for path, subdirs, files in os.walk('./cogs'):
-            if 'cogs/archieve' in path:
-                continue
-            for name in files:
-                if name.endswith('.py') and not name.startswith('__'):
-                    ext_path = os.path.join(path, name).replace('./', '').replace('/', '.').replace('\\', '.')[:-3]
-                    extensions.append(ext_path)
+        """Reloads all currently loaded cogs."""
+        extensions = list(self.bot.extensions)
         failed = []
         for ext in extensions:
             try:
                 await self.bot.reload_extension(ext)
             except Exception as e:
                 failed.append(f"{ext}: {type(e).__name__}: {e}")
+        
         if failed:
             await ctx.send(f"Reloaded. Failed: {', '.join(failed)}")
         else:
-            await ctx.send(f"Reloaded successfully. PID={os.getpid()}")
+            await ctx.send(f"Reloaded {len(extensions)} extensions successfully. PID={os.getpid()}")
 
 
     # ... (other original owner commands) ...

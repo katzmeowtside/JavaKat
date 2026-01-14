@@ -17,6 +17,7 @@ class Interactions(commands.Cog):
             return
 
         target_user_id = 1460779123700924644
+        target_guild_id = 1454204272366325925
         
         # Playful/provoking messages
         # Interactions from NotStorm (Human) to StormDrain.sys (Cat)
@@ -30,11 +31,11 @@ class Interactions(commands.Cog):
             f"*booping* <@{target_user_id}>",
         ]
 
-        # Select a random guild
-        if not self.bot.guilds:
+        # Get the specific target guild
+        guild = self.bot.get_guild(target_guild_id)
+        if not guild:
+            print(f"Target guild {target_guild_id} not found.")
             return
-        
-        guild = random.choice(self.bot.guilds)
 
         # Select a random text channel where the bot can send messages
         excluded_category_id = 1454204555796549746
@@ -58,6 +59,11 @@ class Interactions(commands.Cog):
     @commands.is_owner()
     async def test_poke(self, ctx: commands.Context):
         """Manually triggers the interaction event for testing."""
+        target_guild_id = 1454204272366325925
+        if not ctx.guild or ctx.guild.id != target_guild_id:
+            await ctx.send(f"❌ This command can only be used in the target server ({target_guild_id}).")
+            return
+
         await ctx.send("Initiating test poke sequence...")
         
         target_user_id = 1460779123700924644
@@ -72,7 +78,7 @@ class Interactions(commands.Cog):
             f"*booping* <@{target_user_id}>",
         ]
 
-        # Use the current guild if available
+        # Use the current guild (already verified above)
         guild = ctx.guild
         if not guild:
             await ctx.send("❌ This command must be used in a server.")
