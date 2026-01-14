@@ -40,15 +40,13 @@ class AIBrain(commands.Cog):
         if message.author.bot or not self.bot.user:
             return
 
+        # Restriction: Target user can ONLY interact in the target server.
+        # Everyone else is free to interact anywhere.
         target_user_id = 1460779123700924644
         target_guild_id = 1454204272366325925
-        is_creator = (CREATOR_ID == message.author.id)
-
-        # Restriction: Only interact with targeted user in target server (and creator)
-        if not is_creator:
+        
+        if message.author.id == target_user_id:
             if not message.guild or message.guild.id != target_guild_id:
-                return
-            if message.author.id != target_user_id:
                 return
 
         bot_id = self.bot.user.id
