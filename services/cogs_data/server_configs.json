@@ -2,6 +2,10 @@
   "1454204272366325925": {
     "logging_channel": "1454592956223979582",
     "verification_enabled": true,
-    "verification_grace_period": 1440
+    "verification_grace_period": 1440,
+    "welcome_channel": "1454217169729487012",
+    "welcome_message": "So, {member.mention}, you managed to stumble upon {server.name}. Happens when you make a curious left turn on the internet, lol. <#1454217612899782719> to open the server, Read <#1454217418158243982> , holla at us in <#1456463174860541982> and check out the announcements in <#1454217850305908910>. Stay unstable <:g0tcha:1454476832702468149>",
+    "personality": "default",
+    "custom_prompt": null
   }
 }

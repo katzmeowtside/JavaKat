@@ -3,6 +3,15 @@
     "date": "2026-01-21",
     "chat": 0,
     "art": 6,
-    "text_generation": 8
+    "text_generation": 12,
+    "week": "2026-04",
+    "weekly_art_batch": 2,
+    "art_batch": 2
+  },
+  "1269919839594483773": {
+    "date": "2026-01-21",
+    "chat": 0,
+    "art": 0,
+    "text_generation": 1
   }
 }

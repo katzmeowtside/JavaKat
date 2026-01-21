@@ -33,6 +33,11 @@ module.exports = {
             subcommand
                 .setName('test')
                 .setDescription('Sends a test welcome message.')
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('status')
+                .setDescription('Shows the current welcome configuration.')
         ),
     async execute(client, interaction) {
         if (!await isServerModOrAdmin(client, interaction)) {
@@ -43,7 +48,18 @@ module.exports = {
         const guildId = interaction.guild.id;
         let guildConfig = configStore.get(guildId) || {};
 
-        if (subcommand === 'setchannel') {
+        if (subcommand === 'status') {
+            const channelId = guildConfig.welcome_channel;
+            const message = guildConfig.welcome_message || "Welcome to the server, {member.mention}!";
+            
+            const channel = channelId ? `<#${channelId}>` : "Not set";
+            
+            await interaction.reply({
+                content: `**Welcome Configuration**\n**Channel:** ${channel}\n**Message:**\n${message}`,
+                flags: [MessageFlags.Ephemeral]
+            });
+
+        } else if (subcommand === 'setchannel') {
             const targetChannel = interaction.options.getChannel('channel') || interaction.channel;
             guildConfig.welcome_channel = targetChannel.id;
             configStore.set(guildId, guildConfig);

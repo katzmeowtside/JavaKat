@@ -1,0 +1,40 @@
+const { PermissionsBitField } = require('discord.js');
+
+async function handleGuildCreate(guild) {
+    console.log(`Joined new guild: ${guild.name} (${guild.id})`);
+
+    let channel = guild.systemChannel;
+    
+    // If no system channel, try to find a general text channel
+    if (!channel) {
+        channel = guild.channels.cache.find(c => 
+            c.type === 0 && // GuildText
+            c.permissionsFor(guild.members.me).has(PermissionsBitField.Flags.SendMessages)
+        );
+    }
+
+    if (!channel) return;
+
+    const welcomeEmbed = {
+        color: 0x9b59b6, // Purple-ish
+        title: "✨ I am connected. KatBot is online.",
+        description: "Greetings. I am KatBot, an AI-powered entity for art, conversation, and moderation.\n\n" +
+                     "**Getting Started:**\n" +
+                     "• **/setlogchannel**: Configure where I log moderation events.\n" +
+                     "• **/welcome**: Set up a welcome message for new members.\n" +
+                     "• **/inspire**: Request a creative prompt.\n" +
+                     "• **/art generate**: Create imagery (if you have the credentials).\n\n" +
+                     "For a full list of protocols, execute **/help**.",
+        footer: {
+            text: "System Online"
+        }
+    };
+
+    try {
+        await channel.send({ embeds: [welcomeEmbed] });
+    } catch (error) {
+        console.error(`Failed to send onboarding message in guild ${guild.id}:`, error);
+    }
+}
+
+module.exports = { handleGuildCreate };

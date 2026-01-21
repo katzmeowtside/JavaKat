@@ -1,8 +1,10 @@
 const { UsageStore } = require('../storage/usage_store');
 const { get_creator_id } = require('../ai/engine');
 const { loadConfig } = require('../config_loader');
+const { JsonStore } = require('../storage/json_store');
 
 const _usageStore = new UsageStore();
+const premiumStore = new JsonStore('premium_users.json');
 
 const getUserRoles = (member, config) => {
     const roleMap = config.ROLES || {};
@@ -40,10 +42,21 @@ const getUserCapabilities = async (userOrMember) => {
     }
 
     let roles = new Set();
+    
+    // Check Global Premium List
+    const premiumData = premiumStore.get(user.id);
+    if (premiumData) {
+        const tier = premiumData.tier;
+        roles.add("allowed"); 
+        roles.add(tier);
+    }
+
+    // Check Server Roles (if in a guild)
     if (member && member.roles.cache) {
-        roles = getUserRoles(member, config);
+        const localRoles = getUserRoles(member, config);
+        for (const r of localRoles) roles.add(r);
         
-        // Check for specific override role ID
+        // Check for specific override role ID (Creator)
         if (member.roles.cache.has("1454299292859895890")) {
              caps.is_creator = true;
              caps.limits = { chat: 99999, art: 99999, high_edit: 99999 };
@@ -51,8 +64,18 @@ const getUserCapabilities = async (userOrMember) => {
              for (let i = 1; i <= 10; i++) caps.edit_levels.add(i);
              return caps;
         }
+
+        // Check for Spare Change (Premium) Role
+        if (member.roles.cache.has("1458476252422734072") || roles.has("sparechange") || member.roles.cache.some(r => r.name.toLowerCase() === 'overseer')) {
+             caps.limits = { chat: 99999, art: 99999, high_edit: 99999 };
+             caps.features = new Set(["detailed_prompts", "memory_control", "creator_features", "personality_flavor"]);
+             for (let i = 1; i <= 10; i++) caps.edit_levels.add(i);
+             return caps;
+        }
     }
     
+    // --- Legacy / Commented Out Tiers ---
+    /*
     if (roles.has("awake")) {
         caps.limits = { chat: 99999, art: 99999, high_edit: 99999 };
         caps.features = new Set(["detailed_prompts", "memory_control", "creator_features", "personality_flavor"]);
@@ -105,6 +128,13 @@ const getUserCapabilities = async (userOrMember) => {
     if (roles.has("pullstrings")) {
         caps.features.add("memory_control");
     }
+    */
+
+    // Default / Free Tier limits
+    caps.limits.chat = 999; 
+    caps.limits.art = 7;    
+    caps.limits.high_edit = 5; 
+    for (let i = 1; i <= 10; i++) caps.edit_levels.add(i);
 
     return caps;
 };
@@ -117,42 +147,54 @@ const checkPaywall = async (ctxOrMessage, feature, kwargs = {}) => {
         return [true, "OK"];
     }
 
-    if (feature === "detailed_prompts" && !caps.features.has("detailed_prompts")) {
-        return [false, "You need the p̷r̷o̷m̷p̷t̷e̷r̷ ✍️ role for highly detailed prompts."];
+    // --- Relaxed Paywalls ---
+    // if (feature === "detailed_prompts" && !caps.features.has("detailed_prompts")) {
+    //     return [false, "You need the p̷r̷o̷m̷p̷t̷e̷r̷ ✍️ role for highly detailed prompts."];
+    // }
+
+    // if (feature === "memory_control" && !caps.features.has("memory_control")) {
+    //     return [false, "You need the p̷u̷l̷l̷s̷t̷r̷i̷n̷g̷s̷ 🧠 role for memory control features."];
+    // }
+
+    if (feature === "chat") {
+         return [true, "OK"];
     }
 
-    if (feature === "memory_control" && !caps.features.has("memory_control")) {
-        return [false, "You need the p̷u̷l̷l̷s̷t̷r̷i̷n̷g̷s̷ 🧠 role for memory control features."];
-    }
-
-    if (feature === "chat" || feature === "art") {
+    if (feature === "art") {
         const current = _usageStore.getUsage(String(user.id), feature);
         const limit = caps.limits[feature] || 0;
+        
         if (current >= limit) {
-            return [false, `Daily ${feature} limit reached (${current}/${limit}). Upgrade your tier for more!`];
+            return [false, `🎨 **Daily Art Limit Reached** (${current}/${limit})\nFeed the Kat to keep creating: https://cash.app/$katzmeowtside\n*(Include username for premium! 🐾)*`];
+        }
+    }
+
+    if (feature === "art_batch") {
+        const requestedCount = kwargs.count || 1;
+        if (requestedCount > 2) {
+            return [false, "Batch size limit is 2 per generation."];
+        }
+
+        const currentWeekly = _usageStore.getWeeklyUsage(String(user.id), "art_batch");
+        const weeklyLimit = 5; // 5 per week
+
+        if (currentWeekly + requestedCount > weeklyLimit) {
+            return [false, `🎨 **Weekly Batch Limit Reached** (${currentWeekly}/${weeklyLimit})\n*Generating multiple realities at once is taxing.* 🪙\nFeed the Kat to expand weekly horizons: https://cash.app/$katzmeowtside` ];
         }
     }
 
     if (feature === "art_edit") {
         const level = kwargs.edit_level || 1;
-        if (!caps.edit_levels.has(level) && (level < 1 || level > 10)) {
+        
+        if (level < 1 || level > 10) {
             return [false, "Invalid edit level. Must be 1-10."];
         }
         
-        if (level >= 7 && level <= 10) {
-            const currentHigh = _usageStore.getUsage(String(user.id), "high_edit");
-            const limitHigh = caps.limits.high_edit || 0;
-            if (currentHigh >= limitHigh) {
-                return [false, `Daily high-level edit limit reached (${currentHigh}/${limitHigh}).`];
-            }
-        } else if (level >= 4 && level <= 6) {
-            if (!caps.edit_levels.has(level)) {
-                return [false, "You need g̷l̷i̷t̷c̷h̷ ⚡ or r̷e̷n̷d̷e̷r̷e̷r̷ 🎨 for mid-level edits (4-6)."];
-            }
-        } else { // Low level (1-3)
-            if (!caps.edit_levels.has(level)) {
-                return [false, "You do not have access to these edit levels."];
-            }
+        const currentEdit = _usageStore.getUsage(String(user.id), "high_edit");
+        const limitEdit = caps.limits.high_edit || 0;
+        
+        if (currentEdit >= limitEdit) {
+            return [false, `🎨 **Daily Edit Limit Reached** (${currentEdit}/${limitEdit})\nFeed the Kat to keep the pixels flowing: https://cash.app/$katzmeowtside\n*(Include username for premium! 🐾)*`];
         }
     }
 

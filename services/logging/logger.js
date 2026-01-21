@@ -14,7 +14,11 @@ async function sendLog(client, guildId, message) {
             await channel.send(message);
         }
     } catch (error) {
-        console.error(`Error sending log to channel ${channelId}:`, error);
+        if (error.code === 50001) {
+            console.warn(`[Logger] Missing Access to log channel ${channelId} in guild ${guildId}. Please check permissions.`);
+        } else {
+            console.error(`Error sending log to channel ${channelId}:`, error);
+        }
     }
 }
 

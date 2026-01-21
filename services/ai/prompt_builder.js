@@ -1,5 +1,7 @@
-const convoKey = (message) => {
-    return `user:${message.author.id}`;
+const convoKey = (ctx) => {
+    const user = ctx.author || ctx.user;
+    const guildId = ctx.guild ? ctx.guild.id : "dm";
+    return `user:${user.id}:guild:${guildId}`;
 };
 
 const stripBotMentions = (text, botId) => {

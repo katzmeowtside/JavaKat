@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { Client, GatewayIntentBits, Collection, MessageFlags, Partials } = require('discord.js');
+const { Client, GatewayIntentBits, Collection, MessageFlags, Partials, ActivityType } = require('discord.js');
 require('dotenv').config();
 
 // --- Services Imports ---
@@ -32,6 +32,7 @@ const {
 const { logError, logInfo, getRecentErrors } = require('./services/logging/file_logger');
 const { handleWelcomeMemberAdd } = require('./services/mod/welcome_service');
 const { startVerificationLoop } = require('./services/mod/verification_service');
+const { handleGuildCreate } = require('./services/core/onboarding');
 const { JsonStore } = require('./services/storage/json_store');
 
 // --- Config ---
@@ -59,7 +60,8 @@ const client = new Client({
     partials: [Partials.Channel, Partials.Message, Partials.Reaction] 
 });
 client.commands = new Collection();
-const history = new Map();
+client.history = new Map();
+const history = client.history;
 
 // Load Commands
 const foldersPath = path.join(__dirname, 'commands');
@@ -81,7 +83,7 @@ for (const folder of commandFolders) {
 }
 
 // --- AI Response Logic ---
-async function generateAIResponse(message, contentText, imageUrls, convoHistory, isCreator, guildIdStr) {
+client.generateAIResponse = async function(message, contentText, imageUrls, convoHistory, isCreator, guildIdStr) {
     if (!openaiClient) {
         await message.reply("My AI brain is missing! (OpenAI API Key not configured)");
         return;
@@ -123,11 +125,30 @@ async function generateAIResponse(message, contentText, imageUrls, convoHistory,
             max_completion_tokens: MAX_COMPLETION_TOKENS,
         });
 
-        const replyText = response.choices[0].message.content;
+        const replyText = response.choices[0].message.content || "";
 
         if (replyText) {
-            convoHistory.push({ role: "assistant", content: replyText });
-            await sendLargeMessageService(message, replyText);
+            // Memory Tag Processing
+            const memoryMatches = replyText.match(/\[MEMORY:\s*(.*?)\]/g);
+            if (memoryMatches) {
+                const memoryStore = new MemoryStore();
+                for (const match of memoryMatches) {
+                    const memoryContent = match.replace(/^\[MEMORY:\s*/, "").replace(/\]$/, "").trim();
+                    if (memoryContent) {
+                        // userId and guildIdStr are available in scope
+                        memoryStore.saveUserMemory(message.author.id, guildIdStr, memoryContent);
+                    }
+                }
+            }
+            
+            const cleanReply = replyText.replace(/\[MEMORY:\s*(.*?)\]/g, "").trim();
+
+            if (cleanReply) {
+                convoHistory.push({ role: "assistant", content: cleanReply });
+                await sendLargeMessageService(message, cleanReply);
+            } else {
+                await message.reply(pickMeow());
+            }
             
             // Record usage
             await recordUsage(message.author.id, "text_generation", response.usage.total_tokens);
@@ -143,13 +164,35 @@ async function generateAIResponse(message, contentText, imageUrls, convoHistory,
     }
 }
 
+// --- Helper for Status ---
+const updateStatus = (client) => {
+    const count = client.guilds.cache.size;
+    client.user.setActivity(`over ${count} servers`, { type: ActivityType.Watching });
+};
+
+// ... (existing code)
+
 client.once('clientReady', () => {
     const savedSettings = settingsDb.get('config') || { debug: false };
     client.debugMode = savedSettings.debug;
     console.log(`Ready! Logged in as ${client.user.tag}. Debug Mode: ${client.debugMode}`);
+    
+    updateStatus(client);
     startVerificationLoop(client);
 });
 
+// Guild Join Event
+client.on('guildCreate', async (guild) => {
+    updateStatus(client);
+    await handleGuildCreate(guild);
+});
+
+// Guild Leave Event
+client.on('guildDelete', (guild) => {
+    updateStatus(client);
+});
+
+// ... (rest of the file)
 // Logging Events
 client.on('messageDelete', handleMessageDelete);
 client.on('messageUpdate', handleMessageUpdate);
@@ -252,7 +295,7 @@ client.on('messageCreate', async message => {
         .filter(att => att.contentType && att.contentType.startsWith("image"))
         .map(att => att.url);
 
-    await generateAIResponse(message, contentText, imageUrls, convoHistory, isCreator, guildIdStr);
+    await client.generateAIResponse(message, contentText, imageUrls, convoHistory, isCreator, guildIdStr);
 });
 
 client.login(process.env.DISCORD_TOKEN);

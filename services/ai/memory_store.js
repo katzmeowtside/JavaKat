@@ -36,33 +36,51 @@ class MemoryStore {
         }
     }
 
-    savePersonalMemory(userId, newMemory) {
-        const userList = this.allMemories[userId] || [];
-        if (!userList.includes(newMemory)) {
-            userList.push(newMemory);
-            this.allMemories[userId] = userList;
+    saveUserMemory(userId, guildId, newMemory) {
+        const key = `${userId}:${guildId}`;
+        const memoryList = this.allMemories[key] || [];
+        if (!memoryList.includes(newMemory)) {
+            memoryList.push(newMemory);
+            this.allMemories[key] = memoryList;
             fs.writeFileSync(this.memoryPath, JSON.stringify(this.allMemories, null, 2), 'utf-8');
         }
     }
 
-    saveServerProtocol(guildId, instruction) {
-        this.serverMemories[guildId] = instruction;
-        fs.writeFileSync(this.protocolPath, JSON.stringify(this.serverMemories, null, 2), 'utf-8');
+    getUserMemories(userId, guildId) {
+        const key = `${userId}:${guildId}`;
+        return this.allMemories[key] || [];
     }
 
-    getPersonalMemories(userId) {
-        return this.allMemories[userId] || [];
+    updateUserMemory(userId, guildId, index, newText) {
+        const key = `${userId}:${guildId}`;
+        const memoryList = this.allMemories[key] || [];
+        if (index >= 0 && index < memoryList.length) {
+            memoryList[index] = newText;
+            this.allMemories[key] = memoryList;
+            fs.writeFileSync(this.memoryPath, JSON.stringify(this.allMemories, null, 2), 'utf-8');
+            return true;
+        }
+        return false;
     }
 
-    getServerProtocol(guildId) {
-        return this.serverMemories[guildId] || "No special instructions.";
+    updateUserMemory(userId, guildId, index, newText) {
+        const key = `${userId}:${guildId}`;
+        const memoryList = this.allMemories[key] || [];
+        if (index >= 0 && index < memoryList.length) {
+            memoryList[index] = newText;
+            this.allMemories[key] = memoryList;
+            fs.writeFileSync(this.memoryPath, JSON.stringify(this.allMemories, null, 2), 'utf-8');
+            return true;
+        }
+        return false;
     }
 
-    deletePersonalMemory(userId, index) {
-        const userList = this.allMemories[userId] || [];
-        if (index >= 0 && index < userList.length) {
-            userList.splice(index, 1);
-            this.allMemories[userId] = userList;
+    deleteUserMemory(userId, guildId, index) {
+        const key = `${userId}:${guildId}`;
+        const memoryList = this.allMemories[key] || [];
+        if (index >= 0 && index < memoryList.length) {
+            memoryList.splice(index, 1);
+            this.allMemories[key] = memoryList;
             fs.writeFileSync(this.memoryPath, JSON.stringify(this.allMemories, null, 2), 'utf-8');
             return true;
         }

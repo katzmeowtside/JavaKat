@@ -9,8 +9,8 @@ const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'config/bot_confi
 config.clientId = process.env.CLIENT_ID || config.clientId;
 config.guildId = process.env.GUILD_ID || config.guildId;
 
-if (!config.clientId || !config.guildId) {
-    console.error("Error: Client ID or Guild ID is missing in config/bot_config.json or .env");
+if (!config.clientId) {
+    console.error("Error: Client ID is missing in config/bot_config.json or .env");
     process.exit(1);
 }
 
@@ -37,14 +37,16 @@ const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
 
 (async () => {
     try {
-        console.log(`Started refreshing ${commands.length} application (/) commands.`);
+        console.log(`Started refreshing ${commands.length} application (/) commands globally.`);
 
+        // Register Global Commands
         const data = await rest.put(
-            Routes.applicationGuildCommands(config.clientId, config.guildId),
+            Routes.applicationCommands(config.clientId),
             { body: commands },
         );
 
-        console.log(`Successfully reloaded ${data.length} application (/) commands.`);
+        console.log(`Successfully reloaded ${data.length} application (/) commands globally.`);
+        console.log("Note: Global commands may take up to an hour to propagate.");
     } catch (error) {
         console.error(error);
     }

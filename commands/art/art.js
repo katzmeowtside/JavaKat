@@ -24,8 +24,8 @@ module.exports = {
         .addSubcommand(subcommand =>
             subcommand
                 .setName('batch')
-                .setDescription('Generates multiple images at once. (Requires scrapyard 🛠️)')
-                .addIntegerOption(option => option.setName('count').setDescription('Number of images to generate (max 4).').setRequired(true))
+                .setDescription('Generates multiple images at once.')
+                .addIntegerOption(option => option.setName('count').setDescription('Number of images to generate (max 2).').setRequired(true))
                 .addStringOption(option => option.setName('prompt').setDescription('The prompt for the images.').setRequired(true))
         )
         .addSubcommand(subcommand =>
@@ -86,21 +86,17 @@ ${e.stack}
             const count = interaction.options.getInteger('count');
             const prompt = interaction.options.getString('prompt');
 
-            const [allowedFeature, reasonFeature] = await checkPaywall(interaction, "creator_features"); // 'scrapyard' in config
-            if (!allowedFeature) {
-                return interaction.reply({ content: `🛑 ${reasonFeature}`, flags: [MessageFlags.Ephemeral] });
-            }
-
-            if (count < 1 || count > 4) {
-                return interaction.reply({ content: 'Batch count must be between 1 and 4.', flags: [MessageFlags.Ephemeral] });
+            // Relaxed scrapyard check since we are allowing art paywalls but capping them
+            // const [allowedFeature, reasonFeature] = await checkPaywall(interaction, "creator_features");
+            
+            if (count < 1 || count > 2) {
+                return interaction.reply({ content: 'Batch count must be between 1 and 2.', flags: [MessageFlags.Ephemeral] });
             }
 
             // Check if user has enough quota for the whole batch
-            for (let i = 0; i < count; i++) {
-                const [allowed, reason] = await checkPaywall(interaction, "art");
-                if (!allowed) {
-                    return interaction.reply({ content: `🛑 Not enough daily quota for a batch of ${count}. ${reason}`, flags: [MessageFlags.Ephemeral] });
-                }
+            const [allowed, reason] = await checkPaywall(interaction, "art_batch", { count: count });
+            if (!allowed) {
+                return interaction.reply({ content: `🛑 ${reason}`, flags: [MessageFlags.Ephemeral] });
             }
 
             await interaction.reply(`🎨 Starting batch generation of ${count} images...`);
@@ -108,7 +104,7 @@ ${e.stack}
             for (let i = 0; i < count; i++) {
                 try {
                     const imgResult = await generateImageFileService(openaiClient, IMAGE_MODEL, prompt);
-                    recordUsage(interaction.user.id, "art");
+                    recordUsage(interaction.user.id, "art_batch");
                     
                     if (typeof imgResult === 'string') {
                         await interaction.channel.send({ content: `**Batch ${i + 1}/${count}:** ${prompt}\n${imgResult}` });

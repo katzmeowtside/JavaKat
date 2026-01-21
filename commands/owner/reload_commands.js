@@ -5,7 +5,7 @@ const path = require('path');
 
 module.exports = {
     data: new SlashCommandBuilder()
-        .setName('reload')
+        .setName('reload_commands')
         .setDescription('Reloads bot commands. (Owner only)'),
     async execute(client, interaction) {
         if (!await isOwner(client, interaction)) {
@@ -39,11 +39,6 @@ module.exports = {
                 const command = require(file);
                 
                 if ('data' in command && 'execute' in command) {
-                    // Re-bind client to execute
-                    const originalExecute = command.execute;
-                    command.execute = async function(interaction, ...args) {
-                        return originalExecute.call(this, client, interaction, ...args);
-                    };
                     client.commands.set(command.data.name, command);
                 }
             }

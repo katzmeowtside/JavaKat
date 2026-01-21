@@ -35,3 +35,28 @@ ReferenceError: PermissionsBitField is not defined
     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
     at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:183:9)
 
+[2026-01-21T19:51:06.415Z] [ERROR] Command execution failed: reload
+TypeError: interaction.reply is not a function
+    at Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/owner/reload_commands.js:12:32)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:206:9)
+
+[2026-01-21T19:51:34.459Z] [ERROR] Command execution failed: debug
+TypeError: interaction.reply is not a function
+    at Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/owner/debug.js:22:32)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:206:9)
+
+[2026-01-21T20:38:58.337Z] [ERROR] Command execution failed: redo
+TypeError: Cannot read properties of undefined (reading 'id')
+    at convoKey (/home/g0dm0dek4t/bots.js/JavaKat/services/ai/prompt_builder.js:2:35)
+    at Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/ai/redo.js:16:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:206:9)
+
+[2026-01-21T20:40:10.725Z] [ERROR] Command execution failed: redo
+TypeError: Cannot read properties of undefined (reading 'get')
+    at Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/ai/redo.js:17:45)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:206:9)
+
