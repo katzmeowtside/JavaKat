@@ -1,3 +1,5 @@
 .venv/
 bot.lock
 __pycache__/
+.env
+

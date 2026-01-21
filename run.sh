@@ -1,7 +1,7 @@
 set -u
 
 NAME="KatBot"
-DIR="$HOME/dev/NotStorm"
+DIR="$HOME/bots/NotStorm"
 
 cd "$DIR" || exit 1
 
