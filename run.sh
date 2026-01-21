@@ -1,18 +1,16 @@
+#!/bin/bash
 set -u
 
 NAME="KatBot"
-DIR="$HOME/bots/NotStorm"
+DIR="/home/g0dm0dek4t/bots.js/JavaKat"
 
 cd "$DIR" || exit 1
-
-source .venv/bin/activate
 
 echo "[$NAME] starting loop..."
 
 while true; do
-    rm -f bot.lock
     echo "[$NAME] launching..."
-    python bot.py
+    npm start
     EXIT_CODE=$?
     echo "[$NAME] crashed with code $EXIT_CODE"
     echo "[$NAME] restarting in 5 seconds..."

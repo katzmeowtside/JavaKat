@@ -1,0 +1,132 @@
+const { JsonStore } = require('../storage/json_store');
+const { AuditLogEvent } = require('discord.js');
+
+const configStore = new JsonStore('server_configs.json');
+
+async function sendLog(client, guildId, message) {
+    const guildConfig = configStore.get(guildId);
+    if (!guildConfig || !guildConfig.logging_channel) return;
+
+    const channelId = guildConfig.logging_channel;
+    try {
+        const channel = await client.channels.fetch(channelId);
+        if (channel) {
+            await channel.send(message);
+        }
+    } catch (error) {
+        console.error(`Error sending log to channel ${channelId}:`, error);
+    }
+}
+
+async function handleMessageDelete(message) {
+    if (message.author?.bot || !message.guild) return;
+
+    const logMsg = 
+        `🗑️ **Message Deleted**\n` +
+        `**Author**: ${message.author} (\`${message.author.id}\`)\n` +
+        `**Channel**: ${message.channel}\n` +
+        `**Content**: ${message.content ? `\
+\
+${message.content}\n\
+\
+` : '_No text content_'}\n` +
+        `**ID**: ${message.id}`;
+
+    await sendLog(message.client, message.guild.id, logMsg);
+}
+
+async function handleMessageUpdate(oldMessage, newMessage) {
+    if (oldMessage.author?.bot || !oldMessage.guild || oldMessage.content === newMessage.content) return;
+
+    const logMsg = 
+        `📝 **Message Edited**\n` +
+        `**Author**: ${newMessage.author} (\`${newMessage.author.id}\`)\n` +
+        `**Channel**: ${newMessage.channel}\n` +
+        `**Before**: ${oldMessage.content ? `\
+\
+${oldMessage.content}\n\
+\
+` : '_No text content_'}\n` +
+        `**After**: ${newMessage.content ? `\
+\
+${newMessage.content}\n\
+\
+` : '_No text content_'}\n` +
+        `**Link**: ${newMessage.url}\n` +
+        `**ID**: ${newMessage.id}`;
+
+    await sendLog(newMessage.client, newMessage.guild.id, logMsg);
+}
+
+async function handleGuildMemberAdd(member) {
+    const logMsg = `📥 **Member Joined**: ${member} (\`${member.id}\`)
+`;
+    await sendLog(member.client, member.guild.id, logMsg);
+}
+
+async function handleGuildMemberRemove(member) {
+    let logMsg = `📤 **Member Left**: ${member} (\`${member.id}\`)
+`;
+
+    // Check audit logs for kick
+    try {
+        const fetchedLogs = await member.guild.fetchAuditLogs({
+            limit: 1,
+            type: AuditLogEvent.MemberKick,
+        });
+        const kickLog = fetchedLogs.entries.first();
+
+        if (kickLog) {
+            const { target, executor, createdTimestamp } = kickLog;
+            // Check if the kick was recent (within last 5 seconds)
+            if (target.id === member.id && Date.now() - createdTimestamp < 5000) {
+                 logMsg = `🥾 **Member Kicked**: ${member} (\`${member.id}\`) by ${executor}`;
+            }
+        }
+    } catch (error) {
+        // Ignore permission errors or other failures
+    }
+
+    await sendLog(member.client, member.guild.id, logMsg);
+}
+
+async function handleGuildBanAdd(ban) {
+    const logMsg = `🔨 **Member Banned**: ${ban.user} (\`${ban.user.id}\`)
+`;
+    await sendLog(ban.client, ban.guild.id, logMsg);
+}
+
+async function handleGuildBanRemove(ban) {
+    const logMsg = `🔓 **Member Unbanned**: ${ban.user} (\`${ban.user.id}\`)
+`;
+    await sendLog(ban.client, ban.guild.id, logMsg);
+}
+
+async function handleChannelPinsUpdate(channel, time) {
+    if (!channel.guild) return;
+    const logMsg = `📌 **Pins Updated** in ${channel} at ${time ? time : 'Unknown time'}`;
+    await sendLog(channel.client, channel.guild.id, logMsg);
+}
+
+async function handleGuildMemberUpdate(oldMember, newMember) {
+    if (oldMember.communicationDisabledUntilTimestamp !== newMember.communicationDisabledUntilTimestamp) {
+        let logMsg;
+        if (newMember.communicationDisabledUntilTimestamp && newMember.communicationDisabledUntilTimestamp > Date.now()) {
+            logMsg = `🔇 **Member Timed Out**: ${newMember} until <t:${Math.floor(newMember.communicationDisabledUntilTimestamp / 1000)}:f>`;
+        } else {
+            logMsg = `🔊 **Member Timeout Removed**: ${newMember}`;
+        }
+        await sendLog(newMember.client, newMember.guild.id, logMsg);
+    }
+}
+
+module.exports = {
+    handleMessageDelete,
+    handleMessageUpdate,
+    handleGuildMemberAdd,
+    handleGuildMemberRemove,
+    handleGuildBanAdd,
+    handleGuildBanRemove,
+    handleChannelPinsUpdate,
+    handleGuildMemberUpdate
+};

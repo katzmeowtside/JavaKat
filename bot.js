@@ -1,0 +1,230 @@
+const fs = require('fs');
+const path = require('path');
+const { Client, GatewayIntentBits, Collection } = require('discord.js');
+require('dotenv').config();
+
+// --- Services Imports ---
+const { openaiClient } = require('./services/OpenAI/client');
+const { getSystemPrompt } = require('./services/ai/system_prompt');
+const {
+    get_creator_id,
+    get_text_model,
+    get_temperature,
+    get_max_completion_tokens,
+    get_max_turns
+} = require('./services/ai/engine');
+const { MemoryStore } = require('./services/ai/memory_store');
+const { convoKey, stripBotMentions, pickMeow, buildUserContent } = require('./services/ai/prompt_builder');
+const { sendLargeMessageService } = require('./services/discord_utils');
+const { checkPaywall, recordUsage, getUserCapabilities } = require('./services/permissions/paywall');
+const { handleReactRoleInteraction } = require('./services/reactrole/interaction_handler');
+const { 
+    handleMessageDelete, 
+    handleMessageUpdate, 
+    handleGuildMemberAdd, 
+    handleGuildMemberRemove, 
+    handleGuildBanAdd, 
+    handleGuildBanRemove, 
+    handleChannelPinsUpdate, 
+    handleGuildMemberUpdate 
+} = require('./services/logging/logger');
+const { handleWelcomeMemberAdd } = require('./services/mod/welcome_service');
+const { startVerificationLoop } = require('./services/mod/verification_service');
+
+// --- Config ---
+const config = JSON.parse(fs.readFileSync('config/bot_config.json', 'utf8'));
+
+// --- Global AI Configuration from Engine ---
+const CREATOR_ID = get_creator_id();
+const TEXT_MODEL = get_text_model();
+const TEMPERATURE = get_temperature();
+const MAX_COMPLETION_TOKENS = get_max_completion_tokens();
+const MAX_TURNS = get_max_turns(); // Max messages in history
+
+// --- Intents ---
+const intents = [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent,
+    GatewayIntentBits.GuildMembers,
+];
+
+const client = new Client({ intents });
+client.commands = new Collection();
+const history = new Map();
+
+// Load Commands
+const foldersPath = path.join(__dirname, 'commands');
+const commandFolders = fs.readdirSync(foldersPath);
+
+for (const folder of commandFolders) {
+    const commandsPath = path.join(foldersPath, folder);
+    if (!fs.lstatSync(commandsPath).isDirectory()) continue;
+    const commandFiles = fs.readdirSync(commandsPath).filter(file => file.endsWith('.js'));
+    for (const file of commandFiles) {
+        const filePath = path.join(commandsPath, file);
+        const command = require(filePath);
+        if ('data' in command && 'execute' in command) {
+            client.commands.set(command.data.name, command);
+        } else {
+            console.log(`[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`);
+        }
+    }
+}
+
+// --- AI Response Logic ---
+async function generateAIResponse(message, contentText, imageUrls, convoHistory, isCreator, guildIdStr) {
+    if (!openaiClient) {
+        await message.reply("My AI brain is missing! (OpenAI API Key not configured)");
+        return;
+    }
+
+    await message.channel.sendTyping();
+
+    // Add user message to history
+    const userContent = buildUserContent(contentText, imageUrls);
+    convoHistory.push({ role: "user", content: userContent });
+
+    // Trim history if needed
+    if (convoHistory.length > MAX_TURNS * 2) {
+        convoHistory.splice(0, convoHistory.length - (MAX_TURNS * 2));
+    }
+
+    try {
+        const systemPrompt = await getSystemPrompt(message.author.id, message.member);
+        
+        const messages = [
+            { role: "system", content: systemPrompt },
+            ...convoHistory
+        ];
+
+        const response = await openaiClient.chat.completions.create({
+            model: TEXT_MODEL,
+            messages: messages,
+            temperature: TEMPERATURE,
+            max_tokens: MAX_COMPLETION_TOKENS,
+        });
+
+        const replyText = response.choices[0].message.content;
+
+        if (replyText) {
+            convoHistory.push({ role: "assistant", content: replyText });
+            await sendLargeMessageService(message.channel, replyText);
+            
+            // Record usage
+            await recordUsage(message.author.id, "text_generation", response.usage.total_tokens);
+        } else {
+            await message.reply(pickMeow());
+        }
+
+    } catch (error) {
+        console.error("AI Error:", error);
+        await message.reply(`*hisses* Something went wrong with my brain... (${error.message})`);
+        // Remove the user message from history so we don't get stuck
+        convoHistory.pop();
+    }
+}
+
+client.once('ready', () => {
+    console.log(`Ready! Logged in as ${client.user.tag}`);
+    startVerificationLoop(client);
+});
+
+// Logging Events
+client.on('messageDelete', handleMessageDelete);
+client.on('messageUpdate', handleMessageUpdate);
+client.on('guildMemberAdd', handleGuildMemberAdd);
+client.on('guildMemberRemove', handleGuildMemberRemove);
+client.on('guildBanAdd', handleGuildBanAdd);
+client.on('guildBanRemove', handleGuildBanRemove);
+client.on('channelPinsUpdate', handleChannelPinsUpdate);
+client.on('guildMemberUpdate', handleGuildMemberUpdate);
+
+// Welcome Event
+client.on('guildMemberAdd', handleWelcomeMemberAdd);
+
+client.on('interactionCreate', async interaction => {
+    // Handle Button Interactions (React Roles)
+    if (interaction.isButton()) {
+        await handleReactRoleInteraction(interaction);
+        return;
+    }
+
+    if (!interaction.isChatInputCommand()) return;
+
+    const command = client.commands.get(interaction.commandName);
+
+    if (!command) {
+        console.error(`No command matching ${interaction.commandName} was found.`);
+        return;
+    }
+
+    try {
+        await command.execute(interaction);
+    } catch (error) {
+        console.error(error);
+        if (interaction.replied || interaction.deferred) {
+            await interaction.followUp({ content: 'There was an error while executing this command!', ephemeral: true });
+        } else {
+            await interaction.reply({ content: 'There was an error while executing this command!', ephemeral: true });
+        }
+    }
+});
+
+client.on('messageCreate', async message => {
+    if (message.author.bot || !client.user) {
+        return;
+    }
+
+    const botId = client.user.id;
+
+    // Only engage on DMs, mentions, or replies to KatBot
+    let isReply = false;
+    if (message.reference && message.reference.resolved) {
+        const ref = await message.reference.resolved;
+        if (ref && ref.author) {
+            isReply = (ref.author.id === botId);
+        }
+    }
+
+    const mentioned = (
+        message.content.includes(`<@${botId}>`) ||
+        message.content.includes(`<@!${botId}>`) ||
+        isReply ||
+        message.guild === null
+    );
+
+    if (!mentioned) {
+        return;
+    }
+
+    const contentText = stripBotMentions(message.content, botId);
+    if (!contentText && message.attachments.size === 0) {
+        return;
+    }
+        
+    if (contentText.length > 400) {
+        const [allowed, reason] = await checkPaywall(message, "detailed_prompts");
+        if (!allowed) {
+            await message.reply({ content: `🛑 ${reason} (Prompt too long for free tier)`, allowedMentions: { repliedUser: false } });
+            return;
+        }
+    }
+
+    const isCreator = (CREATOR_ID === message.author.id);
+    const guildIdStr = message.guild ? String(message.guild.id) : "dm";
+
+    const key = convoKey(message);
+    if (!history.has(key)) {
+        history.set(key, []);
+    }
+    const convoHistory = history.get(key);
+
+    const imageUrls = message.attachments
+        .filter(att => att.contentType && att.contentType.startsWith("image"))
+        .map(att => att.url);
+
+    await generateAIResponse(message, contentText, imageUrls, convoHistory, isCreator, guildIdStr);
+});
+
+client.login(process.env.DISCORD_TOKEN);

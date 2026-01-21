@@ -1,16 +1,16 @@
 {
-  "WELCOME_CHANNEL_ID": 1454217169729487012,
-  "GUILD_ID_TO_MONITOR": 1454204272366325925,
+  "WELCOME_CHANNEL_ID": 1454217169729487000,
+  "GUILD_ID_TO_MONITOR": 1454204272366326000,
   "ROLES": {
-    "allowed": 1454297783539470490,
-    "awake": 1454298685268557958,
-    "glitch": 1454298899312283668,
-    "prompter": 1454298967381905441,
-    "renderer": 1454298113744572620,
-    "overdrive": 1458216145336139963,
-    "witch": 1454298259425198152,
-    "scrapyard": 1458268396419551263,
-    "pullstrings": 1458268488299974854
+    "allowed": 1454297783539470600,
+    "awake": 1454298685268558000,
+    "glitch": 1454298899312283600,
+    "prompter": 1454298967381905400,
+    "renderer": 1454298113744572700,
+    "overdrive": 1458216145336140000,
+    "witch": 1454298259425198000,
+    "scrapyard": 1458268396419551200,
+    "pullstrings": 1458268488299975000
   },
   "BASE_LIMITS": {
     "allowed": {
@@ -20,8 +20,18 @@
     }
   },
   "BONUSES": {
-    "glitch": { "art": 10, "chat": 100 },
-    "renderer": { "art": 15 },
-    "overdrive": { "art": 30, "high_edit": 999 }
-  }
+    "glitch": {
+      "art": 10,
+      "chat": 100
+    },
+    "renderer": {
+      "art": 15
+    },
+    "overdrive": {
+      "art": 30,
+      "high_edit": 999
+    }
+  },
+  "clientId": "YOUR_CLIENT_ID_HERE",
+  "guildId": "YOUR_GUILD_ID_HERE"
 }

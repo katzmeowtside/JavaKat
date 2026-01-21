@@ -1,5 +1,8 @@
+node_modules/
 .venv/
 bot.lock
 __pycache__/
 .env
-
+*.log
+.DS_Store
+package-lock.json

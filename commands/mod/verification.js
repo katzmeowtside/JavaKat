@@ -1,0 +1,48 @@
+const { SlashCommandBuilder } = require('discord.js');
+const { JsonStore } = require('../../services/storage/json_store');
+const { isServerModOrAdmin } = require('../../services/permissions/checks');
+
+const configStore = new JsonStore('server_configs.json');
+
+module.exports = {
+    data: new SlashCommandBuilder()
+        .setName('verification')
+        .setDescription('Manage auto-kick for unverified members.')
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('enable')
+                .setDescription('Enables auto-kick.')
+                .addIntegerOption(option => 
+                    option.setName('grace_period')
+                        .setDescription('Minutes before kicking (default 15).')
+                        .setRequired(false)
+                )
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('disable')
+                .setDescription('Disables auto-kick.')
+        ),
+    async execute(client, interaction) {
+        if (!await isServerModOrAdmin(client, interaction)) {
+            return interaction.reply({ content: "You do not have permission to use this command.", ephemeral: true });
+        }
+
+        const subcommand = interaction.options.getSubcommand();
+        const guildId = interaction.guild.id;
+        let guildConfig = configStore.get(guildId) || {};
+
+        if (subcommand === 'enable') {
+            const gracePeriod = interaction.options.getInteger('grace_period') || 15;
+            guildConfig.verification_enabled = true;
+            guildConfig.verification_grace_period = gracePeriod;
+            configStore.set(guildId, guildConfig);
+            await interaction.reply(`✅ Verification auto-kick enabled. Unverified members will be kicked after ${gracePeriod} minutes.`);
+
+        } else if (subcommand === 'disable') {
+            guildConfig.verification_enabled = false;
+            configStore.set(guildId, guildConfig);
+            await interaction.reply("✅ Verification auto-kick disabled.");
+        }
+    },
+};
