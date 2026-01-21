@@ -1,5 +1,6 @@
-const { MessageFlags, SlashCommandBuilder } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder, PermissionsBitField } = require('discord.js');
 const { isServerModOrAdmin } = require('../../services/permissions/checks');
+const { sendLog } = require('../../services/logging/logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -29,6 +30,9 @@ module.exports = {
         try {
             const deleted = await interaction.channel.bulkDelete(amount, true); // true to filter messages older than 14 days
             await interaction.editReply(`🧹 Purged ${deleted.size} messages.`);
+            
+            // Log action
+            await sendLog(client, interaction.guild.id, `🧹 **Purge**: ${interaction.user} purged ${deleted.size} messages in ${interaction.channel}.`);
         } catch (error) {
             console.error('Purge command error:', error);
             await interaction.editReply('❌ An error occurred while trying to purge messages.');

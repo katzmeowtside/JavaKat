@@ -1,2 +1,37 @@
 GROQ KEY LOADED: True
 Logged in as KatBot#1991
+[2026-01-21T18:25:48.358Z] [ERROR] Command execution failed: debug
+TypeError: interaction.reply is not a function
+    at Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/owner/debug.js:19:32)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:168:9)
+
+[2026-01-21T18:58:19.744Z] [ERROR] Command execution failed: inspire
+TypeError: interaction.reply is not a function
+    at Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/art/inspire.js:12:27)
+    at Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:183:23)
+    at Client.emit (node:events:524:28)
+    at InteractionCreateAction.handle (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/actions/InteractionCreate.js:101:12)
+    at module.exports [as INTERACTION_CREATE] (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/websocket/handlers/INTERACTION_CREATE.js:4:36)
+    at WebSocketManager.handlePacket (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/websocket/WebSocketManager.js:352:31)
+    at WebSocketManager.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/websocket/WebSocketManager.js:236:12)
+    at WebSocketManager.emit (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@vladfrangu/async_event_emitter/dist/index.cjs:2504:31)
+    at WebSocketShard.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@discordjs/ws/dist/index.js:1190:51)
+    at WebSocketShard.emit (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@vladfrangu/async_event_emitter/dist/index.cjs:2504:31)
+
+[2026-01-21T19:04:58.660Z] [ERROR] Command execution failed: inspire
+TypeError: interaction.reply is not a function
+    at Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/art/inspire.js:25:27)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+[2026-01-21T19:08:20.514Z] [ERROR] Command execution failed: inspire
+TypeError: interaction.options.getString is not a function
+    at Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/art/inspire.js:25:59)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+
+[2026-01-21T19:17:45.407Z] [ERROR] Command execution failed: purge
+ReferenceError: PermissionsBitField is not defined
+    at Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/mod/purge.js:23:66)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:183:9)
+

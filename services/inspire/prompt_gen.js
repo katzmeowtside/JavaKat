@@ -28,6 +28,51 @@ class InspirePromptGen {
             recent_prompts: [],
         };
 
+        this.subjects = [
+            "a fluffy white cat", "a futuristic cityscape", "a weathered pirate", "a blooming cherry blossom tree",
+            "a lone traveler", "an elderly woman", "a punk guitarist", "a masked courier",
+            "a cybernetic street vendor", "a forest witch", "a deep-sea diver", "a child holding a lantern",
+            "a towering mech pilot", "a tired bartender", "a scientist in a cluttered lab",
+            "a dragon-scarred knight", "a librarian guarding a forbidden archive", "a ballerina",
+            "a detective", "a monk", "a sentient vending machine", "a stray dog"
+        ];
+
+        this.contexts = [
+            "sitting on a windowsill", "amidst towering skyscrapers", "on a stormy ship deck", "in a peaceful garden",
+            "on a rain-slick city street", "inside a candlelit apothecary", "in an abandoned train yard",
+            "at the edge of a glowing forest", "in a cramped studio apartment", "beneath a massive stone cathedral",
+            "on a desert highway at dusk", "in a misty mountain village", "in a neon arcade at midnight",
+            "on a floating market over dark water", "in a quiet snow-covered alley", "inside a sunlit greenhouse",
+            "in a vast underground library", "in a cluttered mechanic’s garage", "on a stormy coastline"
+        ];
+
+        this.details = [
+            "with piercing blue eyes", "with golden wavy hair", "chasing a mechanical mouse",
+            "wearing a tattered coat", "petals falling gently around them", "holding a glowing artifact",
+            "surrounded by floating geometric shapes", "covered in bioluminescent tattoos",
+            "reading an ancient scroll", "adjusting complex machinery", "playing a holographic instrument",
+            "sipping from a cracked mug", "wrapped in heavy furs", "surrounded by fireflies"
+        ];
+
+        this.moods = [
+            "serene", "chaotic", "cozy", "mystical", "melancholic", "energetic",
+            "eerie", "whimsical", "tense", "nostalgic", "hopeful", "ominous",
+            "dreamy", "gritty", "ethereal", "solitary"
+        ];
+
+        this.lightings = [
+            "sunlight streaming through clouds", "dramatic shadows", "cinematic lighting",
+            "bioluminescent glow", "soft candlelight", "neon rim lighting",
+            "harsh fluorescent overheads", "golden hour warmth", "moonlight reflecting on water",
+            "strobe lights", "volumetric fog", "god rays"
+        ];
+
+        this.compositions = [
+            "centered composition", "wide shot", "foreground focus", "low angle", "birds-eye view",
+            "close-up portrait", "dutch angle", "rule of thirds", "symmetrical framing",
+            "panoramic view", "macro shot", "dynamic perspective"
+        ];
+
         this.styles = [
             "Photorealistic", "hyperrealistic", "impressionistic", "expressionistic", "surrealist",
             "minimalist", "abstract", "art deco", "art nouveau", "baroque", "rococo", "classical",
@@ -36,46 +81,14 @@ class InspirePromptGen {
             "sci-fi", "vintage", "retro", "polaroid", "35mm film", "long exposure", "black and white",
             "monochrome", "sepia", "matte painting", "digital painting", "oil painting", "watercolor",
             "charcoal sketch", "pencil drawing", "ink wash", "lithograph", "woodcut", "stained glass",
-            "claymation", "CGI", "3D render", "vaporwave",
+            "claymation", "CGI", "3D render", "vaporwave"
         ];
         this.styles_bag = new InspireShuffleBag(this.styles);
 
-        this.subjects = [
-            "a lone traveler", "an elderly woman", "a punk guitarist", "a masked courier",
-            "a sleepy orange-and-white cat", "a cybernetic street vendor", "a forest witch",
-            "a deep-sea diver", "a child holding a lantern", "a towering mech pilot",
-            "a tired bartender", "a scientist in a cluttered lab", "a dragon-scarred knight",
-            "a librarian guarding a forbidden archive", "a ballerina with ink-stained hands",
-            "a detective with a broken umbrella", "a monk in quiet meditation",
-            "a sentient vending machine", "a stray dog wearing a bandana",
-        ];
-
-        this.settings = [
-            "on a rain-slick city street", "inside a candlelit apothecary",
-            "in an abandoned train yard", "at the edge of a glowing forest",
-            "in a cramped studio apartment", "beneath a massive stone cathedral",
-            "on a desert highway at dusk", "in a misty mountain village",
-            "in a neon arcade at midnight", "on a floating market over dark water",
-            "in a quiet snow-covered alley", "inside a sunlit greenhouse full of vines",
-            "in a vast underground library", "in a cluttered mechanic’s garage",
-            "on a stormy coastline",
-        ];
-
-        this.visual_hooks = [
-            "dust motes drifting through a sunbeam", "neon signs reflecting in puddles",
-            "smoke curling from incense", "bioluminescent spores in the air",
-            "a faint hologram flickering", "tangled cables and handwritten notes",
-            "a soft glow from glass bottles", "wind tugging at loose fabric",
-            "cracked tiles and peeling paint", "tiny sparks in the background",
-            "a distant silhouette barely visible", "graffiti layered over old posters",
-        ];
-
-        this.actions = [
-            "studying an open leather-bound tome", "adjusting a cracked pair of goggles",
-            "holding a small object up to the light", "walking away without looking back",
-            "leaning in close, listening carefully", "reaching toward something just out of frame",
-            "standing completely still as the world blurs", "laughing quietly to themselves",
-            "lighting a match with shaking fingers", "making eye contact with the viewer",
+        this.technical = [
+            "8K UHD", "DSLR 50mm lens", "HDR", "volumetric lighting", "ray tracing",
+            "Unreal Engine 5", "Octane Render", "sharp focus", "highly detailed",
+            "ISO 100", "f/1.8 aperture", "4k resolution"
         ];
 
         this._loadState();
@@ -116,10 +129,38 @@ class InspirePromptGen {
         return crypto.createHash('sha1').update(text.trim()).digest('hex');
     }
 
-    uniquePrompt() {
+    _pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    uniquePrompt(level = 1) {
         while (true) {
             const style = this.styles_bag.draw();
-            const prompt = `${this.subjects[Math.floor(Math.random() * this.subjects.length)]} ${this.settings[Math.floor(Math.random() * this.settings.length)]}, ${this.actions[Math.floor(Math.random() * this.actions.length)]}, ${this.visual_hooks[Math.floor(Math.random() * this.visual_hooks.length)]}. Style: ${style}.`;
+            const subject = this._pick(this.subjects);
+            const context = this._pick(this.contexts);
+            const detail = this._pick(this.details);
+            const mood = this._pick(this.moods);
+            const lighting = this._pick(this.lightings);
+            const composition = this._pick(this.compositions);
+            const tech = this._pick(this.technical);
+
+            let prompt = "";
+            
+            // Level 1: Low (3-4 elements)
+            // Subject + Context + Style
+            if (level === 1) {
+                prompt = `${subject}, ${context}. ${style} style.`;
+            }
+            // Level 2: Medium (~6 elements)
+            // Subject + Context + Detail + Mood + Style + Lighting
+            else if (level === 2) {
+                prompt = `${subject}, ${context}, ${detail}. Mood: ${mood}. Lighting: ${lighting}. Style: ${style}.`;
+            }
+            // Level 3: High (All elements)
+            else {
+                prompt = `${subject}, ${context}, ${detail}. ${mood} atmosphere, ${lighting}. ${composition}. ${style} style. Technical specs: ${tech}.`;
+            }
+
             const h = this._inspireSha1(prompt);
             if (!this.state.used_hashes.has(h)) {
                 this.state.used_hashes.add(h);

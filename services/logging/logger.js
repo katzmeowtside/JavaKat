@@ -109,6 +109,9 @@ async function handleChannelPinsUpdate(channel, time) {
 }
 
 async function handleGuildMemberUpdate(oldMember, newMember) {
+    const guildId = newMember.guild.id;
+
+    // Timeout Logging
     if (oldMember.communicationDisabledUntilTimestamp !== newMember.communicationDisabledUntilTimestamp) {
         let logMsg;
         if (newMember.communicationDisabledUntilTimestamp && newMember.communicationDisabledUntilTimestamp > Date.now()) {
@@ -116,11 +119,33 @@ async function handleGuildMemberUpdate(oldMember, newMember) {
         } else {
             logMsg = `🔊 **Member Timeout Removed**: ${newMember}`;
         }
-        await sendLog(newMember.client, newMember.guild.id, logMsg);
+        await sendLog(newMember.client, guildId, logMsg);
+    }
+
+    // Role Changes Logging
+    const oldRoles = oldMember.roles.cache;
+    const newRoles = newMember.roles.cache;
+
+    if (oldRoles.size !== newRoles.size) {
+        const addedRoles = newRoles.filter(role => !oldRoles.has(role.id));
+        const removedRoles = oldRoles.filter(role => !newRoles.has(role.id));
+
+        if (addedRoles.size > 0) {
+            for (const role of addedRoles.values()) {
+                await sendLog(newMember.client, guildId, `📈 **Role Added**: ${newMember} given **${role.name}**`);
+            }
+        }
+
+        if (removedRoles.size > 0) {
+            for (const role of removedRoles.values()) {
+                await sendLog(newMember.client, guildId, `📉 **Role Removed**: ${newMember} removed from **${role.name}**`);
+            }
+        }
     }
 }
 
 module.exports = {
+    sendLog,
     handleMessageDelete,
     handleMessageUpdate,
     handleGuildMemberAdd,

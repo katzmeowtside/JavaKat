@@ -1,9 +1,10 @@
 const fs = require('fs');
 const path = require('path');
-const { Client, GatewayIntentBits, Collection, MessageFlags } = require('discord.js');
+const { Client, GatewayIntentBits, Collection, MessageFlags, Partials } = require('discord.js');
 require('dotenv').config();
 
 // --- Services Imports ---
+// ... (omitted for brevity in replace, but I must match exactly)
 const { openaiClient } = require('./services/OpenAI/client');
 const { getSystemPrompt } = require('./services/ai/system_prompt');
 const {
@@ -28,12 +29,14 @@ const {
     handleChannelPinsUpdate, 
     handleGuildMemberUpdate 
 } = require('./services/logging/logger');
-const { logError, logInfo } = require('./services/logging/file_logger');
+const { logError, logInfo, getRecentErrors } = require('./services/logging/file_logger');
 const { handleWelcomeMemberAdd } = require('./services/mod/welcome_service');
 const { startVerificationLoop } = require('./services/mod/verification_service');
+const { JsonStore } = require('./services/storage/json_store');
 
 // --- Config ---
 const config = JSON.parse(fs.readFileSync('config/bot_config.json', 'utf8'));
+const settingsDb = new JsonStore('bot_settings.json');
 
 // --- Global AI Configuration from Engine ---
 const CREATOR_ID = get_creator_id();
@@ -48,9 +51,13 @@ const intents = [
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
     GatewayIntentBits.GuildMembers,
+    GatewayIntentBits.DirectMessages,
 ];
 
-const client = new Client({ intents });
+const client = new Client({ 
+    intents,
+    partials: [Partials.Channel, Partials.Message, Partials.Reaction] 
+});
 client.commands = new Collection();
 const history = new Map();
 
@@ -92,7 +99,17 @@ async function generateAIResponse(message, contentText, imageUrls, convoHistory,
     }
 
     try {
-        const systemPrompt = await getSystemPrompt(message.author.id, message.member);
+        let systemPrompt = await getSystemPrompt(message.author.id, message.member);
+        
+        if (message.client.debugMode) {
+            const errors = getRecentErrors();
+            if (errors.length > 0) {
+                systemPrompt += "\n\n[SYSTEM DEBUG MODE ENABLED]\nRecent Errors:\n" + 
+                    errors.map(e => `- ${e.timestamp}: ${e.context} (${e.error})`).join('\n');
+            } else {
+                systemPrompt += "\n\n[SYSTEM DEBUG MODE ENABLED]\nNo recent errors.";
+            }
+        }
         
         const messages = [
             { role: "system", content: systemPrompt },
@@ -127,7 +144,9 @@ async function generateAIResponse(message, contentText, imageUrls, convoHistory,
 }
 
 client.once('clientReady', () => {
-    console.log(`Ready! Logged in as ${client.user.tag}`);
+    const savedSettings = settingsDb.get('config') || { debug: false };
+    client.debugMode = savedSettings.debug;
+    console.log(`Ready! Logged in as ${client.user.tag}. Debug Mode: ${client.debugMode}`);
     startVerificationLoop(client);
 });
 
@@ -181,10 +200,18 @@ client.on('messageCreate', async message => {
 
     // Only engage on DMs, mentions, or replies to KatBot
     let isReply = false;
-    if (message.reference && message.reference.resolved) {
-        const ref = await message.reference.resolved;
-        if (ref && ref.author) {
-            isReply = (ref.author.id === botId);
+    if (message.reference) {
+        let refMessage = message.reference.resolved;
+        if (!refMessage && message.reference.messageId) {
+            try {
+                refMessage = await message.channel.messages.fetch(message.reference.messageId);
+            } catch (e) {
+                // Ignore if message deleted or inaccessible
+            }
+        }
+        
+        if (refMessage && refMessage.author.id === botId) {
+            isReply = true;
         }
     }
 

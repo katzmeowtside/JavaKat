@@ -17,10 +17,13 @@ const getUserRoles = (member, config) => {
     return foundRoles;
 };
 
-const getUserCapabilities = async (user) => {
+const getUserCapabilities = async (userOrMember) => {
     const config = loadConfig();
     const creatorId = get_creator_id();
     
+    const user = userOrMember.user || userOrMember;
+    const member = userOrMember.roles ? userOrMember : null;
+
     let caps = {
         is_creator: false,
         limits: { chat: 0, art: 0, high_edit: 0 },
@@ -37,13 +40,11 @@ const getUserCapabilities = async (user) => {
     }
 
     let roles = new Set();
-    // Assuming user is always a GuildMember for now, for DMs it would need a different approach
-    // or to check mutual guilds.
-    if (user.roles && user.roles.cache) { // Check if it's a GuildMember
-        roles = getUserRoles(user, config);
+    if (member && member.roles.cache) {
+        roles = getUserRoles(member, config);
         
         // Check for specific override role ID
-        if (user.roles.cache.has("1454299292859895890")) {
+        if (member.roles.cache.has("1454299292859895890")) {
              caps.is_creator = true;
              caps.limits = { chat: 99999, art: 99999, high_edit: 99999 };
              caps.features = new Set(["detailed_prompts", "memory_control", "creator_features", "personality_flavor"]);
