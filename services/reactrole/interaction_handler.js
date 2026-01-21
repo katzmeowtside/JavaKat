@@ -1,4 +1,5 @@
 const { JsonStore } = require('../storage/json_store');
+const { MessageFlags } = require('discord.js');
 
 // We use a shared store instance to ensure we're looking at the same data
 const rrStore = new JsonStore('react_role.json');

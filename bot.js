@@ -19,6 +19,7 @@ const { convoKey, stripBotMentions, pickMeow, buildUserContent } = require('./se
 const { sendLargeMessageService } = require('./services/discord_utils');
 const { checkPaywall, recordUsage, getUserCapabilities } = require('./services/permissions/paywall');
 const { handleReactRoleInteraction } = require('./services/reactrole/interaction_handler');
+const { handleReactionAdd, handleReactionRemove } = require('./services/reactrole/standard_handler');
 const { 
     handleMessageDelete, 
     handleMessageUpdate, 
@@ -205,6 +206,10 @@ client.on('guildMemberUpdate', handleGuildMemberUpdate);
 
 // Welcome Event
 client.on('guildMemberAdd', handleWelcomeMemberAdd);
+
+// Reaction Role Events (Standard)
+client.on('messageReactionAdd', handleReactionAdd);
+client.on('messageReactionRemove', handleReactionRemove);
 
 client.on('interactionCreate', async interaction => {
     // Handle Button Interactions (React Roles)
