@@ -54,19 +54,19 @@ module.exports = {
             guildConfig.personality = name;
             guildConfig.custom_prompt = null; // Clear custom if setting a preset
             configStore.set(guildId, guildConfig);
-            await interaction.reply({ content: "🎭 Personality set to **${name}**.", flags: [MessageFlags.Ephemeral] });
+            await interaction.reply({ content: `🎭 Personality set to **${name}**.`, flags: [MessageFlags.Ephemeral] });
 
         } else if (subcommand === 'custom') {
             const prompt = interaction.options.getString('prompt');
             guildConfig.personality = "custom";
             guildConfig.custom_prompt = prompt;
             configStore.set(guildId, guildConfig);
-            await interaction.reply({ content: "🎭 Custom personality prompt applied.", flags: [MessageFlags.Ephemeral] });
+            await interaction.reply({ content: `🎭 Custom personality prompt applied.`, flags: [MessageFlags.Ephemeral] });
 
         } else if (subcommand === 'status') {
             const p = guildConfig.personality || "default";
             const desc = PERSONALITIES[p] || "Custom prompt active.";
-            await interaction.reply({ content: "🎭 Current Personality: **${p}**\n*${desc}*", flags: [MessageFlags.Ephemeral] });
+            await interaction.reply({ content: `🎭 Current Personality: **${p}**\n*${desc}*`, flags: [MessageFlags.Ephemeral] });
         }
     },
 };

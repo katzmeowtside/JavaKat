@@ -24,7 +24,9 @@ async function handleGuildCreate(guild) {
                      "• **/welcome**: Set up a welcome message for new members.\n" +
                      "• **/inspire**: Request a creative prompt.\n" +
                      "• **/art generate**: Create imagery (if you have the credentials).\n\n" +
-                     "For a full list of protocols, execute **/help**.",
+                     "For a full list of protocols, execute **/help**.\n\n" +
+                     "🐱 **Don't let the kitty starve!** Support the dev & keep the servers running:\n" +
+                     "https://cash.app/$katzmeowtside *(Include username for premium unlocking!)*",
         footer: {
             text: "System Online"
         }

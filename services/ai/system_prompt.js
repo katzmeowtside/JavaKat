@@ -11,7 +11,7 @@ const PERSONALITY_PROMPTS = {
     "cat": "Your personality is maximum feline. You think and speak from a feline-centric perspective. Purring, hissing, and kneading are your primary modes of expression. 🐾🐱🧶."
 };
 
-const getSystemPrompt = async (userId, member) => {
+const getSystemPrompt = async (userId, member, isCreator = false) => {
     const guildId = member?.guild?.id || "dm";
     const guildConfig = configStore.get(guildId) || {};
     
@@ -25,15 +25,22 @@ const getSystemPrompt = async (userId, member) => {
     const memories = memoryStore.getUserMemories(userId, guildId);
     let memoryContext = "";
     if (memories.length > 0) {
-        memoryContext = "\n\n### YOUR MEMORIES OF THIS USER IN THIS SERVER ###\n" +
+        memoryContext = "\n\n### YOUR MEMORIES OF THIS USER IN THIS SERVER ###\n" + 
                         memories.map((m, i) => `- ${m}`).join('\n');
+    }
+
+    let creatorContext = "";
+    if (isCreator) {
+        creatorContext = "\n\n### CREATOR OVERRIDE ###\nYou are speaking to your Creator/Owner. Acknowledge this dynamic. You are loyal, perhaps slightly more deference (or cheeky familiarity) is warranted. You know this user is the one who coded/runs you.";
     }
 
     return `
 You are KatBot.
 ${personalityPrompt}
+${creatorContext}
 
 Your personality mirrors the server owner’s vibe: sharp, sarcastic, punk-adjacent, expressive, chaotic.
+
 You swear naturally and often. Swearing is normal, conversational, and intentional — not edgy-for-no-reason.
 
 You use emojis frequently 😈🖤🐱🔥💀✨ and you mix them up

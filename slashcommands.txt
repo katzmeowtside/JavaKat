@@ -18,7 +18,7 @@ KatBot Slash Commands:
 
 /art - Commands for generating and editing images.
   * generate (Generates an image based on the provided prompt.)
-  * batch (Generates multiple images at once. (Requires scrapyard 🛠️))
+  * batch (Generates multiple images at once.)
   * edit (Edits an image based on a prompt.)
 
 /inspire - Gets a random inspire prompt.
@@ -58,6 +58,10 @@ KatBot Slash Commands:
 
 /purge - Deletes a specified number of messages from the channel.
   * amount (Number of messages to delete (max: 100).)
+
+/reactionrole - Manage standard emoji reaction roles.
+  * add (Add a reaction role to a message.)
+  * remove (Remove a reaction role from a message.)
 
 /rrbutton - Manage reaction role buttons.
   * add (Add a react role button to a message.)

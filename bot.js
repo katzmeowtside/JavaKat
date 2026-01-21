@@ -102,7 +102,7 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
     }
 
     try {
-        let systemPrompt = await getSystemPrompt(message.author.id, message.member);
+        let systemPrompt = await getSystemPrompt(message.author.id, message.member, isCreator);
         
         if (message.client.debugMode) {
             const errors = getRecentErrors();
