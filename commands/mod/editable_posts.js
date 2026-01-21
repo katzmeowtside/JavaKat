@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, ChannelType } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder, ChannelType } = require('discord.js');
 const { isServerModOrAdmin } = require('../../services/permissions/checks');
 const { JsonStore } = require('../../services/storage/json_store');
 
@@ -32,7 +32,7 @@ module.exports = {
 
     async execute(client, interaction) {
         if (!await isServerModOrAdmin(client, interaction)) {
-            return interaction.reply({ content: "You do not have permission to use this command.", ephemeral: true });
+            return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
         const subcommand = interaction.options.getSubcommand();
@@ -43,16 +43,16 @@ module.exports = {
             const content = interaction.options.getString('content');
 
             if (db.get(name)) {
-                return interaction.reply({ content: `A post named "${name}" already exists.`, ephemeral: true });
+                return interaction.reply({ content: `A post named "${name}" already exists.`, flags: [MessageFlags.Ephemeral] });
             }
 
             try {
                 const message = await channel.send(content);
                 db.set(name, { messageId: message.id, channelId: channel.id });
-                await interaction.reply({ content: `✅ Created post "${name}" in ${channel}.`, ephemeral: true });
+                await interaction.reply({ content: `✅ Created post "${name}" in ${channel}.`, flags: [MessageFlags.Ephemeral] });
             } catch (error) {
                 console.error("Failed to create new post:", error);
-                await interaction.reply({ content: "❌ Failed to create the post. Check my permissions in that channel.", ephemeral: true });
+                await interaction.reply({ content: "❌ Failed to create the post. Check my permissions in that channel.", flags: [MessageFlags.Ephemeral] });
             }
 
         } else if (subcommand === 'edit') {
@@ -61,17 +61,17 @@ module.exports = {
             
             const post = db.get(name);
             if (!post) {
-                return interaction.reply({ content: `A post named "${name}" does not exist.`, ephemeral: true });
+                return interaction.reply({ content: `A post named "${name}" does not exist.`, flags: [MessageFlags.Ephemeral] });
             }
 
             try {
                 const channel = await client.channels.fetch(post.channelId);
                 const message = await channel.messages.fetch(post.messageId);
                 await message.edit(newContent);
-                await interaction.reply({ content: `✅ Edited post "${name}".`, ephemeral: true });
+                await interaction.reply({ content: `✅ Edited post "${name}".`, flags: [MessageFlags.Ephemeral] });
             } catch (error) {
                 console.error(`Failed to edit post "${name}":`, error);
-                await interaction.reply({ content: "❌ Failed to edit the post. It might have been deleted, or I can't access it.", ephemeral: true });
+                await interaction.reply({ content: "❌ Failed to edit the post. It might have been deleted, or I can't access it.", flags: [MessageFlags.Ephemeral] });
             }
 
         } else if (subcommand === 'delete') {
@@ -79,7 +79,7 @@ module.exports = {
             
             const post = db.get(name);
             if (!post) {
-                return interaction.reply({ content: `A post named "${name}" does not exist.`, ephemeral: true });
+                return interaction.reply({ content: `A post named "${name}" does not exist.`, flags: [MessageFlags.Ephemeral] });
             }
 
             try {
@@ -87,11 +87,11 @@ module.exports = {
                 const message = await channel.messages.fetch(post.messageId);
                 await message.delete();
                 db.delete(name);
-                await interaction.reply({ content: `✅ Deleted post "${name}".`, ephemeral: true });
+                await interaction.reply({ content: `✅ Deleted post "${name}".`, flags: [MessageFlags.Ephemeral] });
             } catch (error) {
                 console.error(`Failed to delete post "${name}":`, error);
                 db.delete(name); // Delete from DB even if message deletion fails
-                await interaction.reply({ content: "❌ Failed to delete the message from the channel (it may have already been deleted). Removed it from the database.", ephemeral: true });
+                await interaction.reply({ content: "❌ Failed to delete the message from the channel (it may have already been deleted). Removed it from the database.", flags: [MessageFlags.Ephemeral] });
             }
         }
     },

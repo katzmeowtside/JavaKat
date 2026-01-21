@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder, ButtonStyle, ActionRowBuilder, ButtonBuilder } = require('discord.js');
 const { isServerModOrAdmin } = require('../../services/permissions/checks');
 const { rrStore } = require('../../services/reactrole/interaction_handler');
 
@@ -36,7 +36,7 @@ module.exports = {
         ),
     async execute(client, interaction) {
         if (!await isServerModOrAdmin(client, interaction)) {
-            return interaction.reply({ content: "You do not have permission to use this command.", ephemeral: true });
+            return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
         const subcommand = interaction.options.getSubcommand();
@@ -54,11 +54,11 @@ module.exports = {
         try {
             msg = await interaction.channel.messages.fetch(messageId);
         } catch (error) {
-            return interaction.reply({ content: "❌ Message not found in this channel.", ephemeral: true });
+            return interaction.reply({ content: "❌ Message not found in this channel.", flags: [MessageFlags.Ephemeral] });
         }
 
         if (msg.author.id !== client.user.id) {
-            return interaction.reply({ content: "❌ I can only add buttons to my own messages.", ephemeral: true });
+            return interaction.reply({ content: "❌ I can only add buttons to my own messages.", flags: [MessageFlags.Ephemeral] });
         }
 
         const configKey = String(messageId);
@@ -82,7 +82,7 @@ module.exports = {
 
             // Check for duplicate custom_id
             if (currentConfig.buttons.some(b => b.custom_id === customId)) {
-                return interaction.reply({ content: `❌ A button with ID '${customId}' already exists on this message.`, ephemeral: true });
+                return interaction.reply({ content: `❌ A button with ID '${customId}' already exists on this message.`, flags: [MessageFlags.Ephemeral] });
             }
 
             const newButton = {
@@ -101,27 +101,27 @@ module.exports = {
 
             // Update Message Components
             await updateMessageComponents(msg, currentConfig);
-            await interaction.reply({ content: `✅ Added button for **${role.name}** to message.`, ephemeral: true });
+            await interaction.reply({ content: `✅ Added button for **${role.name}** to message.`, flags: [MessageFlags.Ephemeral] });
 
         } else if (subcommand === 'remove') {
             const customId = interaction.options.getString('custom_id');
 
             if (!currentConfig) {
-                return interaction.reply({ content: "❌ No react role config found for this message.", ephemeral: true });
+                return interaction.reply({ content: "❌ No react role config found for this message.", flags: [MessageFlags.Ephemeral] });
             }
 
             const originalLength = currentConfig.buttons.length;
             currentConfig.buttons = currentConfig.buttons.filter(b => b.custom_id !== customId);
 
             if (currentConfig.buttons.length === originalLength) {
-                return interaction.reply({ content: `❌ Button with ID '${customId}' not found.`, ephemeral: true });
+                return interaction.reply({ content: `❌ Button with ID '${customId}' not found.`, flags: [MessageFlags.Ephemeral] });
             }
 
             rrStore.set(configKey, currentConfig);
 
             // Update Message Components
             await updateMessageComponents(msg, currentConfig);
-            await interaction.reply({ content: `✅ Removed button '${customId}'.`, ephemeral: true });
+            await interaction.reply({ content: `✅ Removed button '${customId}'.`, flags: [MessageFlags.Ephemeral] });
         }
     },
 };

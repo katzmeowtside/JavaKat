@@ -1,4 +1,4 @@
-const { SlashCommandBuilder } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder } = require('discord.js');
 const { isServerModOrAdmin } = require('../../services/permissions/checks');
 
 module.exports = {
@@ -15,7 +15,7 @@ module.exports = {
                 .setRequired(true)),
     async execute(client, interaction) {
         if (!await isServerModOrAdmin(client, interaction)) {
-            return interaction.reply({ content: "You do not have permission to use this command.", ephemeral: true });
+            return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
         const targetUser = interaction.options.getUser('target_user');
@@ -23,10 +23,10 @@ module.exports = {
 
         try {
             await targetUser.send(messageContent);
-            await interaction.reply({ content: `✅ Successfully sent DM to ${targetUser.tag}.`, ephemeral: true });
+            await interaction.reply({ content: `✅ Successfully sent DM to ${targetUser.tag}.`, flags: [MessageFlags.Ephemeral] });
         } catch (error) {
             console.error(`Failed to send DM to ${targetUser.tag}:`, error);
-            await interaction.reply({ content: `❌ Failed to send DM to ${targetUser.tag}. They might have DMs disabled or an error occurred.`, ephemeral: true });
+            await interaction.reply({ content: `❌ Failed to send DM to ${targetUser.tag}. They might have DMs disabled or an error occurred.`, flags: [MessageFlags.Ephemeral] });
         }
     },
 };

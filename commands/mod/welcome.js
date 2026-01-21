@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, ChannelType } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder, ChannelType } = require('discord.js');
 const { JsonStore } = require('../../services/storage/json_store');
 const { isServerModOrAdmin } = require('../../services/permissions/checks');
 
@@ -36,7 +36,7 @@ module.exports = {
         ),
     async execute(client, interaction) {
         if (!await isServerModOrAdmin(client, interaction)) {
-            return interaction.reply({ content: "You do not have permission to use this command.", ephemeral: true });
+            return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
         const subcommand = interaction.options.getSubcommand();
@@ -64,12 +64,12 @@ module.exports = {
 
         } else if (subcommand === 'test') {
             if (!guildConfig.welcome_channel) {
-                return interaction.reply({ content: "❌ Welcome channel is not set. Use `/welcome setchannel` first.", ephemeral: true });
+                return interaction.reply({ content: "❌ Welcome channel is not set. Use `/welcome setchannel` first.", flags: [MessageFlags.Ephemeral] });
             }
 
             const welcomeChannel = interaction.guild.channels.cache.get(guildConfig.welcome_channel);
             if (!welcomeChannel) {
-                return interaction.reply({ content: "❌ Configured welcome channel not found.", ephemeral: true });
+                return interaction.reply({ content: "❌ Configured welcome channel not found.", flags: [MessageFlags.Ephemeral] });
             }
 
             const welcomeMsg = guildConfig.welcome_message || "Welcome to the server, {member.mention}!";

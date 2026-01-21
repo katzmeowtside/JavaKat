@@ -1,4 +1,4 @@
-const { SlashCommandBuilder } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder } = require('discord.js');
 const { convoKey } = require('../../services/ai/prompt_builder');
 const { checkPaywall } = require('../../services/permissions/paywall');
 
@@ -13,7 +13,7 @@ module.exports = {
     async execute(client, interaction) { // client is now the first argument
         const [allowed, reason] = await checkPaywall(interaction, "memory_control");
         if (!allowed) {
-            return interaction.reply({ content: `🛑 ${reason}`, ephemeral: true });
+            return interaction.reply({ content: `🛑 ${reason}`, flags: [MessageFlags.Ephemeral] });
         }
 
         const turns = interaction.options.getInteger('turns') || 1;
@@ -22,7 +22,7 @@ module.exports = {
         const convoHistory = client.history.get(key);
 
         if (!convoHistory || convoHistory.length === 0) {
-            return interaction.reply({ content: "No conversation history to rewind.", ephemeral: true });
+            return interaction.reply({ content: "No conversation history to rewind.", flags: [MessageFlags.Ephemeral] });
         }
 
         let removed = 0;
@@ -35,6 +35,6 @@ module.exports = {
             }
         }
         
-        await interaction.reply({ content: `⏪ Rewound ${Math.floor(removed / 2)} turns.`, ephemeral: true });
+        await interaction.reply({ content: `⏪ Rewound ${Math.floor(removed / 2)} turns.`, flags: [MessageFlags.Ephemeral] });
     },
 };

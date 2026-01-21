@@ -21,7 +21,7 @@ async function handleReactRoleInteraction(interaction) {
     const role = interaction.guild.roles.cache.get(roleId);
 
     if (!role) {
-        return interaction.reply({ content: "❌ Role no longer exists.", ephemeral: true });
+        return interaction.reply({ content: "❌ Role no longer exists.", flags: [MessageFlags.Ephemeral] });
     }
 
     const member = interaction.member; // The user who clicked
@@ -29,14 +29,14 @@ async function handleReactRoleInteraction(interaction) {
     try {
         if (member.roles.cache.has(roleId)) {
             await member.roles.remove(role, "Reaction Role Remove");
-            await interaction.reply({ content: `❌ **${role.name}** has been removed from you.`, ephemeral: true });
+            await interaction.reply({ content: `❌ **${role.name}** has been removed from you.`, flags: [MessageFlags.Ephemeral] });
         } else {
             await member.roles.add(role, "Reaction Role Add");
-            await interaction.reply({ content: `✅ **${role.name}** has been added to you.`, ephemeral: true });
+            await interaction.reply({ content: `✅ **${role.name}** has been added to you.`, flags: [MessageFlags.Ephemeral] });
         }
     } catch (error) {
         console.error("ReactRole Error:", error);
-        await interaction.reply({ content: `❌ I cannot manage role **${role.name}**. Check my permissions.`, ephemeral: true });
+        await interaction.reply({ content: `❌ I cannot manage role **${role.name}**. Check my permissions.`, flags: [MessageFlags.Ephemeral] });
     }
 }
 

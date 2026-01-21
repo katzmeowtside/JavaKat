@@ -1,4 +1,4 @@
-const { AttachmentBuilder } = require('discord.js');
+const { AttachmentBuilder, MessageFlags } = require('discord.js');
 const { Buffer } = require('node:buffer');
 
 async function generateImageFileService(openaiClient, imageModel, prompt) {
@@ -10,14 +10,22 @@ async function generateImageFileService(openaiClient, imageModel, prompt) {
     const result = await openaiClient.images.generate({
         model: imageModel,
         prompt: prompt,
-        size: "1024x1024",
-        response_format: "b64_json" // Need to specify this to get base64
+        size: "1024x1024"
     });
 
-    const image_base64 = result.data[0].b64_json;
-    const image_bytes = Buffer.from(image_base64, 'base64');
+    // Check for b64_json first
+    if (result.data && result.data[0] && result.data[0].b64_json) {
+        const image_base64 = result.data[0].b64_json;
+        const image_bytes = Buffer.from(image_base64, 'base64');
+        return new AttachmentBuilder(image_bytes, { name: 'katbot.png' });
+    }
 
-    return new AttachmentBuilder(image_bytes, { name: 'katbot.png' });
+    // Fallback to URL
+    if (result.data && result.data[0] && result.data[0].url) {
+        return result.data[0].url;
+    }
+
+    throw new Error("Failed to get image data from response.");
 }
 
 module.exports = {

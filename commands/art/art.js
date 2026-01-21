@@ -1,11 +1,15 @@
-const { SlashCommandBuilder } = require('discord.js');
-const { openaiClient, getKatbotImageEditModel } = require('../../services/OpenAI/client');
+const { MessageFlags, SlashCommandBuilder, AttachmentBuilder } = require('discord.js');
+const { openaiClient } = require('../../services/OpenAI/client');
 const { generateImageFileService } = require('../../services/OpenAI/openai_images');
+const { get_image_model } = require('../../services/ai/engine');
 const { checkPaywall, recordUsage } = require('../../services/permissions/paywall');
+const { logError } = require('../../services/logging/file_logger');
 const axios = require('axios'); // For fetching image attachments
 const { Buffer } = require('node:buffer');
+const OpenAI = require('openai');
 
-const KATBOT_IMAGE_EDIT_MODEL = getKatbotImageEditModel();
+const IMAGE_MODEL = get_image_model();
+const EDIT_MODEL = "gpt-image-1-mini"; // Use the mini model for edits too
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -35,7 +39,7 @@ module.exports = {
 
     async execute(client, interaction) {
         if (!openaiClient) {
-            return interaction.reply({ content: 'The OpenAI API key is missing. This command is disabled.', ephemeral: true });
+            return interaction.reply({ content: 'The OpenAI API key is missing. This command is disabled.', flags: [MessageFlags.Ephemeral] });
         }
 
         const subcommand = interaction.options.getSubcommand();
@@ -45,25 +49,36 @@ module.exports = {
             
             const [allowedArt, reasonArt] = await checkPaywall(interaction, "art");
             if (!allowedArt) {
-                return interaction.reply({ content: `🛑 ${reasonArt}`, ephemeral: true });
+                return interaction.reply({ content: `🛑 ${reasonArt}`, flags: [MessageFlags.Ephemeral] });
             }
 
             if (prompt.length > 400) {
                 const [allowedDetailed, reasonDetailed] = await checkPaywall(interaction, "detailed_prompts");
                 if (!allowedDetailed) {
-                    return interaction.reply({ content: `🛑 ${reasonDetailed}`, ephemeral: true });
+                    return interaction.reply({ content: `🛑 ${reasonDetailed}`, flags: [MessageFlags.Ephemeral] });
                 }
             }
 
             await interaction.deferReply();
 
             try {
-                const imgFile = await generateImageFileService(openaiClient, KATBOT_IMAGE_EDIT_MODEL, prompt);
+                const imgResult = await generateImageFileService(openaiClient, IMAGE_MODEL, prompt);
                 recordUsage(interaction.user.id, "art");
-                await interaction.editReply({ content: `**Prompt:** ${prompt}`, files: [imgFile] });
+                
+                if (typeof imgResult === 'string') {
+                    await interaction.editReply({ content: `**Prompt:** ${prompt}\n${imgResult}` });
+                } else {
+                    await interaction.editReply({ content: `**Prompt:** ${prompt}`, files: [imgResult] });
+                }
             } catch (e) {
+                logError(e, "Art generation failed");
                 await interaction.editReply({ content: `❌ Art generation failed: 
-${e.name}: ${e.message}
+**Name:** ${e.name}
+**Message:** ${e.message}
+**Stack:**
+\`\`\`
+${e.stack}
+\`\`\`
 ` });
             }
 
@@ -73,18 +88,18 @@ ${e.name}: ${e.message}
 
             const [allowedFeature, reasonFeature] = await checkPaywall(interaction, "creator_features"); // 'scrapyard' in config
             if (!allowedFeature) {
-                return interaction.reply({ content: `🛑 ${reasonFeature}`, ephemeral: true });
+                return interaction.reply({ content: `🛑 ${reasonFeature}`, flags: [MessageFlags.Ephemeral] });
             }
 
             if (count < 1 || count > 4) {
-                return interaction.reply({ content: 'Batch count must be between 1 and 4.', ephemeral: true });
+                return interaction.reply({ content: 'Batch count must be between 1 and 4.', flags: [MessageFlags.Ephemeral] });
             }
 
             // Check if user has enough quota for the whole batch
             for (let i = 0; i < count; i++) {
                 const [allowed, reason] = await checkPaywall(interaction, "art");
                 if (!allowed) {
-                    return interaction.reply({ content: `🛑 Not enough daily quota for a batch of ${count}. ${reason}`, ephemeral: true });
+                    return interaction.reply({ content: `🛑 Not enough daily quota for a batch of ${count}. ${reason}`, flags: [MessageFlags.Ephemeral] });
                 }
             }
 
@@ -92,9 +107,14 @@ ${e.name}: ${e.message}
             
             for (let i = 0; i < count; i++) {
                 try {
-                    const imgFile = await generateImageFileService(openaiClient, KATBOT_IMAGE_EDIT_MODEL, prompt);
+                    const imgResult = await generateImageFileService(openaiClient, IMAGE_MODEL, prompt);
                     recordUsage(interaction.user.id, "art");
-                    await interaction.channel.send({ content: `**Batch ${i + 1}/${count}:** ${prompt}`, files: [imgFile] });
+                    
+                    if (typeof imgResult === 'string') {
+                        await interaction.channel.send({ content: `**Batch ${i + 1}/${count}:** ${prompt}\n${imgResult}` });
+                    } else {
+                        await interaction.channel.send({ content: `**Batch ${i + 1}/${count}:** ${prompt}`, files: [imgResult] });
+                    }
                 } catch (e) {
                     await interaction.channel.send({ content: `❌ Batch item ${i + 1} failed: 
 ${e.name}: ${e.message}
@@ -109,11 +129,11 @@ ${e.name}: ${e.message}
 
             const [allowed, reason] = await checkPaywall(interaction, "art_edit", { edit_level: level });
             if (!allowed) {
-                return interaction.reply({ content: `🛑 ${reason}`, ephemeral: true });
+                return interaction.reply({ content: `🛑 ${reason}`, flags: [MessageFlags.Ephemeral] });
             }
 
             if (!imageAttachment.contentType || !imageAttachment.contentType.startsWith('image/')) {
-                return interaction.reply({ content: 'Please attach a valid image file.', ephemeral: true });
+                return interaction.reply({ content: 'Please attach a valid image file.', flags: [MessageFlags.Ephemeral] });
             }
 
             await interaction.deferReply();
@@ -122,44 +142,43 @@ ${e.name}: ${e.message}
                 // Fetch the image from the URL
                 const response = await axios.get(imageAttachment.url, { responseType: 'arraybuffer' });
                 const imageBuffer = Buffer.from(response.data);
+                
+                const imageFile = await OpenAI.toFile(imageBuffer, imageAttachment.name || "image.png", {
+                    type: imageAttachment.contentType || 'image/png'
+                });
 
                 let finalPrompt = prompt;
                 if (level > 5) {
                     finalPrompt += " --high-detail --precision";
                 }
 
-                // OpenAI API requires a file object with a name
-                const imageFileForApi = {
-                    name: imageAttachment.name,
-                    data: imageBuffer
-                };
-                
                 const result = await openaiClient.images.edit({
-                    model: KATBOT_IMAGE_EDIT_MODEL,
-                    image: imageFileForApi,
+                    model: EDIT_MODEL,
+                    image: imageFile,
                     prompt: finalPrompt,
                     n: 1,
-                    size: "1024x1024",
-                    response_format: "b64_json"
+                    size: "1024x1024"
                 });
                 
-                if (result.data[0].b64_json) {
+                let outResult;
+                if (result.data && result.data[0] && result.data[0].b64_json) {
                     const out_bytes = Buffer.from(result.data[0].b64_json, 'base64');
-                    const outputFile = new AttachmentBuilder(out_bytes, { name: 'art_edit.png' });
-                    
-                    recordUsage(interaction.user.id, "art");
-                    if (level >= 7 && level <= 10) {
-                        recordUsage(interaction.user.id, "high_edit");
-                    }
-                    
-                    await interaction.editReply({ content: `**Edit Level ${level}:** ${prompt}`, files: [outputFile] });
+                    outResult = new AttachmentBuilder(out_bytes, { name: 'art_edit.png' });
+                } else if (result.data && result.data[0] && result.data[0].url) {
+                    outResult = result.data[0].url;
                 } else {
-                    // Fallback in case of URL response (less likely with b64_json specified)
-                    recordUsage(interaction.user.id, "art");
-                     if (level >= 7 && level <= 10) {
-                        recordUsage(interaction.user.id, "high_edit");
-                    }
-                    await interaction.editReply({ content: `**Edit Level ${level} complete:**\n` + result.data[0].url });
+                    throw new Error("Failed to get image data from edit response.");
+                }
+
+                recordUsage(interaction.user.id, "art");
+                if (level >= 7 && level <= 10) {
+                    recordUsage(interaction.user.id, "high_edit");
+                }
+
+                if (typeof outResult === 'string') {
+                    await interaction.editReply({ content: `**Edit Level ${level}:** ${prompt}\n${outResult}` });
+                } else {
+                    await interaction.editReply({ content: `**Edit Level ${level}:** ${prompt}`, files: [outResult] });
                 }
 
             } catch (e) {

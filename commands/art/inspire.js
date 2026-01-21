@@ -1,4 +1,4 @@
-const { SlashCommandBuilder } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder } = require('discord.js');
 const { InspirePromptGen } = require('../../services/inspire/prompt_gen.js');
 const path = require('path');
 

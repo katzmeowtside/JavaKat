@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, PermissionsBitField } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder } = require('discord.js');
 const { isServerModOrAdmin } = require('../../services/permissions/checks');
 
 module.exports = {
@@ -15,17 +15,17 @@ module.exports = {
                 .setRequired(false)),
     async execute(client, interaction) {
         if (!await isServerModOrAdmin(client, interaction)) {
-            return interaction.reply({ content: "You do not have permission to use this command.", ephemeral: true });
+            return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
         const userToNuke = interaction.options.getUser('user');
         const amount = Math.min(interaction.options.getInteger('amount') || 100, 100); // Max 100 messages at once
 
         if (!interaction.channel.permissionsFor(client.user).has(PermissionsBitField.Flags.ManageMessages)) {
-            return interaction.reply({ content: "I don't have permissions to manage messages in this channel.", ephemeral: true });
+            return interaction.reply({ content: "I don't have permissions to manage messages in this channel.", flags: [MessageFlags.Ephemeral] });
         }
 
-        await interaction.deferReply({ ephemeral: true });
+        await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
         let messages = await interaction.channel.messages.fetch({ limit: amount });
         messages = messages.filter(m => m.author.id === userToNuke.id);

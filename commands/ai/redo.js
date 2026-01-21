@@ -1,4 +1,4 @@
-const { SlashCommandBuilder } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder } = require('discord.js');
 const { convoKey } = require('../../services/ai/prompt_builder');
 const { checkPaywall } = require('../../services/permissions/paywall');
 const { get_creator_id } = require('../../services/ai/engine');
@@ -10,14 +10,14 @@ module.exports = {
     async execute(client, interaction) { // client is now the first argument
         const [allowed, reason] = await checkPaywall(interaction, "memory_control");
         if (!allowed) {
-            return interaction.reply({ content: `🛑 ${reason}`, ephemeral: true });
+            return interaction.reply({ content: `🛑 ${reason}`, flags: [MessageFlags.Ephemeral] });
         }
 
         const key = convoKey(interaction);
         const convoHistory = client.history.get(key);
 
         if (!convoHistory || convoHistory.length < 2) {
-            return interaction.reply({ content: "Nothing to redo.", ephemeral: true });
+            return interaction.reply({ content: "Nothing to redo.", flags: [MessageFlags.Ephemeral] });
         }
 
         // Remove the last assistant message

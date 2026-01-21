@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, ChannelType } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder, ChannelType } = require('discord.js');
 const { isOwner } = require('../../services/permissions/checks');
 
 module.exports = {
@@ -18,7 +18,7 @@ module.exports = {
         ),
     async execute(client, interaction) {
         if (!await isOwner(client, interaction)) {
-            return interaction.reply({ content: "You do not have permission to use this command.", ephemeral: true });
+            return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
         const message = interaction.options.getString('message');
@@ -26,10 +26,10 @@ module.exports = {
 
         try {
             await channel.send(message);
-            await interaction.reply({ content: `✅ Sent message to ${channel}.`, ephemeral: true });
+            await interaction.reply({ content: `✅ Sent message to ${channel}.`, flags: [MessageFlags.Ephemeral] });
         } catch (error) {
             console.error(error);
-            await interaction.reply({ content: `❌ Failed to send message: ${error.message}`, ephemeral: true });
+            await interaction.reply({ content: `❌ Failed to send message: ${error.message}`, flags: [MessageFlags.Ephemeral] });
         }
     },
 };

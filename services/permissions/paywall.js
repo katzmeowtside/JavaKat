@@ -41,6 +41,15 @@ const getUserCapabilities = async (user) => {
     // or to check mutual guilds.
     if (user.roles && user.roles.cache) { // Check if it's a GuildMember
         roles = getUserRoles(user, config);
+        
+        // Check for specific override role ID
+        if (user.roles.cache.has("1454299292859895890")) {
+             caps.is_creator = true;
+             caps.limits = { chat: 99999, art: 99999, high_edit: 99999 };
+             caps.features = new Set(["detailed_prompts", "memory_control", "creator_features", "personality_flavor"]);
+             for (let i = 1; i <= 10; i++) caps.edit_levels.add(i);
+             return caps;
+        }
     }
     
     if (roles.has("awake")) {
@@ -100,7 +109,7 @@ const getUserCapabilities = async (user) => {
 };
 
 const checkPaywall = async (ctxOrMessage, feature, kwargs = {}) => {
-    const user = ctxOrMessage.author;
+    const user = ctxOrMessage.author || ctxOrMessage.user;
     const caps = await getUserCapabilities(user);
     
     if (caps.is_creator) {

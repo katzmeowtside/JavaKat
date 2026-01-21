@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { Client, GatewayIntentBits, Collection } = require('discord.js');
+const { Client, GatewayIntentBits, Collection, MessageFlags } = require('discord.js');
 require('dotenv').config();
 
 // --- Services Imports ---
@@ -28,6 +28,7 @@ const {
     handleChannelPinsUpdate, 
     handleGuildMemberUpdate 
 } = require('./services/logging/logger');
+const { logError, logInfo } = require('./services/logging/file_logger');
 const { handleWelcomeMemberAdd } = require('./services/mod/welcome_service');
 const { startVerificationLoop } = require('./services/mod/verification_service');
 
@@ -102,14 +103,14 @@ async function generateAIResponse(message, contentText, imageUrls, convoHistory,
             model: TEXT_MODEL,
             messages: messages,
             temperature: TEMPERATURE,
-            max_tokens: MAX_COMPLETION_TOKENS,
+            max_completion_tokens: MAX_COMPLETION_TOKENS,
         });
 
         const replyText = response.choices[0].message.content;
 
         if (replyText) {
             convoHistory.push({ role: "assistant", content: replyText });
-            await sendLargeMessageService(message.channel, replyText);
+            await sendLargeMessageService(message, replyText);
             
             // Record usage
             await recordUsage(message.author.id, "text_generation", response.usage.total_tokens);
@@ -125,7 +126,7 @@ async function generateAIResponse(message, contentText, imageUrls, convoHistory,
     }
 }
 
-client.once('ready', () => {
+client.once('clientReady', () => {
     console.log(`Ready! Logged in as ${client.user.tag}`);
     startVerificationLoop(client);
 });
@@ -160,13 +161,13 @@ client.on('interactionCreate', async interaction => {
     }
 
     try {
-        await command.execute(interaction);
+        await command.execute(client, interaction);
     } catch (error) {
-        console.error(error);
+        logError(error, `Command execution failed: ${interaction.commandName}`);
         if (interaction.replied || interaction.deferred) {
-            await interaction.followUp({ content: 'There was an error while executing this command!', ephemeral: true });
+            await interaction.followUp({ content: 'There was an error while executing this command!', flags: [MessageFlags.Ephemeral] });
         } else {
-            await interaction.reply({ content: 'There was an error while executing this command!', ephemeral: true });
+            await interaction.reply({ content: 'There was an error while executing this command!', flags: [MessageFlags.Ephemeral] });
         }
     }
 });

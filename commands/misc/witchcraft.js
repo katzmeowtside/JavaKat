@@ -1,4 +1,4 @@
-const { SlashCommandBuilder } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder } = require('discord.js');
 const { checkPaywall } = require('../../services/permissions/paywall');
 
 // --- Placeholder Data ---
@@ -40,7 +40,7 @@ module.exports = {
     async execute(client, interaction) {
         const [allowed, reason] = await checkPaywall(interaction, "personality_flavor");
         if (!allowed) {
-            return interaction.reply({ content: `🛑 ${reason}`, ephemeral: true });
+            return interaction.reply({ content: `🛑 ${reason}`, flags: [MessageFlags.Ephemeral] });
         }
 
         const subcommand = interaction.options.getSubcommand();

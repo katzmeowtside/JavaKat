@@ -1,4 +1,4 @@
-const { SlashCommandBuilder } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder } = require('discord.js');
 const { isOwner } = require('../../services/permissions/checks');
 
 module.exports = {
@@ -7,7 +7,7 @@ module.exports = {
         .setDescription('Shuts down the bot. (Owner only)'),
     async execute(client, interaction) {
         if (!await isOwner(client, interaction)) {
-            return interaction.reply({ content: "You do not have permission to use this command.", ephemeral: true });
+            return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
         await interaction.reply("Shutting down.");

@@ -1,4 +1,4 @@
-const { SlashCommandBuilder } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder } = require('discord.js');
 const { isOwner } = require('../../services/permissions/checks');
 const fs = require('fs');
 const path = require('path');
@@ -9,7 +9,7 @@ module.exports = {
         .setDescription('Reloads bot commands. (Owner only)'),
     async execute(client, interaction) {
         if (!await isOwner(client, interaction)) {
-            return interaction.reply({ content: "You do not have permission to use this command.", ephemeral: true });
+            return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
         const commandsPath = path.join(__dirname, '..', '..', 'commands');
@@ -48,10 +48,10 @@ module.exports = {
                 }
             }
             
-            await interaction.reply({ content: `✅ Reloaded ${client.commands.size} commands.`, ephemeral: true });
+            await interaction.reply({ content: `✅ Reloaded ${client.commands.size} commands.`, flags: [MessageFlags.Ephemeral] });
         } catch (error) {
             console.error(error);
-            await interaction.reply({ content: `❌ Failed to reload commands: ${error.message}`, ephemeral: true });
+            await interaction.reply({ content: `❌ Failed to reload commands: ${error.message}`, flags: [MessageFlags.Ephemeral] });
         }
     },
 };
