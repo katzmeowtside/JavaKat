@@ -33,6 +33,7 @@ const {
 const { logError, logInfo, getRecentErrors } = require('./services/logging/file_logger');
 const { handleWelcomeMemberAdd } = require('./services/mod/welcome_service');
 const { startVerificationLoop } = require('./services/mod/verification_service');
+const { handleStickyMessage } = require('./services/mod/sticky_service');
 const { handleGuildCreate } = require('./services/core/onboarding');
 const { JsonStore } = require('./services/storage/json_store');
 
@@ -325,6 +326,11 @@ client.on('interactionCreate', async interaction => {
 });
 
 client.on('messageCreate', async message => {
+    // Handle sticky messages for all users (including bots, so sticky stays at bottom)
+    // We don't await this to prevent delaying the bot's main response, 
+    // and the service has internal locking/debouncing.
+    handleStickyMessage(message).catch(err => console.error("Sticky Error:", err));
+
     if (message.author.bot || !client.user) {
         return;
     }
@@ -341,7 +347,7 @@ client.on('messageCreate', async message => {
             ).join('');
             
             // Send the mock, referencing the original message but not pinging
-            await message.reply({ content: `🦜 ${mockText}`, allowedMentions: { repliedUser: false } });
+            await message.reply({ content: mockText, allowedMentions: { repliedUser: false } });
             // Do not return here, we might still want to process commands or AI if mentioned? 
             // Actually, if we are mocking them, usually that's the main event. 
             // But let's allow fallthrough in case they are trying to stop it.

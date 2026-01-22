@@ -24,8 +24,8 @@ module.exports = {
         client.mockingState.set(targetUser.id, expiresAt);
 
         await interaction.reply({ 
-            content: `🦜 **Mocking Enabled:** I will repeat everything ${targetUser} says for the next minute.`, 
-            // allowedMentions: { parse: [] } 
+            content: `✔️`, 
+            flags: [MessageFlags.Ephemeral]
         });
 
         // Auto-cleanup happens in the message event, but we can also set a timeout to clean memory
