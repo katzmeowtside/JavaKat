@@ -23,7 +23,10 @@ async function sendLog(client, guildId, message) {
 }
 
 async function handleMessageDelete(message) {
-    if (message.author?.bot || !message.guild) return;
+    if (!message.guild) return;
+    // If message is partial or author is unknown, we can't log details effectively, or we skip it.
+    if (!message.author) return; 
+    if (message.author.bot) return;
 
     const logMsg = 
         `🗑️ **Message Deleted**\n` +
@@ -40,11 +43,23 @@ ${message.content}\n\
 }
 
 async function handleMessageUpdate(oldMessage, newMessage) {
-    if (oldMessage.author?.bot || !oldMessage.guild || oldMessage.content === newMessage.content) return;
+    if (!oldMessage.guild) return;
+    if (!newMessage.author && !oldMessage.author) return; // Can't identify author
+    const author = newMessage.author || oldMessage.author;
+    if (author && author.bot) return;
+
+    // If partials, content might be null/undefined.
+    if (oldMessage.partial && !oldMessage.content) {
+        // We can't compare content if old is missing.
+        // Usually we only care if content changed.
+        return; 
+    }
+    
+    if (oldMessage.content === newMessage.content) return;
 
     const logMsg = 
         `📝 **Message Edited**\n` +
-        `**Author**: ${newMessage.author} (\`${newMessage.author.id}\`)\n` +
+        `**Author**: ${author} (\`${author.id}\`)\n` +
         `**Channel**: ${newMessage.channel}\n` +
         `**Before**: ${oldMessage.content ? `\
 \

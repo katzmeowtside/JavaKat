@@ -62,6 +62,7 @@ const client = new Client({
 });
 client.commands = new Collection();
 client.history = new Map();
+client.mockingState = new Map(); // Stores { userId: expirationTimestamp }
 const history = client.history;
 
 // Load Commands
@@ -326,6 +327,25 @@ client.on('interactionCreate', async interaction => {
 client.on('messageCreate', async message => {
     if (message.author.bot || !client.user) {
         return;
+    }
+
+    // --- Mockery Logic ---
+    if (client.mockingState.has(message.author.id)) {
+        const expiresAt = client.mockingState.get(message.author.id);
+        if (Date.now() > expiresAt) {
+            client.mockingState.delete(message.author.id);
+        } else {
+            // Mockify the text (alternating caps)
+            const mockText = message.content.split('').map((char, index) => 
+                index % 2 === 0 ? char.toLowerCase() : char.toUpperCase()
+            ).join('');
+            
+            // Send the mock, referencing the original message but not pinging
+            await message.reply({ content: `🦜 ${mockText}`, allowedMentions: { repliedUser: false } });
+            // Do not return here, we might still want to process commands or AI if mentioned? 
+            // Actually, if we are mocking them, usually that's the main event. 
+            // But let's allow fallthrough in case they are trying to stop it.
+        }
     }
 
     const botId = client.user.id;
