@@ -10,10 +10,9 @@ module.exports = {
                 .setDescription('The message to send.')
                 .setRequired(true)
         )
-        .addChannelOption(option =>
-            option.setName('channel')
-                .setDescription('The channel to send the message to (defaults to current channel).')
-                .addChannelTypes(ChannelType.GuildText)
+        .addBooleanOption(option =>
+            option.setName('embed')
+                .setDescription('Send as an embed?')
                 .setRequired(false)
         ),
     async execute(client, interaction) {
@@ -23,9 +22,14 @@ module.exports = {
 
         const message = interaction.options.getString('message');
         const channel = interaction.options.getChannel('channel') || interaction.channel;
+        const asEmbed = interaction.options.getBoolean('embed') || false;
 
         try {
-            await channel.send(message);
+            if (asEmbed) {
+                await channel.send({ embeds: [{ description: message, color: 0x9b59b6 }] }); // Purple KatBot color
+            } else {
+                await channel.send(message);
+            }
             await interaction.reply({ content: `✅ Sent message to ${channel}.`, flags: [MessageFlags.Ephemeral] });
         } catch (error) {
             console.error(error);
