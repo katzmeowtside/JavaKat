@@ -111,117 +111,144 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
         convoHistory.splice(0, convoHistory.length - (MAX_TURNS * 2));
     }
 
-    try {
-        let systemPrompt = await getSystemPrompt(message.author.id, message.member, isCreator);
-        
-        if (message.client.debugMode) {
-            const errors = getRecentErrors();
-            if (errors.length > 0) {
-                systemPrompt += "\n\n[SYSTEM DEBUG MODE ENABLED]\nRecent Errors:\n" +
-                    errors.map(e => `- ${e.timestamp}: ${e.context} (${e.error})`).join('\n');
-            } else {
-                systemPrompt += "\n\n[SYSTEM DEBUG MODE ENABLED]\nNo recent errors.";
-            }
-        }
-        
-        // Prepare Gemini History for @google/genai
-        const historyForGemini = [];
-        const previousTurns = convoHistory.slice(0, convoHistory.length - 1);
-        
-        for (const msg of previousTurns) {
-            let textPart = "";
-            if (typeof msg.content === 'string') {
-                textPart = msg.content;
-            } else if (Array.isArray(msg.content)) {
-                textPart = msg.content
-                    .filter(c => c.type === 'text')
-                    .map(c => c.text)
-                    .join("\n");
-            }
+        try {
+            let systemPrompt = await getSystemPrompt(message.author.id, message.member, isCreator);
             
-            if (textPart) {
-                const role = msg.role === 'assistant' ? 'model' : 'user';
-                historyForGemini.push({ role, parts: [{ text: textPart }] });
-            }
-        }
-
-        // Prepare Current Message Parts
-        const currentParts = [{ text: contentText }];
-        
-        if (imageUrls && imageUrls.length > 0) {
-            for (const url of imageUrls) {
-                try {
-                    const imageResp = await axios.get(url, { responseType: 'arraybuffer' });
-                    const base64Data = Buffer.from(imageResp.data).toString('base64');
-                    const mimeType = imageResp.headers['content-type'] || 'image/png';
-                    
-                    currentParts.push({
-                        inlineData: {
-                            data: base64Data,
-                            mimeType: mimeType
-                        }
-                    });
-                } catch (err) {
-                    console.error("Failed to fetch image for AI:", err.message);
+            if (message.client.debugMode) {
+                const errors = getRecentErrors();
+                if (errors.length > 0) {
+                    systemPrompt += "\n\n[SYSTEM DEBUG MODE ENABLED]\nRecent Errors:\n" + 
+                        errors.map(e => `- ${e.timestamp}: ${e.context} (${e.error})`).join('\n');
+                } else {
+                    systemPrompt += "\n\n[SYSTEM DEBUG MODE ENABLED]\nNo recent errors.";
                 }
             }
-        }
-
-        // Using @google/genai SDK with Text Client
-        const chat = genAITextClient.chats.create({
-            model: TEXT_MODEL,
-            config: {
-                systemInstruction: systemPrompt,
-                maxOutputTokens: MAX_COMPLETION_TOKENS,
-                temperature: TEMPERATURE,
-            },
-            history: historyForGemini,
-        });
-
-        const result = await chat.sendMessage({ message: currentParts });
-        const replyText = result.text;
-
-        if (replyText) {
-            // Memory Tag Processing
-            const memoryMatches = replyText.match(/\[MEMORY:\s*(.*?)\]/g);
-            if (memoryMatches) {
-                const memoryStore = new MemoryStore();
-                for (const match of memoryMatches) {
-                    const memoryContent = match.replace(/^\[MEMORY:\s*/, "").replace(/\]$/, "").trim();
-                    if (memoryContent) {
-                        memoryStore.saveUserMemory(message.author.id, guildIdStr, memoryContent);
+            
+            // Prepare Gemini History for @google/genai
+            const historyForGemini = [];
+            const previousTurns = convoHistory.slice(0, convoHistory.length - 1);
+            
+            for (const msg of previousTurns) {
+                let textPart = "";
+                if (typeof msg.content === 'string') {
+                    textPart = msg.content;
+                } else if (Array.isArray(msg.content)) {
+                    textPart = msg.content
+                        .filter(c => c.type === 'text')
+                        .map(c => c.text)
+                        .join("\n");
+                }
+                
+                if (textPart) {
+                    const role = msg.role === 'assistant' ? 'model' : 'user';
+                    historyForGemini.push({ role, parts: [{ text: textPart }] });
+                }
+            }
+    
+            // Prepare Current Message Parts
+            const currentParts = [{ text: contentText }];
+            
+            if (imageUrls && imageUrls.length > 0) {
+                for (const url of imageUrls) {
+                    try {
+                        const imageResp = await axios.get(url, { responseType: 'arraybuffer' });
+                        const base64Data = Buffer.from(imageResp.data).toString('base64');
+                        const mimeType = imageResp.headers['content-type'] || 'image/png';
+                        
+                        currentParts.push({
+                            inlineData: {
+                                data: base64Data,
+                                mimeType: mimeType
+                            }
+                        });
+                    } catch (err) {
+                        console.error("Failed to fetch image for AI:", err.message);
                     }
                 }
             }
-            
-            const cleanReply = replyText.replace(/\[MEMORY:\s*(.*?)\]/g, "").trim();
-
-            if (cleanReply) {
-                convoHistory.push({ role: "assistant", content: cleanReply });
-                await sendLargeMessageService(message, cleanReply);
+    
+            // Using @google/genai SDK with Text Client
+            const chat = genAITextClient.chats.create({
+                model: TEXT_MODEL,
+                config: {
+                    systemInstruction: systemPrompt,
+                    maxOutputTokens: MAX_COMPLETION_TOKENS,
+                    temperature: TEMPERATURE,
+                },
+                history: historyForGemini,
+            });
+    
+            // Retry logic for transient errors (503, 504)
+            let result;
+            let attempts = 0;
+            const maxAttempts = 3;
+    
+            while (attempts < maxAttempts) {
+                try {
+                    result = await chat.sendMessage({ message: currentParts });
+                    break; 
+                } catch (err) {
+                    attempts++;
+                    const isTransient = (err.status === 503 || err.status === 504 || err.message?.includes("503") || err.message?.includes("504"));
+                    if (isTransient && attempts < maxAttempts) {
+                        const wait = attempts * 2000;
+                        console.warn(`[AI RETRY] Attempt ${attempts} failed (Status: ${err.status}). Retrying in ${wait}ms...`);
+                        await new Promise(resolve => setTimeout(resolve, wait));
+                        continue;
+                    }
+                    throw err; // Rethrow if not transient or max attempts reached
+                }
+            }
+    
+            const replyText = result.text;
+    
+            if (replyText) {
+                // Memory Tag Processing
+                const memoryMatches = replyText.match(/\[MEMORY:\s*(.*?)\]/g);
+                if (memoryMatches) {
+                    const memoryStore = new MemoryStore();
+                    for (const match of memoryMatches) {
+                        const memoryContent = match.replace(/^\[MEMORY:\s*/, "").replace(/\]$/, "").trim();
+                        if (memoryContent) {
+                            memoryStore.saveUserMemory(message.author.id, guildIdStr, memoryContent);
+                        }
+                    }
+                }
+                
+                const cleanReply = replyText.replace(/\[MEMORY:\s*(.*?)\]/g, "").trim();
+    
+                if (cleanReply) {
+                    convoHistory.push({ role: "assistant", content: cleanReply });
+                    await sendLargeMessageService(message, cleanReply);
+                } else {
+                    await message.reply(pickMeow());
+                }
+                
+                const totalTokens = result.usageMetadata ? result.usageMetadata.totalTokenCount : 0;
+                await recordUsage(message.author.id, "text_generation", totalTokens);
             } else {
                 await message.reply(pickMeow());
             }
-            
-            const totalTokens = result.usageMetadata ? result.usageMetadata.totalTokenCount : 0;
-            await recordUsage(message.author.id, "text_generation", totalTokens);
-        } else {
-            await message.reply(pickMeow());
+    
+        } catch (error) {
+            // Handle Rate Limit Errors Gracefully
+            if (error.status === 429 || (error.message && error.message.includes("429"))) {
+                 console.warn("[RATE LIMIT] 429 received from Google API.");
+                 await message.react('🔥'); // "Overheated" reaction
+                 return;
+            }
+    
+            if (error.status === 503 || error.message?.includes("503")) {
+                console.warn("[AI OVERLOAD] 503 received after retries.");
+                await message.react('💤'); // "Sleeping/Busy" reaction
+                return;
+            }
+    
+            console.error("AI Error:", error);
+            await message.reply(`*hisses* Something went wrong with my brain... (${error.message})`);
+            convoHistory.pop();
         }
-
-    } catch (error) {
-        // Handle Rate Limit Errors Gracefully
-        if (error.status === 429 || (error.message && error.message.includes("429"))) {
-             console.warn("[RATE LIMIT] 429 received from Google API.");
-             await message.react('🔥'); // "Overheated" reaction
-             return;
-        }
-
-        console.error("AI Error:", error);
-        await message.reply(`*hisses* Something went wrong with my brain... (${error.message})`);
-        convoHistory.pop();
     }
-}
 // --- Helper for Status ---
 const updateStatus = (client) => {
     const count = client.guilds.cache.size;
