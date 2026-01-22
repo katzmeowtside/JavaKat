@@ -1,15 +1,13 @@
 const { MessageFlags, SlashCommandBuilder, AttachmentBuilder } = require('discord.js');
-const { openaiClient } = require('../../services/OpenAI/client');
-const { generateImageFileService } = require('../../services/OpenAI/openai_images');
+const { genAIClient } = require('../../services/Google/client');
+const { generateImageFileService } = require('../../services/Google/genai_images');
 const { get_image_model } = require('../../services/ai/engine');
 const { checkPaywall, recordUsage } = require('../../services/permissions/paywall');
 const { logError } = require('../../services/logging/file_logger');
-const axios = require('axios'); // For fetching image attachments
+const axios = require('axios');
 const { Buffer } = require('node:buffer');
-const OpenAI = require('openai');
 
 const IMAGE_MODEL = get_image_model();
-const EDIT_MODEL = "gpt-image-1-mini"; // Use the mini model for edits too
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -38,8 +36,8 @@ module.exports = {
         ),
 
     async execute(client, interaction) {
-        if (!openaiClient) {
-            return interaction.reply({ content: 'The OpenAI API key is missing. This command is disabled.', flags: [MessageFlags.Ephemeral] });
+        if (!genAIClient) {
+            return interaction.reply({ content: 'The Google/Gemini API key is missing. This command is disabled.', flags: [MessageFlags.Ephemeral] });
         }
 
         const subcommand = interaction.options.getSubcommand();
@@ -62,7 +60,7 @@ module.exports = {
             await interaction.deferReply();
 
             try {
-                const imgResult = await generateImageFileService(openaiClient, IMAGE_MODEL, prompt);
+                const imgResult = await generateImageFileService(genAIClient, IMAGE_MODEL, prompt);
                 recordUsage(interaction.user.id, "art");
                 
                 if (typeof imgResult === 'string') {
@@ -75,10 +73,6 @@ module.exports = {
                 await interaction.editReply({ content: `❌ Art generation failed: 
 **Name:** ${e.name}
 **Message:** ${e.message}
-**Stack:**
-\`\`\`
-${e.stack}
-\`\`\`
 ` });
             }
 
@@ -86,14 +80,10 @@ ${e.stack}
             const count = interaction.options.getInteger('count');
             const prompt = interaction.options.getString('prompt');
 
-            // Relaxed scrapyard check since we are allowing art paywalls but capping them
-            // const [allowedFeature, reasonFeature] = await checkPaywall(interaction, "creator_features");
-            
             if (count < 1 || count > 2) {
                 return interaction.reply({ content: 'Batch count must be between 1 and 2.', flags: [MessageFlags.Ephemeral] });
             }
 
-            // Check if user has enough quota for the whole batch
             const [allowed, reason] = await checkPaywall(interaction, "art_batch", { count: count });
             if (!allowed) {
                 return interaction.reply({ content: `🛑 ${reason}`, flags: [MessageFlags.Ephemeral] });
@@ -103,7 +93,7 @@ ${e.stack}
             
             for (let i = 0; i < count; i++) {
                 try {
-                    const imgResult = await generateImageFileService(openaiClient, IMAGE_MODEL, prompt);
+                    const imgResult = await generateImageFileService(genAIClient, IMAGE_MODEL, prompt);
                     recordUsage(interaction.user.id, "art_batch");
                     
                     if (typeof imgResult === 'string') {
@@ -139,46 +129,28 @@ ${e.name}: ${e.message}
                 const response = await axios.get(imageAttachment.url, { responseType: 'arraybuffer' });
                 const imageBuffer = Buffer.from(response.data);
                 
-                const imageFile = await OpenAI.toFile(imageBuffer, imageAttachment.name || "image.png", {
-                    type: imageAttachment.contentType || 'image/png'
-                });
-
                 let finalPrompt = prompt;
                 if (level > 5) {
-                    finalPrompt += " --high-detail --precision";
+                    finalPrompt += " (high detail, precision edit)";
                 }
 
-                const result = await openaiClient.images.edit({
-                    model: EDIT_MODEL,
-                    image: imageFile,
-                    prompt: finalPrompt,
-                    n: 1,
-                    size: "1024x1024"
-                });
-                
-                let outResult;
-                if (result.data && result.data[0] && result.data[0].b64_json) {
-                    const out_bytes = Buffer.from(result.data[0].b64_json, 'base64');
-                    outResult = new AttachmentBuilder(out_bytes, { name: 'art_edit.png' });
-                } else if (result.data && result.data[0] && result.data[0].url) {
-                    outResult = result.data[0].url;
-                } else {
-                    throw new Error("Failed to get image data from edit response.");
-                }
+                // Use the same service but with image input
+                const imgResult = await generateImageFileService(genAIClient, IMAGE_MODEL, finalPrompt, imageBuffer);
 
                 recordUsage(interaction.user.id, "art");
                 if (level >= 7 && level <= 10) {
                     recordUsage(interaction.user.id, "high_edit");
                 }
 
-                if (typeof outResult === 'string') {
-                    await interaction.editReply({ content: `**Edit Level ${level}:** ${prompt}\n${outResult}` });
+                if (typeof imgResult === 'string') {
+                    await interaction.editReply({ content: `**Edit Level ${level}:** ${prompt}\n${imgResult}` });
                 } else {
-                    await interaction.editReply({ content: `**Edit Level ${level}:** ${prompt}`, files: [outResult] });
+                    await interaction.editReply({ content: `**Edit Level ${level}:** ${prompt}`, files: [imgResult] });
                 }
 
             } catch (e) {
-                await interaction.editReply({ content: `❌ Art edit failed: 
+                 logError(e, "Art edit failed");
+                 await interaction.editReply({ content: `❌ Art edit failed: 
 ${e.name}: ${e.message}
 ` });
             }

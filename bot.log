@@ -60,3 +60,39 @@ TypeError: Cannot read properties of undefined (reading 'get')
     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
     at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:206:9)
 
+[2026-01-22T15:30:33.496Z] [ERROR] Art generation failed
+ApiError: {"error":{"code":404,"message":"models/imagen-4 is not found for API version v1beta, or is not supported for predict. Call ListModels to see the list of available models and their supported methods.","status":"NOT_FOUND"}}
+    at throwErrorIfNotOK (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:12111:30)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async /home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:11831:13
+    at async Models.generateImages (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:13309:20)
+    at async generateImageFileService (/home/g0dm0dek4t/bots.js/JavaKat/services/Google/genai_images.js:61:24)
+    at async Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/art/art.js:63:35)
+    at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:272:9)
+
+[2026-01-22T15:41:16.267Z] [ERROR] Art edit failed
+TypeError: img.toReferenceImageAPI is not a function
+    at /home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:13392:94
+    at Array.map (<anonymous>)
+    at Models.editImage (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:13392:77)
+    at generateImageFileService (/home/g0dm0dek4t/bots.js/JavaKat/services/Google/genai_images.js:56:53)
+    at Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/art/art.js:138:41)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:272:9)
+
+[2026-01-22T15:55:14.987Z] [ERROR] Art edit failed
+Error: This method is only supported by the Vertex AI.
+    at Models.editImageInternal (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:13997:19)
+    at Models.editImage (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:13395:31)
+    at generateImageFileService (/home/g0dm0dek4t/bots.js/JavaKat/services/Google/genai_images.js:63:53)
+    at Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/art/art.js:138:41)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:272:9)
+
+[2026-01-22T16:17:04.832Z] [ERROR] Art edit failed
+Error: No image data in response
+    at generateImageFileService (/home/g0dm0dek4t/bots.js/JavaKat/services/Google/genai_images.js:94:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/art/art.js:138:35)
+    at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:272:9)
+

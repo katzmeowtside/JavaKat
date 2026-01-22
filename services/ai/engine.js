@@ -1,9 +1,9 @@
 const get_text_model = () => {
-    return process.env.KATBOT_TEXT_MODEL || "gpt-5-mini";
+    return process.env.KATBOT_TEXT_MODEL || "gemini-2.5-flash";
 };
 
 const get_image_model = () => {
-    return process.env.KATBOT_IMAGE_MODEL || "gpt-image-1-mini";
+    return process.env.KATBOT_IMAGE_MODEL || "imagen-4.0-generate-001";
 };
 
 const get_creator_id = () => {

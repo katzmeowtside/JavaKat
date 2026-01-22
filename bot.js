@@ -4,8 +4,8 @@ const { Client, GatewayIntentBits, Collection, MessageFlags, Partials, ActivityT
 require('dotenv').config();
 
 // --- Services Imports ---
-// ... (omitted for brevity in replace, but I must match exactly)
-const { openaiClient } = require('./services/OpenAI/client');
+const { genAIClient } = require('./services/Google/client');
+const axios = require('axios');
 const { getSystemPrompt } = require('./services/ai/system_prompt');
 const {
     get_creator_id,
@@ -85,18 +85,18 @@ for (const folder of commandFolders) {
 
 // --- AI Response Logic ---
 client.generateAIResponse = async function(message, contentText, imageUrls, convoHistory, isCreator, guildIdStr) {
-    if (!openaiClient) {
-        await message.reply("My AI brain is missing! (OpenAI API Key not configured)");
+    if (!genAIClient) {
+        await message.reply("My AI brain is missing! (Google/Gemini API Key not configured)");
         return;
     }
 
     await message.channel.sendTyping();
 
-    // Add user message to history
+    // Add user message to history (internal storage style)
     const userContent = buildUserContent(contentText, imageUrls);
     convoHistory.push({ role: "user", content: userContent });
 
-    // Trim history if needed
+    // Trim history
     if (convoHistory.length > MAX_TURNS * 2) {
         convoHistory.splice(0, convoHistory.length - (MAX_TURNS * 2));
     }
@@ -114,19 +114,62 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
             }
         }
         
-        const messages = [
-            { role: "system", content: systemPrompt },
-            ...convoHistory
-        ];
+        // Prepare Gemini History for @google/genai
+        const historyForGemini = [];
+        const previousTurns = convoHistory.slice(0, convoHistory.length - 1);
+        
+        for (const msg of previousTurns) {
+            let textPart = "";
+            if (typeof msg.content === 'string') {
+                textPart = msg.content;
+            } else if (Array.isArray(msg.content)) {
+                textPart = msg.content
+                    .filter(c => c.type === 'text')
+                    .map(c => c.text)
+                    .join("\n");
+            }
+            
+            if (textPart) {
+                const role = msg.role === 'assistant' ? 'model' : 'user';
+                historyForGemini.push({ role, parts: [{ text: textPart }] });
+            }
+        }
 
-        const response = await openaiClient.chat.completions.create({
+        // Prepare Current Message Parts
+        const currentParts = [{ text: contentText }];
+        
+        if (imageUrls && imageUrls.length > 0) {
+            for (const url of imageUrls) {
+                try {
+                    const imageResp = await axios.get(url, { responseType: 'arraybuffer' });
+                    const base64Data = Buffer.from(imageResp.data).toString('base64');
+                    const mimeType = imageResp.headers['content-type'] || 'image/png';
+                    
+                    currentParts.push({
+                        inlineData: {
+                            data: base64Data,
+                            mimeType: mimeType
+                        }
+                    });
+                } catch (err) {
+                    console.error("Failed to fetch image for AI:", err.message);
+                }
+            }
+        }
+
+        // Using @google/genai SDK
+        const chat = genAIClient.chats.create({
             model: TEXT_MODEL,
-            messages: messages,
-            temperature: TEMPERATURE,
-            max_completion_tokens: MAX_COMPLETION_TOKENS,
+            config: {
+                systemInstruction: systemPrompt,
+                maxOutputTokens: MAX_COMPLETION_TOKENS,
+                temperature: TEMPERATURE,
+            },
+            history: historyForGemini,
         });
 
-        const replyText = response.choices[0].message.content || "";
+        const result = await chat.sendMessage({ message: currentParts });
+        const replyText = result.text;
 
         if (replyText) {
             // Memory Tag Processing
@@ -136,7 +179,6 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
                 for (const match of memoryMatches) {
                     const memoryContent = match.replace(/^\[MEMORY:\s*/, "").replace(/\]$/, "").trim();
                     if (memoryContent) {
-                        // userId and guildIdStr are available in scope
                         memoryStore.saveUserMemory(message.author.id, guildIdStr, memoryContent);
                     }
                 }
@@ -151,8 +193,8 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
                 await message.reply(pickMeow());
             }
             
-            // Record usage
-            await recordUsage(message.author.id, "text_generation", response.usage.total_tokens);
+            const totalTokens = result.usageMetadata ? result.usageMetadata.totalTokenCount : 0;
+            await recordUsage(message.author.id, "text_generation", totalTokens);
         } else {
             await message.reply(pickMeow());
         }
@@ -160,7 +202,6 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
     } catch (error) {
         console.error("AI Error:", error);
         await message.reply(`*hisses* Something went wrong with my brain... (${error.message})`);
-        // Remove the user message from history so we don't get stuck
         convoHistory.pop();
     }
 }

@@ -13,12 +13,12 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "discord.js": "^14.14.1",
-    "openai": "^4.29.2",
+    "@google/genai": "^1.38.0",
     "axios": "^1.6.8",
+    "discord.js": "^14.14.1",
     "dotenv": "^16.4.5",
+    "luxon": "^3.4.4",
     "sharp": "^0.33.3",
-    "zod": "^3.22.4",
-    "luxon": "^3.4.4"
+    "zod": "^3.22.4"
   }
 }
