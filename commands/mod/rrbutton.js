@@ -1,4 +1,4 @@
-const { MessageFlags, SlashCommandBuilder, ButtonStyle, ActionRowBuilder, ButtonBuilder } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder, ButtonStyle, ActionRowBuilder, ButtonBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, ComponentType } = require('discord.js');
 const { isServerModOrAdmin } = require('../../services/permissions/checks');
 const { rrStore } = require('../../services/reactrole/interaction_handler');
 
@@ -32,7 +32,7 @@ module.exports = {
                 .setName('remove')
                 .setDescription('Remove a button from a reactrole message.')
                 .addStringOption(option => option.setName('message_id').setDescription('The ID or Link of the message.').setRequired(true))
-                .addStringOption(option => option.setName('custom_id').setDescription('The Unique ID of the button to remove.').setRequired(true))
+                // Removed explicit custom_id requirement for interactive selection
         ),
     async execute(client, interaction) {
         if (!await isServerModOrAdmin(client, interaction)) {
@@ -58,7 +58,7 @@ module.exports = {
         }
 
         if (msg.author.id !== client.user.id) {
-            return interaction.reply({ content: "❌ I can only add buttons to my own messages.", flags: [MessageFlags.Ephemeral] });
+            return interaction.reply({ content: "❌ I can only manage buttons on my own messages.", flags: [MessageFlags.Ephemeral] });
         }
 
         const configKey = String(messageId);
@@ -104,24 +104,45 @@ module.exports = {
             await interaction.reply({ content: `✅ Added button for **${role.name}** to message.`, flags: [MessageFlags.Ephemeral] });
 
         } else if (subcommand === 'remove') {
-            const customId = interaction.options.getString('custom_id');
-
-            if (!currentConfig) {
-                return interaction.reply({ content: "❌ No react role config found for this message.", flags: [MessageFlags.Ephemeral] });
+            if (!currentConfig || currentConfig.buttons.length === 0) {
+                return interaction.reply({ content: "❌ No active buttons found on this message to remove.", flags: [MessageFlags.Ephemeral] });
             }
 
-            const originalLength = currentConfig.buttons.length;
-            currentConfig.buttons = currentConfig.buttons.filter(b => b.custom_id !== customId);
+            // Construct Select Menu Options
+            const options = currentConfig.buttons.map(btn => 
+                new StringSelectMenuOptionBuilder()
+                    .setLabel(`${btn.label} (ID: ${btn.custom_id})`)
+                    .setValue(btn.custom_id)
+            );
 
-            if (currentConfig.buttons.length === originalLength) {
-                return interaction.reply({ content: `❌ Button with ID '${customId}' not found.`, flags: [MessageFlags.Ephemeral] });
+            const selectMenu = new StringSelectMenuBuilder()
+                .setCustomId('remove_btn_select')
+                .setPlaceholder('Select a button to delete...')
+                .addOptions(options);
+
+            const row = new ActionRowBuilder().addComponents(selectMenu);
+
+            const response = await interaction.reply({
+                content: "Select the button you want to remove:",
+                components: [row],
+                flags: [MessageFlags.Ephemeral]
+            });
+
+            try {
+                const confirmation = await response.awaitMessageComponent({ filter: i => i.user.id === interaction.user.id, time: 60000, componentType: ComponentType.StringSelect });
+
+                const selectedId = confirmation.values[0];
+                
+                // Perform Removal
+                currentConfig.buttons = currentConfig.buttons.filter(b => b.custom_id !== selectedId);
+                rrStore.set(configKey, currentConfig);
+                await updateMessageComponents(msg, currentConfig);
+
+                await confirmation.update({ content: `✅ Removed button with ID '${selectedId}'.`, components: [] });
+
+            } catch (e) {
+                await interaction.editReply({ content: 'Selection timed out. No changes made.', components: [] });
             }
-
-            rrStore.set(configKey, currentConfig);
-
-            // Update Message Components
-            await updateMessageComponents(msg, currentConfig);
-            await interaction.reply({ content: `✅ Removed button '${customId}'.`, flags: [MessageFlags.Ephemeral] });
         }
     },
 };
