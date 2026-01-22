@@ -29,7 +29,7 @@ KatBot Slash Commands:
 /ping - Replies with Pong!
 
 /witchcraft - Divination, reflection, and symbolic tools.
-  * tarot (Draws a tarot card.)
+  * tarot (Draws tarot cards.)
   * yesno (A yes/no oracle.)
   * sigil (Generates a sigil creation prompt.)
   * ground (Provides a random grounding exercise.)
