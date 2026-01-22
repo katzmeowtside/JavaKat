@@ -4,7 +4,7 @@ const { Client, GatewayIntentBits, Collection, MessageFlags, Partials, ActivityT
 require('dotenv').config();
 
 // --- Services Imports ---
-const { genAIClient } = require('./services/Google/client');
+const { genAITextClient, checkRateLimit } = require('./services/Google/client');
 const axios = require('axios');
 const { getSystemPrompt } = require('./services/ai/system_prompt');
 const {
@@ -85,9 +85,19 @@ for (const folder of commandFolders) {
 
 // --- AI Response Logic ---
 client.generateAIResponse = async function(message, contentText, imageUrls, convoHistory, isCreator, guildIdStr) {
-    if (!genAIClient) {
-        await message.reply("My AI brain is missing! (Google/Gemini API Key not configured)");
+    if (!genAITextClient) {
+        await message.reply("My AI brain is missing! (API Key not configured)");
         return;
+    }
+
+    // Rate Limit Check (Free Tier)
+    const rateStatus = checkRateLimit();
+    if (!rateStatus.allowed) {
+        console.warn(`[RATE LIMIT] Throttling user ${message.author.tag}. Wait: ${rateStatus.waitTime}s`);
+        // Optional: Reply to user, or just ignore/delay. 
+        // A "thinking" reaction is less intrusive than a full reply for short waits.
+        await message.react('⏳'); 
+        return; 
     }
 
     await message.channel.sendTyping();
@@ -107,7 +117,7 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
         if (message.client.debugMode) {
             const errors = getRecentErrors();
             if (errors.length > 0) {
-                systemPrompt += "\n\n[SYSTEM DEBUG MODE ENABLED]\nRecent Errors:\n" + 
+                systemPrompt += "\n\n[SYSTEM DEBUG MODE ENABLED]\nRecent Errors:\n" +
                     errors.map(e => `- ${e.timestamp}: ${e.context} (${e.error})`).join('\n');
             } else {
                 systemPrompt += "\n\n[SYSTEM DEBUG MODE ENABLED]\nNo recent errors.";
@@ -157,8 +167,8 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
             }
         }
 
-        // Using @google/genai SDK
-        const chat = genAIClient.chats.create({
+        // Using @google/genai SDK with Text Client
+        const chat = genAITextClient.chats.create({
             model: TEXT_MODEL,
             config: {
                 systemInstruction: systemPrompt,
@@ -200,12 +210,18 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
         }
 
     } catch (error) {
+        // Handle Rate Limit Errors Gracefully
+        if (error.status === 429 || (error.message && error.message.includes("429"))) {
+             console.warn("[RATE LIMIT] 429 received from Google API.");
+             await message.react('🔥'); // "Overheated" reaction
+             return;
+        }
+
         console.error("AI Error:", error);
         await message.reply(`*hisses* Something went wrong with my brain... (${error.message})`);
         convoHistory.pop();
     }
 }
-
 // --- Helper for Status ---
 const updateStatus = (client) => {
     const count = client.guilds.cache.size;

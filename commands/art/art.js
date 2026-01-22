@@ -1,5 +1,5 @@
 const { MessageFlags, SlashCommandBuilder, AttachmentBuilder } = require('discord.js');
-const { genAIClient } = require('../../services/Google/client');
+const { genAIImageClient } = require('../../services/Google/client');
 const { generateImageFileService } = require('../../services/Google/genai_images');
 const { get_image_model } = require('../../services/ai/engine');
 const { checkPaywall, recordUsage } = require('../../services/permissions/paywall');
@@ -36,8 +36,8 @@ module.exports = {
         ),
 
     async execute(client, interaction) {
-        if (!genAIClient) {
-            return interaction.reply({ content: 'The Google/Gemini API key is missing. This command is disabled.', flags: [MessageFlags.Ephemeral] });
+        if (!genAIImageClient) {
+            return interaction.reply({ content: 'The Google/Gemini API key (Paid Tier) is missing. Art generation is disabled.', flags: [MessageFlags.Ephemeral] });
         }
 
         const subcommand = interaction.options.getSubcommand();
@@ -60,7 +60,7 @@ module.exports = {
             await interaction.deferReply();
 
             try {
-                const imgResult = await generateImageFileService(genAIClient, IMAGE_MODEL, prompt);
+                const imgResult = await generateImageFileService(genAIImageClient, IMAGE_MODEL, prompt);
                 recordUsage(interaction.user.id, "art");
                 
                 if (typeof imgResult === 'string') {
@@ -93,7 +93,7 @@ module.exports = {
             
             for (let i = 0; i < count; i++) {
                 try {
-                    const imgResult = await generateImageFileService(genAIClient, IMAGE_MODEL, prompt);
+                    const imgResult = await generateImageFileService(genAIImageClient, IMAGE_MODEL, prompt);
                     recordUsage(interaction.user.id, "art_batch");
                     
                     if (typeof imgResult === 'string') {
@@ -135,7 +135,7 @@ ${e.name}: ${e.message}
                 }
 
                 // Use the same service but with image input
-                const imgResult = await generateImageFileService(genAIClient, IMAGE_MODEL, finalPrompt, imageBuffer);
+                const imgResult = await generateImageFileService(genAIImageClient, IMAGE_MODEL, finalPrompt, imageBuffer);
 
                 recordUsage(interaction.user.id, "art");
                 if (level >= 7 && level <= 10) {
