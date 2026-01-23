@@ -24,8 +24,18 @@ async function sendLog(client, guildId, message) {
 
 async function handleMessageDelete(message) {
     if (!message.guild) return;
-    // If message is partial or author is unknown, we can't log details effectively, or we skip it.
-    if (!message.author) return; 
+
+    // Handle Uncached / Partial Messages (Author unknown)
+    if (!message.author) {
+        const logMsg = 
+            `🗑️ **Message Deleted (Uncached)**\n` +
+            `**Channel**: ${message.channel}\n` +
+            `**ID**: ${message.id}\n` +
+            `*Content and Author unknown (message was too old or bot restarted).*`;
+        await sendLog(message.client, message.guild.id, logMsg);
+        return;
+    }
+
     if (message.author.bot) return;
 
     const logMsg = 
