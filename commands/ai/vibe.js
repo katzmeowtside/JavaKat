@@ -17,34 +17,29 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('vibe')
         .setDescription("Manage the bot's personality protocols.")
-        .addSubcommandGroup(group =>
-            group
-                .setName('bot_vibe')
-                .setDescription("Protocols for the bot's personality.")
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('status')
-                        .setDescription('Check current personality status.')
-                )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('set')
-                        .setDescription('Set the server personality.')
-                        .addStringOption(option => 
-                            option.setName('name')
-                                .setDescription('Select a preloaded personality.')
-                                .setRequired(true)
-                                .addChoices(
-                                    ...Object.keys(PERSONALITIES).map(k => ({ name: k.charAt(0).toUpperCase() + k.slice(1), value: k }))
-                                )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('status')
+                .setDescription('Check current personality status.')
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('set')
+                .setDescription('Set the server personality.')
+                .addStringOption(option => 
+                    option.setName('name')
+                        .setDescription('Select a preloaded personality.')
+                        .setRequired(true)
+                        .addChoices(
+                            ...Object.keys(PERSONALITIES).map(k => ({ name: k.charAt(0).toUpperCase() + k.slice(1), value: k }))
                         )
                 )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('custom')
-                        .setDescription('Set a custom personality prompt (requires paid tier).')
-                        .addStringOption(option => option.setName('text').setDescription('The custom system prompt prefix.').setRequired(true))
-                )
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('custom')
+                .setDescription('Set a custom personality prompt (requires paid tier).')
+                .addStringOption(option => option.setName('text').setDescription('The custom system prompt prefix.').setRequired(true))
         ),
     async execute(client, interaction) {
         if (!await isServerModOrAdmin(client, interaction)) {

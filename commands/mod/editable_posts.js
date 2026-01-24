@@ -8,32 +8,27 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('post')
         .setDescription('Manages editable bot posts. MOD/ADMIN only')
-        .addSubcommandGroup(group =>
-            group
-                .setName('editable_posts')
-                .setDescription('Editable post management.')
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('new')
-                        .setDescription('Creates a new editable post.')
-                        .addStringOption(option => option.setName('name').setDescription('A unique name for this post.').setRequired(true))
-                        .addStringOption(option => option.setName('content').setDescription('The initial content of the post.').setRequired(true))
-                        .addBooleanOption(option => option.setName('embed').setDescription('Send as an embed? (T/F)').setRequired(true))
-                        .addChannelOption(option => option.setName('channel').setDescription('The channel to post in.').setRequired(false).addChannelTypes(ChannelType.GuildText))
-                )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('edit')
-                        .setDescription('Edits an existing post.')
-                        .addStringOption(option => option.setName('name').setDescription('The name of the post to edit.').setRequired(true))
-                        .addStringOption(option => option.setName('new_content').setDescription('The new content for the post.').setRequired(true))
-                )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('delete')
-                        .setDescription('Deletes an existing post.')
-                        .addStringOption(option => option.setName('name').setDescription('The name of the post to delete.').setRequired(true))
-                )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('new')
+                .setDescription('Creates a new editable post.')
+                .addStringOption(option => option.setName('name').setDescription('A unique name for this post.').setRequired(true))
+                .addStringOption(option => option.setName('content').setDescription('The initial content of the post.').setRequired(true))
+                .addBooleanOption(option => option.setName('embed').setDescription('Send as an embed? (T/F)').setRequired(true))
+                .addChannelOption(option => option.setName('channel').setDescription('The channel to post in.').setRequired(false).addChannelTypes(ChannelType.GuildText))
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('edit')
+                .setDescription('Edits an existing post.')
+                .addStringOption(option => option.setName('name').setDescription('The name of the post to edit.').setRequired(true))
+                .addStringOption(option => option.setName('new_content').setDescription('The new content for the post.').setRequired(true))
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('delete')
+                .setDescription('Deletes an existing post.')
+                .addStringOption(option => option.setName('name').setDescription('The name of the post to delete.').setRequired(true))
         ),
 
     async execute(client, interaction) {

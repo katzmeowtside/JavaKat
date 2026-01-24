@@ -8,34 +8,29 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('memory')
         .setDescription('Manage what KatBot remembers about you (per server).')
-        .addSubcommandGroup(group =>
-            group
-                .setName('memory')
-                .setDescription('Memory management protocols.')
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('add')
-                        .setDescription('Add a new memory.')
-                        .addStringOption(option => option.setName('text').setDescription('What should I remember?').setRequired(true))
-                )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('edit')
-                        .setDescription('Edit a specific memory.')
-                        .addIntegerOption(option => option.setName('index').setDescription('The memory index to edit.').setRequired(true))
-                        .addStringOption(option => option.setName('text').setDescription('The new memory text.').setRequired(true))
-                )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('forget')
-                        .setDescription('Forget memories containing specific keywords.')
-                        .addStringOption(option => option.setName('text').setDescription('Keywords to search and forget.').setRequired(true))
-                )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('list')
-                        .setDescription('List all memories.')
-                )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('add')
+                .setDescription('Add a new memory.')
+                .addStringOption(option => option.setName('text').setDescription('What should I remember?').setRequired(true))
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('edit')
+                .setDescription('Edit a specific memory.')
+                .addIntegerOption(option => option.setName('index').setDescription('The memory index to edit.').setRequired(true))
+                .addStringOption(option => option.setName('text').setDescription('The new memory text.').setRequired(true))
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('forget')
+                .setDescription('Forget memories containing specific keywords.')
+                .addStringOption(option => option.setName('text').setDescription('Keywords to search and forget.').setRequired(true))
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('list')
+                .setDescription('List all memories.')
         ),
     async execute(client, interaction) {
         const subcommand = interaction.options.getSubcommand();

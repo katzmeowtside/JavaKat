@@ -132,40 +132,35 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('witch')
         .setDescription('Divination, reflection, and symbolic tools.')
-        .addSubcommandGroup(group =>
-            group
-                .setName('witchcraft_commands')
-                .setDescription('Witchcraft protocols.')
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('ground')
-                        .setDescription('Provides a random grounding exercise.')
-                )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('sigil')
-                        .setDescription('Generates a sigil creation prompt.')
-                        .addStringOption(option => option.setName('intent').setDescription('Your intent for the sigil.').setRequired(false))
-                )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('tarot')
-                        .setDescription('Draws tarot cards or yes/no oracle.')
-                        .addStringOption(option => 
-                            option.setName('question')
-                                .setDescription('Your question for the cards.')
-                                .setRequired(false))
-                        .addStringOption(option =>
-                            option.setName('spread')
-                                .setDescription('Choose a spread type.')
-                                .setRequired(false)
-                                .addChoices(
-                                    { name: 'Single Card', value: 'single' },
-                                    { name: 'Draw 3', value: 'spread_3' },
-                                    { name: 'Celtic Cross (10 Cards)', value: 'celtic_cross' },
-                                    { name: 'Yes/No Oracle', value: 'yesno' }
-                                ))
-                )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('ground')
+                .setDescription('Provides a random grounding exercise.')
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('sigil')
+                .setDescription('Generates a sigil creation prompt.')
+                .addStringOption(option => option.setName('intent').setDescription('Your intent for the sigil.').setRequired(false))
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('tarot')
+                .setDescription('Draws tarot cards or yes/no oracle.')
+                .addStringOption(option => 
+                    option.setName('question')
+                        .setDescription('Your question for the cards.')
+                        .setRequired(false))
+                .addStringOption(option =>
+                    option.setName('spread')
+                        .setDescription('Choose a spread type.')
+                        .setRequired(false)
+                        .addChoices(
+                            { name: 'Single Card', value: 'single' },
+                            { name: 'Draw 3', value: 'spread_3' },
+                            { name: 'Celtic Cross (10 Cards)', value: 'celtic_cross' },
+                            { name: 'Yes/No Oracle', value: 'yesno' }
+                        ))
         ),
 
     async execute(client, interaction) {

@@ -8,27 +8,22 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('paid')
         .setDescription('Manage global premium users. (DEV only)')
-        .addSubcommandGroup(group =>
-            group
-                .setName('paid_users')
-                .setDescription('Premium user management.')
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('add')
-                        .setDescription('Add a user to the premium list.')
-                        .addUserOption(option => option.setName('user').setDescription('The user to add.').setRequired(true))
-                )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('remove')
-                        .setDescription('Remove a user from the premium list.')
-                        .addUserOption(option => option.setName('user').setDescription('The user to remove.').setRequired(true))
-                )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('list')
-                        .setDescription('List all premium users.')
-                )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('add')
+                .setDescription('Add a user to the premium list.')
+                .addUserOption(option => option.setName('user').setDescription('The user to add.').setRequired(true))
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('remove')
+                .setDescription('Remove a user from the premium list.')
+                .addUserOption(option => option.setName('user').setDescription('The user to remove.').setRequired(true))
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('list')
+                .setDescription('List all premium users.')
         ),
     async execute(client, interaction) {
         if (!await isOwner(client, interaction)) {

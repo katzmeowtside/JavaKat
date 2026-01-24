@@ -8,26 +8,21 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('verification')
         .setDescription('Manage auto-kick for unverified members. (ADMIN/MOD only)')
-        .addSubcommandGroup(group =>
-            group
-                .setName('human_proof')
-                .setDescription('Verification protocols.')
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('enable')
-                        .setDescription('Enables auto-kick.')
-                        .addBooleanOption(option => option.setName('status').setDescription('Set to true to enable.').setRequired(true))
-                        .addIntegerOption(option => 
-                            option.setName('grace_period')
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('enable')
+                .setDescription('Enables auto-kick.')
+                .addBooleanOption(option => option.setName('status').setDescription('Set to true to enable.').setRequired(true))
+                .addIntegerOption(option => 
+                    option.setName('grace_period')
                                 .setDescription('Minutes before kicking (default 15).')
                                 .setRequired(false)
                         )
                 )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('disable')
-                        .setDescription('Disables auto-kick.')
-                )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('disable')
+                .setDescription('Disables auto-kick.')
         ),
     async execute(client, interaction) {
         const isUserOwner = await isOwner(client, interaction);

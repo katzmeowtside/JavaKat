@@ -8,36 +8,31 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('welcome')
         .setDescription('Manage server welcome settings. (ADMIN/MOD only)')
-        .addSubcommandGroup(group =>
-            group
-                .setName('people_greeter')
-                .setDescription('Welcome message protocols.')
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('setchannel')
-                        .setDescription('Sets the welcome channel.')
-                        .addChannelOption(option => 
-                            option.setName('channel')
-                                .setDescription('The channel to send welcome messages to. Omit for current channel.')
-                                .addChannelTypes(ChannelType.GuildText)
-                                .setRequired(false)
-                        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('setchannel')
+                .setDescription('Sets the welcome channel.')
+                .addChannelOption(option => 
+                    option.setName('channel')
+                        .setDescription('The channel to send welcome messages to. Omit for current channel.')
+                        .addChannelTypes(ChannelType.GuildText)
+                        .setRequired(false)
                 )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('setmessage')
-                        .setDescription('Sets the welcome message.')
-                        .addStringOption(option => 
-                            option.setName('message')
-                                .setDescription('The message. Use {member.mention}, {member.name}, {server.name}.')
-                                .setRequired(true)
-                        )
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('setmessage')
+                .setDescription('Sets the welcome message.')
+                .addStringOption(option => 
+                    option.setName('message')
+                        .setDescription('The message. Use {member.mention}, {member.name}, {server.name}.')
+                        .setRequired(true)
                 )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('test')
-                        .setDescription('Sends a test welcome message.')
-                )
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('test')
+                .setDescription('Sends a test welcome message.')
         ),
     async execute(client, interaction) {
         const isUserOwner = await isOwner(client, interaction);

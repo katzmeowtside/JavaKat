@@ -13,39 +13,34 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('art')
         .setDescription('Commands for generating and editing images.')
-        .addSubcommandGroup(group =>
-            group
-                .setName('art')
-                .setDescription('Art generation and editing tools.')
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('generate')
-                        .setDescription('Generates an image based on the provided prompt.')
-                        .addStringOption(option => option.setName('prompt').setDescription('The prompt for the image.').setRequired(true))
-                )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('edit')
-                        .setDescription('Edits an image based on a prompt.')
-                        .addStringOption(option => option.setName('prompt').setDescription('The edit prompt.').setRequired(true))
-                        .addIntegerOption(option => 
-                            option.setName('intensity')
-                                .setDescription('Edit intensity (1-10).')
-                                .setRequired(true)
-                                .setMinValue(1)
-                                .setMaxValue(10))
-                        .addAttachmentOption(option => option.setName('image').setDescription('The image to edit.').setRequired(false))
-                )
-                .addSubcommand(subcommand =>
-                    subcommand
-                        .setName('batch')
-                        .setDescription('Generates multiple images at once.')
-                        .addStringOption(option => option.setName('prompt').setDescription('The prompt for the images.').setRequired(true))
-                        .addIntegerOption(option => 
-                            option.setName('amount')
-                                .setDescription('Number of images (Max 2 for free).')
-                                .setRequired(true))
-                )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('generate')
+                .setDescription('Generates an image based on the provided prompt.')
+                .addStringOption(option => option.setName('prompt').setDescription('The prompt for the image.').setRequired(true))
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('edit')
+                .setDescription('Edits an image based on a prompt.')
+                .addStringOption(option => option.setName('prompt').setDescription('The edit prompt.').setRequired(true))
+                .addIntegerOption(option => 
+                    option.setName('intensity')
+                        .setDescription('Edit intensity (1-10).')
+                        .setRequired(true)
+                        .setMinValue(1)
+                        .setMaxValue(10))
+                .addAttachmentOption(option => option.setName('image').setDescription('The image to edit.').setRequired(false))
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('batch')
+                .setDescription('Generates multiple images at once.')
+                .addStringOption(option => option.setName('prompt').setDescription('The prompt for the images.').setRequired(true))
+                .addIntegerOption(option => 
+                    option.setName('amount')
+                        .setDescription('Number of images (Max 2 for free).')
+                        .setRequired(true))
         ),
 
     async execute(client, interaction) {
