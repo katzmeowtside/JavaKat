@@ -1,9 +1,9 @@
 BOT DEVELOPMENT TIERS
 
-1. Basic Bots (The One-Trick Ponies) - $1.50 (No AI) / $2 (Basic AI)
+1. Basic Bots (The One-Trick Ponies) - $1.50 (No AI) / $5 (Basic AI)
 These bots are built for singular, repetitive tasks. They do one or two things, and they do them until the sun goes down. Think of a bot that only announces when a stream goes live or a bot that only kicks people for using profanity. There’s no "conversation" here; it’s just a digital light switch.
 
-2. Medium Complexity (The Multi-Taskers) - $5-$10 (Depending on features)
+2. Medium Complexity (The Multi-Taskers) - $10 (Flat Rate)
 These handle handfuls of related features. They can manage a small suite of commands, like checking the weather, rolling dice, and maybe pulling a few stats from an API. They have enough logic to distinguish between a few different user intents, but they aren't going to win any awards for deep thinking. They’re the "Swiss Army Knives" that usually have 5 or 6 tools you actually use.
 
 3. Advanced Bots (The Ecosystems) - $15 (Without Eco) / $20-$30 (Depending on Economy complexity)
