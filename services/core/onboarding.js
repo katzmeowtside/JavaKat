@@ -27,7 +27,7 @@ async function handleGuildCreate(guild) {
                      "• **/art generate**: Create imagery (if you have the credentials).\n\n" +
                      "For a full list of protocols, execute **/help**.\n\n" +
                      "🐱 **Don't let the kitty starve!** Support the dev & keep the servers running:\n" +
-                     "https://cash.app/$katzmeowtside *(Include username for premium unlocking!)*",
+                     "[CashApp](https://cash.app/$katzmeowtside) or [Venmo](https://www.venmo.com/u/tr4sh0raclek4t) *(Include username for premium unlocking!)*",
         footer: {
             text: "System Online"
         }

@@ -16,7 +16,7 @@ module.exports = {
             .addFields(
                 { name: '👤 Developer', value: `<@${devId}> (\`tr4sh0raclek4t\`)`, inline: true },
                 { name: '🏠 Main Server', value: '[●○〖U̷n̷s̷t̷a̷b̷l̷e̷ ̷D̷i̷f̷f̷u̷s̷i̷o̷n̷〗○●](https://discord.gg/aEfztgWW)', inline: true },
-                { name: '💰 Support the Dev', value: '[CashApp: $katzmeowtside](https://cash.app/$katzmeowtside)', inline: false }
+                { name: '💰 Support the Dev', value: '[CashApp](https://cash.app/$katzmeowtside) | [Venmo](https://www.venmo.com/u/tr4sh0raclek4t)', inline: false }
             )
             .addFields({ 
                 name: '🎁 Supporter/Premium Perks', 

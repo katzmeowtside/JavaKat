@@ -165,7 +165,7 @@ const checkPaywall = async (ctxOrMessage, feature, kwargs = {}) => {
         const limit = caps.limits[feature] || 0;
         
         if (current >= limit) {
-            return [false, `🎨 **Daily Art Limit Reached** (${current}/${limit})\nFeed the Kat to keep creating: https://cash.app/$katzmeowtside\n*(Include username for premium! 🐾)*`];
+            return [false, `🎨 **Daily Art Limit Reached** (${current}/${limit})\nFeed the Kat to keep creating: [CashApp](https://cash.app/$katzmeowtside) or [Venmo](https://www.venmo.com/u/tr4sh0raclek4t)\n*(Include username for premium! 🐾)*`];
         }
     }
 
@@ -179,7 +179,7 @@ const checkPaywall = async (ctxOrMessage, feature, kwargs = {}) => {
         const weeklyLimit = 5; // 5 per week
 
         if (currentWeekly + requestedCount > weeklyLimit) {
-            return [false, `🎨 **Weekly Batch Limit Reached** (${currentWeekly}/${weeklyLimit})\n*Generating multiple realities at once is taxing.* 🪙\nFeed the Kat to expand weekly horizons: https://cash.app/$katzmeowtside` ];
+            return [false, `🎨 **Weekly Batch Limit Reached** (${currentWeekly}/${weeklyLimit})\n*Generating multiple realities at once is taxing.* 🪙\nFeed the Kat to expand weekly horizons: [CashApp](https://cash.app/$katzmeowtside) or [Venmo](https://www.venmo.com/u/tr4sh0raclek4t)` ];
         }
     }
 
@@ -194,7 +194,7 @@ const checkPaywall = async (ctxOrMessage, feature, kwargs = {}) => {
         const limitEdit = caps.limits.high_edit || 0;
         
         if (currentEdit >= limitEdit) {
-            return [false, `🎨 **Daily Edit Limit Reached** (${currentEdit}/${limitEdit})\nFeed the Kat to keep the pixels flowing: https://cash.app/$katzmeowtside\n*(Include username for premium! 🐾)*`];
+            return [false, `🎨 **Daily Edit Limit Reached** (${currentEdit}/${limitEdit})\nFeed the Kat to keep the pixels flowing: [CashApp](https://cash.app/$katzmeowtside) or [Venmo](https://www.venmo.com/u/tr4sh0raclek4t)\n*(Include username for premium! 🐾)*`];
         }
     }
 
