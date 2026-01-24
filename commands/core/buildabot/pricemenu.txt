@@ -10,6 +10,19 @@ These handle handfuls of related features. They can manage a small suite of comm
 These are full-scale platforms. They don't just "do things"; they manage entire environments. They handle everything from complex economy systems and automated moderation to integrating with three different social media APIs and an LLM for "personality." At this level, the bot is essentially a piece of enterprise software disguised as a chat participant.
 
 
+API COSTS & MANAGEMENT
+
+You are strongly encouraged to provide your own API keys (e.g., OpenAI, Gemini). This ensures you only pay for exactly what you use.
+
+Managed API Access (If I provide the key):
+• Minimum Monthly Charge: $10/month
+  - Breakdown: $5 Service Fee (for using my account) + $5 API Credit (your usage budget).
+• Custom Budgets: You can set a higher budget by paying more (e.g., Pay $20 = $5 Fee + $15 Credit).
+• Overages: If your bot exceeds the prepaid monthly budget:
+  - You are liable for the excess API charges.
+  - PLUS a $5 Overage Penalty Fee.
+
+
 HOSTING AND MAINTENANCE
 
 4. THE DIY DISASTER - $0
