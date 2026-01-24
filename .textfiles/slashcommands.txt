@@ -1,0 +1,133 @@
+KatBot Slash Commands:
+
+/memory - Manage what KatBot remembers about you (per server).
+  * remember (Add a new memory.)
+  * forget (Forget a specific memory.)
+  * list (List all memories.)
+  * edit (Edit a specific memory.)
+
+/personality - Toggles or sets the bot personality for this server.
+  * set (Set the server personality.)
+  * custom (Set a custom personality prompt (DEV/Mod only).)
+  * status (Check current personality.)
+
+/redo - Re-generates the last AI response. (Requires pullstrings 🧠)
+
+/rewind - Removes the last X turns from conversation history. (Requires pullstrings 🧠)
+  * turns (Number of turns to remove (default: 1))
+
+/roast - Roast a user using AI.
+  * user (The target to roast.)
+  * intensity (How hard should I go?)
+
+/art - Commands for generating and editing images.
+  * generate (Generate images with the new Imagen 4.0)
+  * batch (Make multiple images! (Max 2/req, 5/week. Donate to increase limits. Link in /aboutdev))
+  * edit (Edit images using img2img)
+
+/inspire - Gets a random inspire prompt.
+  * detail (Level of detail for the prompt.)
+
+/aboutdev - Information about the developer of KatBot.
+
+/feedback - Submit feedback, suggestions, or report bugs to the developer.
+  * type (The type of feedback)
+  * message (Your message (be specific!))
+
+/help - Lists all available commands organized by category.
+
+/ping - Replies with Pong!
+
+/premium - Unlock KatBot Overdrive and exclusive perks.
+
+/joust - Enter a Dumpster Jousting match against the bot!
+
+/mock - Mock a user by echoing their messages in a silly voice for 1 minute.
+  * user (The user to mock.)
+
+/speak - Impersonate another user (requires Webhook permissions).
+  * user (The user to impersonate.)
+  * message (The message to say.)
+
+/witchcraft - Divination, reflection, and symbolic tools.
+  * tarot (Draws tarot cards.)
+  * yesno (A yes/no oracle.)
+  * sigil (Generates a sigil creation prompt.)
+  * ground (Provides a random grounding exercise.)
+
+/ban - Bans a user from the server. MOD/ADMIN only
+  * user (The user to ban.)
+  * reason (The reason for banning.)
+  * delete_messages (Delete messages from the past 7 days?)
+
+/dm - Sends a direct message to a specified user. MOD/ADMIN only
+  * target_user (The user to send the DM to.)
+  * message (The message content to send.)
+
+/post - Manages editable bot posts. MOD/ADMIN only
+  * new (Creates a new editable post.)
+  * edit (Edits an existing post.)
+  * delete (Deletes an existing post.)
+
+/kick - Kicks a member from the server. MOD/ADMIN only
+  * user (The user to kick.)
+  * reason (The reason for kicking.)
+
+/nuke - Deletes all messages from a specific user in the channel (recent ones). MOD/ADMIN only
+  * user (The user whose messages to delete.)
+  * amount (Number of messages to scan (max: 100). Default: 100)
+
+/purge - Deletes a specified number of messages from the channel. MOD/ADMIN only
+  * amount (Number of messages to delete (max: 100).)
+
+/reactionrole - Manage standard emoji reaction roles. MOD/ADMIN only
+  * add (Add a reaction role to a message.)
+  * remove (Remove a reaction role from a message.)
+
+/rrbutton - Manage reaction role buttons. MOD/ADMIN only
+  * add (Add a react role button to a message.)
+  * remove (Remove a button from a reactrole message.)
+
+/setlogchannel - Sets the channel where server logs will be sent. MOD/ADMIN only
+  * channel (The channel to send logs to. Defaults to current channel if not specified.)
+
+/sticky - Manage sticky messages for this channel. MOD/ADMIN only
+  * set (Set a sticky message that stays at the bottom.)
+  * remove (Remove the sticky message from this channel.)
+
+/timeout - Timeouts a member. MOD/ADMIN only
+  * user (The user to timeout.)
+  * duration (Duration in minutes.)
+  * reason (The reason for timeout.)
+
+/verification - Manage auto-kick for unverified members. MOD/ADMIN only
+  * enable (Enables auto-kick.)
+  * disable (Disables auto-kick.)
+
+/welcome - Manage server welcome settings. MOD/ADMIN only
+  * setchannel (Sets the welcome channel.)
+  * setmessage (Sets the welcome message.)
+  * test (Sends a test welcome message.)
+  * status (Shows the current welcome configuration.)
+
+/debug - Toggles debug mode. (DEV only)
+  * state (Set debug mode state.)
+
+/manage_premium - Manage global premium users. (DEV only)
+  * add (Add a user to the premium list.)
+  * remove (Remove a user from the premium list.)
+  * list (List all premium users.)
+
+/reload_commands - Reloads bot commands. (DEV only)
+
+/say - Sends a message as the bot. (DEV only)
+  * message (The message to send.)
+  * embed (Send as an embed?)
+
+/servers - Lists all servers the bot is in. (DEV only)
+
+/seterrorchannel - Sets the global pager channel for system errors. (DEV only)
+  * channel (The channel to send errors to.)
+
+/shutdown - Shuts down the bot. (DEV only)
+
