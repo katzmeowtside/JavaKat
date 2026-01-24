@@ -6,7 +6,7 @@ const path = require('path');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('reload_commands')
-        .setDescription('Reloads bot commands. (Owner only)'),
+        .setDescription('Reloads bot commands. (DEV only)'),
     async execute(client, interaction) {
         if (!await isOwner(client, interaction)) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });

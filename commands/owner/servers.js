@@ -4,7 +4,7 @@ const { isOwner } = require('../../services/permissions/checks');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('servers')
-        .setDescription('Lists all servers the bot is in. (Owner only)'),
+        .setDescription('Lists all servers the bot is in. (DEV only)'),
     async execute(client, interaction) {
         if (!await isOwner(client, interaction)) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });

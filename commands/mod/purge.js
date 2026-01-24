@@ -1,17 +1,21 @@
 const { MessageFlags, SlashCommandBuilder, PermissionsBitField } = require('discord.js');
-const { isServerModOrAdmin } = require('../../services/permissions/checks');
-const { sendLog } = require('../../services/logging/logger');
+const { isServerModOrAdmin, isOwner } = require('../../services/permissions/checks');
+const { sendLog, sendErrorLog } = require('../../services/logging/logger');
+const { logError } = require('../../services/logging/file_logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('purge')
-        .setDescription('Deletes a specified number of messages from the channel.')
+        .setDescription('Deletes a specified number of messages from the channel. MOD/ADMIN only')
         .addIntegerOption(option =>
             option.setName('amount')
                 .setDescription('Number of messages to delete (max: 100).')
                 .setRequired(true)),
     async execute(client, interaction) {
-        if (!await isServerModOrAdmin(client, interaction)) {
+        const isUserOwner = await isOwner(client, interaction);
+        const isUserMod = await isServerModOrAdmin(client, interaction);
+
+        if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
@@ -34,7 +38,8 @@ module.exports = {
             // Log action
             await sendLog(client, interaction.guild.id, `🧹 **Purge**: ${interaction.user} purged ${deleted.size} messages in ${interaction.channel}.`);
         } catch (error) {
-            console.error('Purge command error:', error);
+            logError(error, 'Purge command error');
+            await sendErrorLog(client, error, interaction);
             await interaction.editReply('❌ An error occurred while trying to purge messages.');
         }
     },

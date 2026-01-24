@@ -1,4 +1,5 @@
 const { JsonStore } = require('../storage/json_store');
+const { logError } = require('../logging/file_logger');
 
 const configStore = new JsonStore('server_configs.json');
 
@@ -22,7 +23,7 @@ async function handleWelcomeMemberAdd(member) {
         try {
             await welcomeChannel.send(formattedMsg);
         } catch (error) {
-            console.error(`Error sending welcome to channel ${welcomeChannelId}:`, error);
+            logError(error, `Error sending welcome to channel ${welcomeChannelId}`);
         }
     }
 }

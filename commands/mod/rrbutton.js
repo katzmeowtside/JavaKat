@@ -1,11 +1,11 @@
 const { MessageFlags, SlashCommandBuilder, ButtonStyle, ActionRowBuilder, ButtonBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, ComponentType } = require('discord.js');
-const { isServerModOrAdmin } = require('../../services/permissions/checks');
+const { isServerModOrAdmin, isOwner } = require('../../services/permissions/checks');
 const { rrStore } = require('../../services/reactrole/interaction_handler');
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('rrbutton')
-        .setDescription('Manage reaction role buttons.')
+        .setDescription('Manage reaction role buttons. MOD/ADMIN only')
         .addSubcommand(subcommand =>
             subcommand
                 .setName('add')
@@ -32,10 +32,12 @@ module.exports = {
                 .setName('remove')
                 .setDescription('Remove a button from a reactrole message.')
                 .addStringOption(option => option.setName('message_id').setDescription('The ID or Link of the message.').setRequired(true))
-                // Removed explicit custom_id requirement for interactive selection
         ),
     async execute(client, interaction) {
-        if (!await isServerModOrAdmin(client, interaction)) {
+        const isUserOwner = await isOwner(client, interaction);
+        const isUserMod = await isServerModOrAdmin(client, interaction);
+
+        if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 

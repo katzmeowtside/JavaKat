@@ -1,15 +1,19 @@
 const { MessageFlags, SlashCommandBuilder, PermissionsBitField } = require('discord.js');
-const { isServerModOrAdmin } = require('../../services/permissions/checks');
-const { sendLog } = require('../../services/logging/logger');
+const { isServerModOrAdmin, isOwner } = require('../../services/permissions/checks');
+const { sendLog, sendErrorLog } = require('../../services/logging/logger');
+const { logError } = require('../../services/logging/file_logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('kick')
-        .setDescription('Kicks a member from the server.')
+        .setDescription('Kicks a member from the server. MOD/ADMIN only')
         .addUserOption(option => option.setName('user').setDescription('The user to kick.').setRequired(true))
         .addStringOption(option => option.setName('reason').setDescription('The reason for kicking.').setRequired(false)),
     async execute(client, interaction) {
-        if (!await isServerModOrAdmin(client, interaction)) {
+        const isUserOwner = await isOwner(client, interaction);
+        const isUserMod = await isServerModOrAdmin(client, interaction);
+
+        if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
@@ -28,9 +32,11 @@ module.exports = {
         try {
             await member.kick(reason);
             await interaction.reply({ content: `👢 **Kicked** ${user.tag} for: ${reason}` });
-            await sendLog(client, interaction.guild.id, `👢 **Kick**: ${interaction.user} kicked ${user.tag} (\\\`${user.id}\\\\\`). Reason: ${reason}`);
+            const logMsg = `👢 **Kick**: ${interaction.user} kicked ${user.tag} (\\\`${user.id}\\\\\`). Reason: ${reason}`;
+            await sendLog(client, interaction.guild.id, logMsg);
         } catch (error) {
-            console.error(error);
+            logError(error, `Kick Error | Target: ${user.tag} | Executor: ${interaction.user.tag} (${interaction.user.id})`);
+            await sendErrorLog(client, error, interaction);
             await interaction.reply({ content: `❌ Failed to kick ${user.tag}.`, flags: [MessageFlags.Ephemeral] });
         }
     },

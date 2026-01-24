@@ -1,5 +1,6 @@
 const { JsonStore } = require('../storage/json_store');
 const { MessageFlags } = require('discord.js');
+const { logError } = require('../logging/file_logger');
 
 // We use a shared store instance to ensure we're looking at the same data
 const rrStore = new JsonStore('react_role.json');
@@ -36,7 +37,7 @@ async function handleReactRoleInteraction(interaction) {
             await interaction.reply({ content: `✅ **${role.name}** has been added to you.`, flags: [MessageFlags.Ephemeral] });
         }
     } catch (error) {
-        console.error("ReactRole Error:", error);
+        logError(error, "ReactRole Error");
         await interaction.reply({ content: `❌ I cannot manage role **${role.name}**. Check my permissions.`, flags: [MessageFlags.Ephemeral] });
     }
 }

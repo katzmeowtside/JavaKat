@@ -1,16 +1,20 @@
 const { MessageFlags, SlashCommandBuilder, PermissionsBitField } = require('discord.js');
-const { isServerModOrAdmin } = require('../../services/permissions/checks');
-const { sendLog } = require('../../services/logging/logger');
+const { isServerModOrAdmin, isOwner } = require('../../services/permissions/checks');
+const { sendLog, sendErrorLog } = require('../../services/logging/logger');
+const { logError } = require('../../services/logging/file_logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('timeout')
-        .setDescription('Timeouts a member.')
+        .setDescription('Timeouts a member. MOD/ADMIN only')
         .addUserOption(option => option.setName('user').setDescription('The user to timeout.').setRequired(true))
         .addIntegerOption(option => option.setName('duration').setDescription('Duration in minutes.').setRequired(true))
         .addStringOption(option => option.setName('reason').setDescription('The reason for timeout.').setRequired(false)),
     async execute(client, interaction) {
-        if (!await isServerModOrAdmin(client, interaction)) {
+        const isUserOwner = await isOwner(client, interaction);
+        const isUserMod = await isServerModOrAdmin(client, interaction);
+
+        if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
@@ -30,9 +34,10 @@ module.exports = {
         try {
             await member.timeout(duration * 60 * 1000, reason);
             await interaction.reply({ content: `🔇 **Timed out** ${user.tag} for ${duration} minutes. Reason: ${reason}` });
-            await sendLog(client, interaction.guild.id, `🔇 **Timeout**: ${interaction.user} timed out ${user.tag} (\\\`${user.id}\\\`) for ${duration}m. Reason: ${reason}`);
+            await sendLog(client, interaction.guild.id, `🔇 **Timeout**: ${interaction.user} timed out ${user.tag} (\`${user.id}\`) for ${duration}m. Reason: ${reason}`);
         } catch (error) {
-            console.error(error);
+            logError(error, `Timeout Error | Target: ${user.tag} | Executor: ${interaction.user.tag} (${interaction.user.id})`);
+            await sendErrorLog(client, error, interaction);
             await interaction.reply({ content: `❌ Failed to timeout ${user.tag}.`, flags: [MessageFlags.Ephemeral] });
         }
     },

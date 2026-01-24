@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { logError } = require('../logging/file_logger');
 
 class JsonStore {
     constructor(filename) {
@@ -17,7 +18,7 @@ class JsonStore {
             try {
                 this._data = JSON.parse(fs.readFileSync(this.filePath, 'utf-8'));
             } catch (e) {
-                console.error(`Error loading JSON from ${this.filePath}:`, e);
+                logError(e, `Error loading JSON from ${this.filePath}`);
                 this._data = {};
             }
         } else {

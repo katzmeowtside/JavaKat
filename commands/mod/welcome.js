@@ -1,13 +1,13 @@
 const { MessageFlags, SlashCommandBuilder, ChannelType } = require('discord.js');
 const { JsonStore } = require('../../services/storage/json_store');
-const { isServerModOrAdmin } = require('../../services/permissions/checks');
+const { isServerModOrAdmin, isOwner } = require('../../services/permissions/checks');
 
 const configStore = new JsonStore('server_configs.json');
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('welcome')
-        .setDescription('Manage server welcome settings.')
+        .setDescription('Manage server welcome settings. MOD/ADMIN only')
         .addSubcommand(subcommand =>
             subcommand
                 .setName('setchannel')
@@ -40,7 +40,10 @@ module.exports = {
                 .setDescription('Shows the current welcome configuration.')
         ),
     async execute(client, interaction) {
-        if (!await isServerModOrAdmin(client, interaction)) {
+        const isUserOwner = await isOwner(client, interaction);
+        const isUserMod = await isServerModOrAdmin(client, interaction);
+
+        if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 

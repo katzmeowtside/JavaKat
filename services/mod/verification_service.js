@@ -1,4 +1,5 @@
 const { JsonStore } = require('../storage/json_store');
+const { logError, logInfo } = require('../logging/file_logger');
 
 const configStore = new JsonStore('server_configs.json');
 
@@ -8,7 +9,7 @@ function startVerificationLoop(client) {
         try {
             await checkVerification(client);
         } catch (error) {
-            console.error("Error in verification loop:", error);
+            logError(error, "Error in verification loop");
         }
     }, 60000);
 }
@@ -47,14 +48,14 @@ async function checkVerification(client) {
                 if (now - member.joinedTimestamp > gracePeriodMs) {
                     try {
                         await member.kick("Failed to verify in time.");
-                        console.log(`Kicked unverified member ${member.user.tag} from ${guild.name}.`);
+                        logInfo(`Kicked unverified member ${member.user.tag} from ${guild.name}.`);
                     } catch (error) {
-                        console.error(`Failed to kick ${member.user.tag} in ${guild.name}:`, error.message);
+                        logError(error, `Failed to kick ${member.user.tag} in ${guild.name}`);
                     }
                 }
             }
         } catch (error) {
-            console.error(`Error checking verification for guild ${guild.id}:`, error);
+            logError(error, `Error checking verification for guild ${guild.id}`);
         }
     }
 }

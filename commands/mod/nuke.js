@@ -1,11 +1,12 @@
 const { MessageFlags, SlashCommandBuilder, PermissionsBitField } = require('discord.js');
-const { isServerModOrAdmin } = require('../../services/permissions/checks');
-const { sendLog } = require('../../services/logging/logger');
+const { isServerModOrAdmin, isOwner } = require('../../services/permissions/checks');
+const { sendLog, sendErrorLog } = require('../../services/logging/logger');
+const { logError } = require('../../services/logging/file_logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('nuke')
-        .setDescription('Deletes all messages from a specific user in the channel (recent ones).')
+        .setDescription('Deletes all messages from a specific user in the channel (recent ones). MOD/ADMIN only')
         .addUserOption(option =>
             option.setName('user')
                 .setDescription('The user whose messages to delete.')
@@ -15,7 +16,10 @@ module.exports = {
                 .setDescription('Number of messages to scan (max: 100). Default: 100')
                 .setRequired(false)),
     async execute(client, interaction) {
-        if (!await isServerModOrAdmin(client, interaction)) {
+        const isUserOwner = await isOwner(client, interaction);
+        const isUserMod = await isServerModOrAdmin(client, interaction);
+
+        if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
@@ -42,7 +46,8 @@ module.exports = {
             // Log action
             await sendLog(client, interaction.guild.id, `💥 **Nuke**: ${interaction.user} nuked ${deleted.size} messages from ${userToNuke} in ${interaction.channel}.`);
         } catch (error) {
-            console.error('Nuke command error:', error);
+            logError(error, 'Nuke command error');
+            await sendErrorLog(client, error, interaction);
             await interaction.editReply('❌ An error occurred while trying to nuke messages.');
         }
     },

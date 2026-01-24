@@ -32,7 +32,7 @@ module.exports = {
         .addSubcommand(subcommand =>
             subcommand
                 .setName('custom')
-                .setDescription('Set a custom personality prompt (Owner/Mod only).')
+                .setDescription('Set a custom personality prompt (DEV/Mod only).')
                 .addStringOption(option => option.setName('prompt').setDescription('The custom system prompt prefix.').setRequired(true))
         )
         .addSubcommand(subcommand =>

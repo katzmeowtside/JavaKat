@@ -16,20 +16,20 @@ module.exports = {
         .addSubcommand(subcommand =>
             subcommand
                 .setName('generate')
-                .setDescription('Generates an image based on the provided prompt.')
+                .setDescription('Generate images with the new Imagen 4.0')
                 .addStringOption(option => option.setName('prompt').setDescription('The prompt for the image.').setRequired(true))
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('batch')
-                .setDescription('Generates multiple images at once.')
+                .setDescription('Make multiple images! (Max 2/req, 5/week. Donate to increase limits. Link in /aboutdev)')
                 .addIntegerOption(option => option.setName('count').setDescription('Number of images to generate (max 2).').setRequired(true))
                 .addStringOption(option => option.setName('prompt').setDescription('The prompt for the images.').setRequired(true))
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('edit')
-                .setDescription('Edits an image based on a prompt.')
+                .setDescription('Edit images using img2img')
                 .addAttachmentOption(option => option.setName('image').setDescription('The image to edit.').setRequired(true))
                 .addStringOption(option => option.setName('prompt').setDescription('The edit prompt.').setRequired(true))
                 .addIntegerOption(option => option.setName('level').setDescription('Edit level (1-10).').setRequired(false))

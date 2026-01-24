@@ -1,11 +1,11 @@
 const { MessageFlags, SlashCommandBuilder } = require('discord.js');
-const { isServerModOrAdmin } = require('../../services/permissions/checks');
+const { isServerModOrAdmin, isOwner } = require('../../services/permissions/checks');
 const { standardRrStore } = require('../../services/reactrole/standard_handler');
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('reactionrole')
-        .setDescription('Manage standard emoji reaction roles.')
+        .setDescription('Manage standard emoji reaction roles. MOD/ADMIN only')
         .addSubcommand(subcommand =>
             subcommand
                 .setName('add')
@@ -22,7 +22,10 @@ module.exports = {
                 .addStringOption(option => option.setName('emoji').setDescription('The emoji to remove.').setRequired(true))
         ),
     async execute(client, interaction) {
-        if (!await isServerModOrAdmin(client, interaction)) {
+        const isUserOwner = await isOwner(client, interaction);
+        const isUserMod = await isServerModOrAdmin(client, interaction);
+
+        if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 

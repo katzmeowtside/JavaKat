@@ -1,4 +1,6 @@
 const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
+const { logError } = require('../../services/logging/file_logger');
+const { sendErrorLog } = require('../../services/logging/logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -14,9 +16,21 @@ module.exports = {
                 .setRequired(true))
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages), // Restrict to mods by default to prevent abuse
     async execute(client, interaction) {
+        if (!interaction.guild) {
+            return interaction.reply({ content: "This command can only be used in a server.", flags: [MessageFlags.Ephemeral] });
+        }
+
         const targetUser = interaction.options.getUser('user');
         const content = interaction.options.getString('message');
-        const channel = interaction.channel;
+        let channel = interaction.channel;
+
+        if (!channel) {
+            try {
+                channel = await interaction.guild.channels.fetch(interaction.channelId);
+            } catch (err) {
+                return interaction.reply({ content: "Failed to access channel information.", flags: [MessageFlags.Ephemeral] });
+            }
+        }
 
         // Check for Webhook permissions
         if (!channel.permissionsFor(client.user).has(PermissionFlagsBits.ManageWebhooks)) {
@@ -52,7 +66,8 @@ module.exports = {
             await interaction.editReply({ content: `✅ Sent message as **${displayName}**.` });
 
         } catch (error) {
-            console.error("Speak command error:", error);
+            logError(error, `Speak Error | User: ${interaction.user.tag} (${interaction.user.id})`);
+            await sendErrorLog(client, error, interaction);
             await interaction.editReply({ content: "Failed to send webhook message." });
         }
     },

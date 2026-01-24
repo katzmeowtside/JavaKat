@@ -4,7 +4,7 @@ const { Client, GatewayIntentBits, Collection, MessageFlags, Partials, ActivityT
 require('dotenv').config();
 
 // --- Services Imports ---
-const { genAITextClient, checkRateLimit } = require('./services/Google/client');
+const { genAITextClient, /* checkRateLimit, getRemainingWaitTime */ } = require('./services/Google/client');
 const axios = require('axios');
 const { getSystemPrompt } = require('./services/ai/system_prompt');
 const {
@@ -35,6 +35,7 @@ const { handleWelcomeMemberAdd } = require('./services/mod/welcome_service');
 const { startVerificationLoop } = require('./services/mod/verification_service');
 const { handleStickyMessage } = require('./services/mod/sticky_service');
 const { handleGuildCreate } = require('./services/core/onboarding');
+const { sendErrorLog } = require('./services/logging/logger');
 const { JsonStore } = require('./services/storage/json_store');
 
 // --- Config ---
@@ -57,7 +58,7 @@ const intents = [
     GatewayIntentBits.DirectMessages,
 ];
 
-const client = new Client({ 
+const client = new Client({
     intents,
     partials: [Partials.Channel, Partials.Message, Partials.Reaction] 
 });
@@ -78,6 +79,7 @@ for (const folder of commandFolders) {
         const filePath = path.join(commandsPath, file);
         const command = require(filePath);
         if ('data' in command && 'execute' in command) {
+            command.category = folder; // Store folder name as category
             client.commands.set(command.data.name, command);
         } else {
             console.log(`[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`);
@@ -92,15 +94,15 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
         return;
     }
 
-    // Rate Limit Check (Free Tier)
+    /*
+    // Rate Limit Check (Free Tier - Commented out for GC Credits)
     const rateStatus = checkRateLimit();
     if (!rateStatus.allowed) {
         console.warn(`[RATE LIMIT] Throttling user ${message.author.tag}. Wait: ${rateStatus.waitTime}s`);
-        // Optional: Reply to user, or just ignore/delay. 
-        // A "thinking" reaction is less intrusive than a full reply for short waits.
-        await message.react('⏳'); 
+        await message.reply(`*hisses* You're talking too fast! Rate limits reached. Try again in about **${rateStatus.waitTime}** seconds.`);
         return; 
     }
+    */
 
     await message.channel.sendTyping();
 
@@ -235,8 +237,9 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
         } catch (error) {
             // Handle Rate Limit Errors Gracefully
             if (error.status === 429 || (error.message && error.message.includes("429"))) {
-                 console.warn("[RATE LIMIT] 429 received from Google API.");
-                 await message.react('🔥'); // "Overheated" reaction
+                 // const waitTime = getRemainingWaitTime() || 60;
+                 console.warn(`[RATE LIMIT] 429 received from Google API.`);
+                 await message.reply(`My brain is overheated (API Rate Limit reached). Please try again in a little while.`);
                  return;
             }
     
@@ -246,18 +249,19 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
                 return;
             }
     
-            console.error("AI Error:", error);
+            const errorContext = `AI Error | User: ${message.author.tag} (${message.author.id}) | Guild: ${message.guild?.name || 'DM'} (${message.guildId})`;
+            logError(error, errorContext);
+            await sendErrorLog(client, error, message);
             await message.reply(`*hisses* Something went wrong with my brain... (${error.message})`);
             convoHistory.pop();
         }
     }
+
 // --- Helper for Status ---
 const updateStatus = (client) => {
     const count = client.guilds.cache.size;
     client.user.setActivity(`over ${count} servers`, { type: ActivityType.Watching });
 };
-
-// ... (existing code)
 
 client.once('clientReady', () => {
     const savedSettings = settingsDb.get('config') || { debug: false };
@@ -279,7 +283,6 @@ client.on('guildDelete', (guild) => {
     updateStatus(client);
 });
 
-// ... (rest of the file)
 // Logging Events
 client.on('messageDelete', handleMessageDelete);
 client.on('messageUpdate', handleMessageUpdate);
@@ -316,7 +319,10 @@ client.on('interactionCreate', async interaction => {
     try {
         await command.execute(client, interaction);
     } catch (error) {
-        logError(error, `Command execution failed: ${interaction.commandName}`);
+        const errorContext = `Command: /${interaction.commandName} | User: ${interaction.user.tag} (${interaction.user.id}) | Guild: ${interaction.guild?.name || 'DM'} (${interaction.guildId})`;
+        logError(error, `Command execution failed: ${errorContext}`);
+        await sendErrorLog(client, error, interaction);
+        
         if (interaction.replied || interaction.deferred) {
             await interaction.followUp({ content: 'There was an error while executing this command!', flags: [MessageFlags.Ephemeral] });
         } else {
@@ -348,9 +354,6 @@ client.on('messageCreate', async message => {
             
             // Send the mock, referencing the original message but not pinging
             await message.reply({ content: mockText, allowedMentions: { repliedUser: false } });
-            // Do not return here, we might still want to process commands or AI if mentioned? 
-            // Actually, if we are mocking them, usually that's the main event. 
-            // But let's allow fallthrough in case they are trying to stop it.
         }
     }
 

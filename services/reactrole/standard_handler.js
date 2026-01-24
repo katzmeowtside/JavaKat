@@ -1,4 +1,5 @@
 const { JsonStore } = require('../storage/json_store');
+const { logError } = require('../logging/file_logger');
 
 const standardRrStore = new JsonStore('reaction_roles_standard.json');
 
@@ -8,7 +9,7 @@ async function handleReactionAdd(reaction, user) {
         try {
             await reaction.fetch();
         } catch (error) {
-            console.error('Something went wrong when fetching the message:', error);
+            logError(error, 'Something went wrong when fetching the message');
             return;
         }
     }
@@ -41,7 +42,7 @@ async function handleReactionAdd(reaction, user) {
             await member.roles.add(role, "Reaction Role Add");
         }
     } catch (error) {
-        console.error(`Failed to add role for reaction: ${error}`);
+        logError(error, `Failed to add role for reaction`);
     }
 }
 
@@ -51,7 +52,7 @@ async function handleReactionRemove(reaction, user) {
         try {
             await reaction.fetch();
         } catch (error) {
-            console.error('Something went wrong when fetching the message:', error);
+            logError(error, 'Something went wrong when fetching the message');
             return;
         }
     }
@@ -80,7 +81,7 @@ async function handleReactionRemove(reaction, user) {
             await member.roles.remove(role, "Reaction Role Remove");
         }
     } catch (error) {
-        console.error(`Failed to remove role for reaction: ${error}`);
+        logError(error, `Failed to remove role for reaction`);
     }
 }
 

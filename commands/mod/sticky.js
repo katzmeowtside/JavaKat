@@ -1,10 +1,11 @@
 const { SlashCommandBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const { setSticky, removeSticky, hasSticky } = require('../../services/mod/sticky_service');
+const { isServerModOrAdmin, isOwner } = require('../../services/permissions/checks');
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('sticky')
-        .setDescription('Manage sticky messages for this channel.')
+        .setDescription('Manage sticky messages for this channel. MOD/ADMIN only')
         .addSubcommand(subcommand =>
             subcommand
                 .setName('set')
@@ -19,8 +20,15 @@ module.exports = {
                 .setName('remove')
                 .setDescription('Remove the sticky message from this channel.')
         )
-        .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages), // Mod only
+        .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages), // Fallback for standard permissions
     async execute(client, interaction) {
+        const isUserOwner = await isOwner(client, interaction);
+        const isUserMod = await isServerModOrAdmin(client, interaction);
+
+        if (!isUserMod && !isUserOwner) {
+            return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
+        }
+
         const subcommand = interaction.options.getSubcommand();
         const channelId = interaction.channel.id;
 

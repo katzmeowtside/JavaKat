@@ -1,5 +1,5 @@
 const { MessageFlags, SlashCommandBuilder, ChannelType } = require('discord.js');
-const { isServerModOrAdmin } = require('../../services/permissions/checks');
+const { isServerModOrAdmin, isOwner } = require('../../services/permissions/checks');
 const { JsonStore } = require('../../services/storage/json_store');
 
 const db = new JsonStore('editable_posts.json');
@@ -7,7 +7,7 @@ const db = new JsonStore('editable_posts.json');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('post')
-        .setDescription('Manages editable bot posts.')
+        .setDescription('Manages editable bot posts. MOD/ADMIN only')
         .addSubcommand(subcommand =>
             subcommand
                 .setName('new')
@@ -31,7 +31,10 @@ module.exports = {
         ),
 
     async execute(client, interaction) {
-        if (!await isServerModOrAdmin(client, interaction)) {
+        const isUserOwner = await isOwner(client, interaction);
+        const isUserMod = await isServerModOrAdmin(client, interaction);
+
+        if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 

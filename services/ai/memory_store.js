@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { logError } = require('../logging/file_logger');
 
 class MemoryStore {
     constructor() {
@@ -21,7 +22,7 @@ class MemoryStore {
             try {
                 this.allMemories = JSON.parse(fs.readFileSync(this.memoryPath, 'utf-8'));
             } catch (e) {
-                console.error("Error loading ai_memory.json:", e);
+                logError(e, "Error loading ai_memory.json");
                 this.allMemories = {};
             }
         }
@@ -30,7 +31,7 @@ class MemoryStore {
             try {
                 this.serverMemories = JSON.parse(fs.readFileSync(this.protocolPath, 'utf-8'));
             } catch (e) {
-                console.error("Error loading server_protocols.json:", e);
+                logError(e, "Error loading server_protocols.json");
                 this.serverMemories = {};
             }
         }

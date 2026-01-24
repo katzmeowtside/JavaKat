@@ -6,8 +6,8 @@ const premiumStore = new JsonStore('premium_users.json');
 
 module.exports = {
     data: new SlashCommandBuilder()
-        .setName('premium')
-        .setDescription('Manage global premium users. (Owner only)')
+        .setName('manage_premium')
+        .setDescription('Manage global premium users. (DEV only)')
         .addSubcommand(subcommand =>
             subcommand
                 .setName('add')

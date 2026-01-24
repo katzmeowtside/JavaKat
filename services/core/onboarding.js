@@ -1,4 +1,5 @@
 const { PermissionsBitField } = require('discord.js');
+const { logError } = require('../logging/file_logger');
 
 async function handleGuildCreate(guild) {
     console.log(`Joined new guild: ${guild.name} (${guild.id})`);
@@ -35,7 +36,7 @@ async function handleGuildCreate(guild) {
     try {
         await channel.send({ embeds: [welcomeEmbed] });
     } catch (error) {
-        console.error(`Failed to send onboarding message in guild ${guild.id}:`, error);
+        logError(error, `Failed to send onboarding message in guild ${guild.id}`);
     }
 }
 

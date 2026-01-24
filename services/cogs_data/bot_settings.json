@@ -1,5 +1,6 @@
 {
   "config": {
-    "debug": false
+    "debug": false,
+    "error_log_channel": "1464537135272034315"
   }
 }

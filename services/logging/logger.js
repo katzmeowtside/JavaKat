@@ -1,7 +1,65 @@
 const { JsonStore } = require('../storage/json_store');
-const { AuditLogEvent } = require('discord.js');
+const { AuditLogEvent, EmbedBuilder } = require('discord.js');
+const { logError } = require('./file_logger');
 
 const configStore = new JsonStore('server_configs.json');
+const botSettings = new JsonStore('bot_settings.json');
+
+async function sendErrorLog(client, error, contextObj) {
+    const settings = botSettings.get('config') || {};
+    const channelId = settings.error_log_channel;
+    
+    if (!channelId) return;
+
+    try {
+        const channel = await client.channels.fetch(channelId).catch(() => null);
+        if (!channel) return;
+
+        let commandName = 'Unknown Command';
+        let user = { tag: 'Unknown User', id: 'N/A' };
+        let channelName = 'Unknown Channel';
+        let guildName = 'DMs/Global';
+
+        if (contextObj) {
+            if (contextObj.commandName) {
+                // It's an interaction
+                commandName = `/${contextObj.commandName}`;
+                user = contextObj.user;
+                channelName = contextObj.channel?.name || 'Unknown Channel';
+                guildName = contextObj.guild?.name || 'DMs/Global';
+            } else if (contextObj.author) {
+                // It's a message
+                commandName = 'AI Chat / Message Event';
+                user = contextObj.author;
+                channelName = contextObj.channel?.name || 'Unknown Channel';
+                guildName = contextObj.guild?.name || 'DMs/Global';
+            }
+        }
+
+        // Truncate error message if too long
+        let errorMessage = error.stack || error.message || String(error);
+        if (errorMessage.length > 1000) {
+            errorMessage = errorMessage.substring(0, 1000) + '... (truncated)';
+        }
+
+        const embed = new EmbedBuilder()
+            .setTitle('🚨 Global System Error')
+            .setColor(0xFF0000) // Red
+            .addFields(
+                { name: 'Source', value: `\`${commandName}\``, inline: true },
+                { name: 'User', value: `${user.tag || user} (\`${user.id}\`)`, inline: true },
+                { name: 'Location', value: `**Server:** ${guildName}\n**Channel:** #${channelName}`, inline: false },
+                { name: 'Error', value: `\`\`\`${errorMessage}\`\`\`` }
+            )
+            .setTimestamp()
+            .setFooter({ text: 'JavaKat Pager System' });
+
+        await channel.send({ embeds: [embed] });
+
+    } catch (logErr) {
+        logError(logErr, "Failed to send error log to Discord Central");
+    }
+}
 
 async function sendLog(client, guildId, message) {
     const guildConfig = configStore.get(guildId);
@@ -17,7 +75,7 @@ async function sendLog(client, guildId, message) {
         if (error.code === 50001) {
             console.warn(`[Logger] Missing Access to log channel ${channelId} in guild ${guildId}. Please check permissions.`);
         } else {
-            console.error(`Error sending log to channel ${channelId}:`, error);
+            logError(error, `Error sending log to channel ${channelId}`);
         }
     }
 }
@@ -175,6 +233,7 @@ async function handleGuildMemberUpdate(oldMember, newMember) {
 
 module.exports = {
     sendLog,
+    sendErrorLog,
     handleMessageDelete,
     handleMessageUpdate,
     handleGuildMemberAdd,

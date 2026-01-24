@@ -1,10 +1,12 @@
 const { MessageFlags, SlashCommandBuilder } = require('discord.js');
-const { isServerModOrAdmin } = require('../../services/permissions/checks');
+const { isServerModOrAdmin, isOwner } = require('../../services/permissions/checks');
+const { logError } = require('../../services/logging/file_logger');
+const { sendErrorLog } = require('../../services/logging/logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('dm')
-        .setDescription('Sends a direct message to a specified user.')
+        .setDescription('Sends a direct message to a specified user. MOD/ADMIN only')
         .addUserOption(option =>
             option.setName('target_user')
                 .setDescription('The user to send the DM to.')
@@ -14,7 +16,10 @@ module.exports = {
                 .setDescription('The message content to send.')
                 .setRequired(true)),
     async execute(client, interaction) {
-        if (!await isServerModOrAdmin(client, interaction)) {
+        const isUserOwner = await isOwner(client, interaction);
+        const isUserMod = await isServerModOrAdmin(client, interaction);
+
+        if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
@@ -25,7 +30,8 @@ module.exports = {
             await targetUser.send(messageContent);
             await interaction.reply({ content: `✅ Successfully sent DM to ${targetUser.tag}.`, flags: [MessageFlags.Ephemeral] });
         } catch (error) {
-            console.error(`Failed to send DM to ${targetUser.tag}:`, error);
+            logError(error, `Failed to send DM to ${targetUser.tag}`);
+            await sendErrorLog(client, error, interaction);
             await interaction.reply({ content: `❌ Failed to send DM to ${targetUser.tag}. They might have DMs disabled or an error occurred.`, flags: [MessageFlags.Ephemeral] });
         }
     },

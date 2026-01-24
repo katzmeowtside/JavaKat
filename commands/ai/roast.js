@@ -1,6 +1,8 @@
 const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 const { genAITextClient } = require('../../services/Google/client');
 const { get_text_model } = require('../../services/ai/engine');
+const { logError } = require('../../services/logging/file_logger');
+const { sendErrorLog } = require('../../services/logging/logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -26,9 +28,6 @@ module.exports = {
 
         const targetUser = interaction.options.getUser('user');
         const intensity = interaction.options.getString('intensity');
-
-        // Safety check to prevent bot roasting itself too hard or TOS issues
-        // (Though the prompt will handle most of it)
 
         await interaction.deferReply();
 
@@ -63,7 +62,8 @@ Style: Short, punchy, and direct. Do not write a paragraph. Just one or two sent
             await interaction.editReply({ content: `${targetUser} ${roast}` });
 
         } catch (error) {
-            console.error("Roast error:", error);
+            logError(error, `Roast Error | User: ${interaction.user.tag} (${interaction.user.id})`);
+            await sendErrorLog(client, error, interaction);
             await interaction.editReply({ content: "I tried to think of a roast, but I felt bad. (Or an error occurred.)" });
         }
     },

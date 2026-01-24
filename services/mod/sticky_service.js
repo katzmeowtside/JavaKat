@@ -1,4 +1,5 @@
 const { JsonStore } = require('../storage/json_store');
+const { logError } = require('../logging/file_logger');
 
 // Store structure: { channelId: { content: "msg", lastMessageId: "123" } }
 const stickyStore = new JsonStore('sticky_messages.json');
@@ -85,7 +86,7 @@ async function handleStickyMessage(message) {
         });
 
     } catch (error) {
-        console.error(`Failed to handle sticky message in ${channelId}:`, error);
+        logError(error, `Failed to handle sticky message in ${channelId}`);
     } finally {
         // Release the lock after a short delay to prevent instant spamming
         setTimeout(() => {

@@ -5,17 +5,44 @@
     "art": 4,
     "text_generation": 13,
     "week": "2026-04",
-    "weekly_art_batch": 2,
-    "art_batch": 0,
+    "weekly_art_batch": 4,
+    "art_batch": 2,
     "high_edit": 2,
     "weekly_art": 4,
     "weekly_high_edit": 2,
     "weekly_text_generation": 1
   },
   "1269919839594483773": {
-    "date": "2026-01-21",
+    "date": "2026-01-23",
     "chat": 0,
     "art": 0,
-    "text_generation": 1
+    "text_generation": 7,
+    "art_batch": 0,
+    "high_edit": 0,
+    "week": "2026-04",
+    "weekly_art_batch": 0,
+    "weekly_text_generation": 6
+  },
+  "1433823523285110785": {
+    "date": "2026-01-23",
+    "chat": 0,
+    "art": 0,
+    "art_batch": 0,
+    "high_edit": 0,
+    "week": "2026-04",
+    "weekly_art_batch": 0,
+    "text_generation": 15,
+    "weekly_text_generation": 15
+  },
+  "794358650864664598": {
+    "date": "2026-01-23",
+    "chat": 0,
+    "art": 0,
+    "art_batch": 0,
+    "high_edit": 0,
+    "week": "2026-04",
+    "weekly_art_batch": 0,
+    "text_generation": 1,
+    "weekly_text_generation": 1
   }
 }

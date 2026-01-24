@@ -8,7 +8,7 @@ const settingsDb = new JsonStore('bot_settings.json');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('debug')
-        .setDescription('Toggles debug mode. (Owner only)')
+        .setDescription('Toggles debug mode. (DEV only)')
         .addBooleanOption(option => 
             option.setName('state')
                 .setDescription('Set debug mode state.')

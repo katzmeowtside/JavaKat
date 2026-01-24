@@ -96,3 +96,42 @@ Error: No image data in response
     at async Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/art/art.js:138:35)
     at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:272:9)
 
+[2026-01-24T00:19:07.702Z] [ERROR] Command execution failed: speak
+TypeError: Cannot read properties of null (reading 'permissionsFor')
+    at Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/misc/speak.js:22:22)
+    at Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:317:23)
+    at Client.emit (node:events:524:28)
+    at InteractionCreateAction.handle (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/actions/InteractionCreate.js:101:12)
+    at module.exports [as INTERACTION_CREATE] (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/websocket/handlers/INTERACTION_CREATE.js:4:36)
+    at WebSocketManager.handlePacket (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/websocket/WebSocketManager.js:352:31)
+    at WebSocketManager.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/websocket/WebSocketManager.js:236:12)
+    at WebSocketManager.emit (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@vladfrangu/async_event_emitter/dist/index.cjs:2504:31)
+    at WebSocketShard.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@discordjs/ws/dist/index.js:1190:51)
+    at WebSocketShard.emit (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@vladfrangu/async_event_emitter/dist/index.cjs:2504:31)
+
+[2026-01-24T00:19:17.092Z] [ERROR] Command execution failed: speak
+TypeError: Cannot read properties of null (reading 'permissionsFor')
+    at Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/misc/speak.js:22:22)
+    at Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:317:23)
+    at Client.emit (node:events:524:28)
+    at InteractionCreateAction.handle (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/actions/InteractionCreate.js:101:12)
+    at module.exports [as INTERACTION_CREATE] (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/websocket/handlers/INTERACTION_CREATE.js:4:36)
+    at WebSocketManager.handlePacket (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/websocket/WebSocketManager.js:352:31)
+    at WebSocketManager.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/websocket/WebSocketManager.js:236:12)
+    at WebSocketManager.emit (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@vladfrangu/async_event_emitter/dist/index.cjs:2504:31)
+    at WebSocketShard.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@discordjs/ws/dist/index.js:1190:51)
+    at WebSocketShard.emit (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@vladfrangu/async_event_emitter/dist/index.cjs:2504:31)
+
+[2026-01-24T00:19:46.915Z] [ERROR] Command execution failed: speak
+TypeError: Cannot read properties of null (reading 'permissionsFor')
+    at Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/misc/speak.js:22:22)
+    at Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:317:23)
+    at Client.emit (node:events:524:28)
+    at InteractionCreateAction.handle (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/actions/InteractionCreate.js:101:12)
+    at module.exports [as INTERACTION_CREATE] (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/websocket/handlers/INTERACTION_CREATE.js:4:36)
+    at WebSocketManager.handlePacket (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/websocket/WebSocketManager.js:352:31)
+    at WebSocketManager.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/client/websocket/WebSocketManager.js:236:12)
+    at WebSocketManager.emit (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@vladfrangu/async_event_emitter/dist/index.cjs:2504:31)
+    at WebSocketShard.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@discordjs/ws/dist/index.js:1190:51)
+    at WebSocketShard.emit (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@vladfrangu/async_event_emitter/dist/index.cjs:2504:31)
+
