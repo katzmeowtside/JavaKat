@@ -301,6 +301,63 @@ client.on('messageReactionAdd', handleReactionAdd);
 client.on('messageReactionRemove', handleReactionRemove);
 
 client.on('interactionCreate', async interaction => {
+    // Handle Modal Submissions
+    if (interaction.isModalSubmit()) {
+        if (interaction.customId === 'hireDevModal') {
+            console.log('Received hireDevModal submission from:', interaction.user.tag);
+            const devId = '1429887737053581474'; // The developer's user ID
+
+            try {
+                // Extract data from the modal
+                const botName = interaction.fields.getTextInputValue('botName');
+                const corePurpose = interaction.fields.getTextInputValue('corePurpose');
+                const features = interaction.fields.getTextInputValue('features');
+                const vibe = interaction.fields.getTextInputValue('vibe');
+                const apiProvider = interaction.fields.getTextInputValue('apiProvider') || 'Not specified';
+                const specialRequests = interaction.fields.getTextInputValue('specialRequests') || 'None';
+
+                console.log('Bot Application Data:', { botName, corePurpose, features, vibe, apiProvider, specialRequests });
+
+                // Fetch the developer to send a DM
+                const developer = await client.users.fetch(devId);
+                
+                const applicationEmbed = {
+                    color: 0x5865F2,
+                    title: 'New Custom Bot Application',
+                    author: {
+                        name: `${interaction.user.tag} (${interaction.user.id})`,
+                        icon_url: interaction.user.displayAvatarURL(),
+                    },
+                    fields: [
+                        { name: 'Bot Name', value: botName },
+                        { name: 'Core Purpose', value: corePurpose },
+                        { name: 'Requested Features', value: features },
+                        { name: 'Desired Vibe', value: vibe },
+                        { name: 'Preferred API Provider', value: apiProvider },
+                        { name: 'Special Requests', value: specialRequests },
+                    ],
+                    timestamp: new Date().toISOString(),
+                };
+
+                await developer.send({ embeds: [applicationEmbed] });
+
+                // Acknowledge the user
+                await interaction.reply({ 
+                    content: '✅ Your application has been sent to the developer! They will get back to you if your project is a good fit.', 
+                    flags: [MessageFlags.Ephemeral] 
+                });
+
+            } catch (error) {
+                console.error('Failed to process hireDevModal:', error);
+                await interaction.reply({ 
+                    content: '❌ There was an error submitting your application. Please try again later.', 
+                    flags: [MessageFlags.Ephemeral] 
+                });
+            }
+        }
+        return; // Stop further execution if it's a modal we've handled
+    }
+
     // Handle Button Interactions (React Roles)
     if (interaction.isButton()) {
         await handleReactRoleInteraction(interaction);

@@ -2,9 +2,9 @@ const { JsonStore } = require('./json_store');
 const { DateTime } = require('luxon'); // Using luxon for date/time handling
 
 class UsageStore {
-    constructor() {
+    constructor(options = {}) {
         // Stores usage data in data/cogs_data/user_usage.json
-        this.db = new JsonStore("user_usage.json");
+        this.db = new JsonStore("user_usage.json", options);
     }
 
     _getTodayStr() {

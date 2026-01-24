@@ -3,8 +3,8 @@ const path = require('path');
 const { logError } = require('../logging/file_logger');
 
 class JsonStore {
-    constructor(filename) {
-        this.dataDir = path.join(__dirname, '..', 'cogs_data'); // Adjusted path from python version
+    constructor(filename, options = {}) {
+        this.dataDir = options.dataDir || path.join(__dirname, '..', 'cogs_data');
         if (!fs.existsSync(this.dataDir)) {
             fs.mkdirSync(this.dataDir, { recursive: true });
         }

@@ -1,0 +1,37 @@
+HOSTING AND MAINTENANCE
+
+1. THE DIY DISASTER - $0
+You host it. You maintain it. Use your own GitHub. Includes VERY BASIC setup instructions. No shared repo access because I don't want to see your mistakes and you don't need to see mine.
+
+2. THE SURGERY (BUG FIXES ONLY) - $3/mo
+You host it. Requires shared Git repository access. Includes detailed setup instructions so you don't break the environment. I’ll remote in and fix the bugs you inevitably create.
+
+3. THE SURGERY (UPGRADES & MAINTENANCE) - $5/mo
+You host it. Requires shared Git repository access. Includes detailed setup instructions. I handle the maintenance and add new features through the shared repo.
+
+4. MINIMALIST HOSTING - $5/mo
+I host the bot and keep the lights on. Requires shared Git repository access so you can watch the code. Includes basic maintenance, but no new features or upgrades.
+
+5. DELUXE HOSTING - $10/mo
+I host it, I run it, and I upgrade it. Requires shared Git repository access. This is the "hands-off" approach for people who shouldn't touch a terminal.
+
+6. THE PARTNERSHIP (COLLAB) - $10/mo
+I host it locally and on Discord. Requires shared Git repository access and Dev Portal access. We "work together," which means I write the Javascript while you ask questions.
+
+
+ONE-OFFS AND ADD-ONS
+
+7. THE AESTHETIC UPGRADE - $2
+One custom profile picture for the bot. It’ll be an AI prompt or five minutes in MS Paint. No revisions.
+
+8. THE HAND-HOLDING MANUAL - $2
+Detailed setup instructions for the DIY tier. I’ll actually explain what a terminal is so you don't leak your token like a total amateur.
+
+9. THE "I BROKE IT" PATCH - $5
+A flat fee for a one-time bug fix for those without a monthly plan. Requires temporary shared Git repository access to fix your mess.
+
+10. THE MANUAL UPGRADE - $5 per request
+If you don't have a monthly upgrade sub, you pay five bucks every time you want a new feature. Requires shared Git repository access for the duration of the update.
+
+11. THE TECHNICAL RESPONSIBILITY CLAUSE (NO REFUNDS)
+You are paying for my labor and the delivered code. I am not responsible for your hosting environment, hardware limitations, or your ability to follow instructions. Once the work is delivered, the sale is final. No refunds under any circumstances.

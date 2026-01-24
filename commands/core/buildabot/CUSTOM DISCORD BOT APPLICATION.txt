@@ -1,0 +1,82 @@
+============================================================
+           CUSTOM DISCORD BOT APPLICATION FORM
+============================================================
+Please fill this out so I don't build something you'll 
+abandon in three weeks. Be specific or I will choose for you.
+
+-----------------------------------------------------------------
+1. THE FOUNDATION: CORE PURPOSE 
+-----------------------------------------------------------------
+What is the primary reason this bot is being summoned? 
+[ ] Glorified Hall Monitor (Pure Moderation) 
+[ ] Fake Internet Point Casino (Economy/Games) 
+[ ] Digital Jester (Entertainment/Memes) 
+[ ] Multi-functional
+[ ] Other: _________________________________________________
+
+-----------------------------------------------------------------
+2. THE BRAIN: CHOOSE YOUR API PROVIDER (K-I-M Free tiers exist)
+-----------------------------------------------------------------
+How quickly do you want to drain your bank account?
+[ ] DeepSeek (The Budget King - ~$0.42 per 1M output)
+[ ] Groq (The Speed Demon - ~$0.79 per 1M output)
+[ ] Google Gemini (The Middle Ground - ~$0.60 per 1M output)
+[ ] OpenAI (The Industry Standard - ~$10.00 per 1M output)
+
+-----------------------------------------------------------------
+3. THE VIBE: SELECT A THEME 
+-----------------------------------------------------------------
+How should the bot treat your users? 
+[ ] The Saint: Archangel persona, Alms Box economy, and divine visions.
+[ ] The UwU: Sparkle Kitten persona, "Hug Gates," and high-saturation cuteness.
+[ ] The Spicy: Salty Chef persona, aggressive roasts, and substance-flipping parodies.
+[ ] The Evil: Digital Tyrant persona, debt slavery, and "Natural Selection" kicks.
+[ ] Custom/Sarcastic: Just as unhelpful and judgmental as I am. 
+
+-----------------------------------------------------------------
+4. FEATURE CHECKLIST: WHAT ARE WE BUILDING?
+-----------------------------------------------------------------
+AI & INTERACTION:
+[ ] Personality Toggles: Switch between behavioral modes 
+[ ] Mandatory Triggers: Force the bot to respond to specific words 
+[ ] Grudges: Bot remembers user facts and uses them for later judgment 
+[ ] Redo/Rewind: Regeneration or deletion of recent history 
+
+CREATIVE TOOLS & ART:
+[ ] Image Generation: Standard text-to-image creation 
+[ ] Batch Processing: Spawning multiple images at once 
+[ ] Image Editing: Modifying existing images based on prompts 
+[ ] Grand Parody Engine: Random song genre-flipping and theme roulette 
+
+ADMIN & MODERATION:
+[ ] The Nuke: Mass-deletion of messages from annoying people 
+[ ] Proxy DMs: Bot sends messages so you don't have to talk to people 
+[ ] Event Logging: Watching and reporting edits, bans, and role changes 
+[ ] Natural Selection: Automatically kicks those who fail to verify 
+
+CHAOS & GAMES:
+[ ] Tarot/Oracle: Celtic Cross spreads and Yes/No divination 
+[ ] Trash Economy: Dumpster diving for cursed loot and stimulant boosts 
+[ ] Simulation: Train-hop routes with cops, danger zones, and luck 
+[ ] Chaos Leaderboard: Tracking points for absurdity and bizarre imagery 
+[ ] Social Sabotage: Mockery, roasts, and rumor networks 
+
+-----------------------------------------------------------------
+5. TECHNICAL SPECIFICATIONS
+-----------------------------------------------------------------
+[ ] Persistence: Should the bot remember things after it crashes? (Requires Database) 
+[ ] Integration: Do we need external feeds (Twitch, X, Crypto trackers)? 
+[ ] Leveling: Should the bot track XP and levels? (Simple or Image-based) 
+[ ] Custom Commands: Do you need a system to create your own responses on the fly? 
+
+-----------------------------------------------------------------
+6. SPECIAL REQUESTS / BRAIN DUMP
+-----------------------------------------------------------------
+Tell me what weird, specific thing you want that I haven't 
+listed yet. If it's too difficult, we can find a workaround.
+
+_______________________________________________________________
+_______________________________________________________________
+_______________________________________________________________
+
+=================================================================

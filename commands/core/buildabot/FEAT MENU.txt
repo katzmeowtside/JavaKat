@@ -1,0 +1,69 @@
+FEAT MENU
+
+1. INTERACTIVE AI & PERSONALITY
+- Custom Persona: Responds to mentions and DMs using a specific, definable personality
+- Keyword Triggers: Mandatory responses to specific user-defined words
+- Personality Toggles: Switch between multiple behavioral modes (e.g., Helpful, Cynical, Mystic)
+- Contextual Memory: Recalls user facts and past interactions for personalized responses
+- History Management: Ability to re-generate responses or clear recent chat history
+
+2. ART & MEDIA GENERATION
+- Text-to-Image: Generates high-quality images based on user descriptions
+- Batch Processing: Creates multiple images simultaneously for faster results
+- Image Modification: Edits existing images based on follow-up prompts
+- Creative Prompter: Provides random artistic inspiration or prompt ideas
+
+3. MODERATION & ADMINISTRATION
+- Mass Deletion: Tools to nuke or purge messages from specific users or channels
+- Access Control: Standard Ban, Kick, and Timeout functionality
+- Proxy Communication: Send direct messages to users via the bot interface
+- Persistent Posts: Create and update static messages for rules or information
+
+4. SERVER OPERATIONS
+- Event Logging: Tracks and reports message edits, deletions, and role changes
+- Onboarding System: Customizable greeting messages for new members
+- Verification Gates: Automatic removal of unverified accounts within a time limit
+
+5. UTILITIES & ORACLES
+- Digital Divination: Virtual tarot readings (Single card, 3-card, or complex spreads)
+- Decision Engine: Random choice generator for quick yes/no questions
+- Mindfulness Tools: Visual sigil generation and grounding exercises
+
+6. SIMULATION & RPG MECHANICS
+- Movement Logic: Adventure simulation including routes, danger zones, and luck variables.
+- Life Simulation: Basic survival or lifestyle mechanics based on user choices.
+- Interactive Maps: Tracking movement through simulated environments.
+
+7. ECONOMY & TRADING
+- Inventory Management: Track collected items and "stashes".
+- Market Systems: Trade items with other users or NPCs using custom negotiation logic.
+- Loot Tables: Randomized item drops and daily scavenging mini-games.
+- Digital Currency: Support for tipping or transactions via virtual currency.
+
+8. PROGRESSION & SOCIAL SCORING
+- Activity Points: Earn points for specific behaviors or participation.
+- Competitive Leaderboards: Tracks server-wide scores for various activities.
+- Reputation Tracking: Maintains a history of user "standing" within the community.
+
+9. MINI-GAMES & PUZZLES
+- Risk/Reward Games: High-stakes RNG games with varying win/loss conditions
+- Scavenger Hunts: AI-generated descriptions for players to find and combine items
+- Street Art Puzzles: Pattern recognition or clue-based exploration games
+- Board & Card Games: Collaborative or competitive games played within the chat
+
+10. COLLABORATIVE STORYTELLING
+- Story Chains: Users add sentences to an evolving narrative
+- Parody Engine: Cumulative development of humorous or evolving sagas over time
+- Shared Projects: Group objectives like building virtual structures or collections
+
+11. AI CREATIVE TOOLS
+- Thematic Parody Engine: Flips the genre or theme of existing text or songs
+- Text Manipulation: Generates text in various styles, fonts, or text-to-speech formats.
+- Narrative Generators: Create full text adventures or AI-generated gossip.
+- Collaborative Albums: Evolving song lyrics created by multiple users over time
+
+12. SOCIAL INTERACTION
+- User Mimicry: Ability to mock or speak as a specific user (with authorization)
+- Banter Tools: Automated roasts, joke battles, or rumor networks
+- Confessionals: Anonymous posting features where users guess the author
+- Debate Club: Arguing ridiculous or user-defined topics with bot judging

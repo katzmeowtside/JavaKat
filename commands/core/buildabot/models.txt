@@ -1,0 +1,33 @@
+Here is a list of models for each API provider, ranked by the best options for free and paid tiers.
+
+**Google Gemini**
+
+*Best for Free:*
+- Gemini Pro: Accessible for free through Google AI Studio with certain usage limits. A great starting point for experimenting with the Gemini API.
+
+*Best for Pricing:*
+- Gemini 1.5 Flash: A powerful and cost-effective model. It offers a good balance of performance and price for various applications.
+
+**OpenAI**
+
+*Best for Free:*
+- OpenAI does not have a persistent free tier for their API. They occasionally offer free credits for new users, but this is not a permanent free option.
+
+*Best for Pricing:*
+- GPT-4o Mini: This model is designed to be a more affordable and faster version of GPT-4o, making it a good choice for applications that need to be cost-effective.
+
+**Groq**
+
+*Best for Free:*
+- Groq offers a free developer plan that allows you to use their API with certain rate limits. This is an excellent way to get started with their platform. The free tier usually provides access to models like Llama 3.
+
+*Best for Pricing:*
+- Llama 3.1 8B: This model is extremely cost-effective on the Groq platform, offering a good level of performance for a very low price.
+
+**DeepSeek**
+
+*Best for Free:*
+- DeepSeek does not currently offer a free tier for their API.
+
+*Best for Pricing:*
+- deepseek-chat: This is the more affordable of the two main DeepSeek models, making it the best choice for developers looking for a balance of performance and cost.

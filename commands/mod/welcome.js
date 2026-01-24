@@ -16,7 +16,7 @@ module.exports = {
                     option.setName('channel')
                         .setDescription('The channel to send welcome messages to.')
                         .addChannelTypes(ChannelType.GuildText)
-                        .setRequired(false)
+                        .setRequired(true)
                 )
         )
         .addSubcommand(subcommand =>

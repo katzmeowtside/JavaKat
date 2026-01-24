@@ -2,7 +2,7 @@
 set -u
 
 NAME="KatBot"
-DIR="/home/g0dm0dek4t/bots.js/JavaKat"
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
 cd "$DIR" || exit 1
 

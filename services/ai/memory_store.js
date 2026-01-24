@@ -3,8 +3,8 @@ const path = require('path');
 const { logError } = require('../logging/file_logger');
 
 class MemoryStore {
-    constructor() {
-        this.dataDir = path.join(__dirname, '..', '..', 'data');
+    constructor(options = {}) {
+        this.dataDir = options.dataDir || path.join(__dirname, '..', '..', 'data');
         if (!fs.existsSync(this.dataDir)) {
             fs.mkdirSync(this.dataDir, { recursive: true });
         }

@@ -36,6 +36,8 @@ KatBot Slash Commands:
 
 /help - Lists all available commands organized by category.
 
+/forhire - Information about hiring the bot developer for custom work.
+
 /ping - Replies with Pong!
 
 /premium - Unlock KatBot Overdrive and exclusive perks.
@@ -128,6 +130,8 @@ KatBot Slash Commands:
 
 /seterrorchannel - Sets the global pager channel for system errors. (DEV only)
   * channel (The channel to send errors to.)
+
+/usage - Checks Google Cloud API usage for the "discord" project. (DEV only)
 
 /shutdown - Shuts down the bot. (DEV only)
 
