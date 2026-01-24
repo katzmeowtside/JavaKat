@@ -5,21 +5,26 @@ const { standardRrStore } = require('../../services/reactrole/standard_handler')
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('reactionrole')
-        .setDescription('Manage standard emoji reaction roles. MOD/ADMIN only')
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('add')
-                .setDescription('Add a reaction role to a message.')
-                .addStringOption(option => option.setName('message_id').setDescription('The ID or Link of the message.').setRequired(true))
-                .addRoleOption(option => option.setName('role').setDescription('The role to assign.').setRequired(true))
-                .addStringOption(option => option.setName('emoji').setDescription('The emoji to react with.').setRequired(true))
-        )
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('remove')
-                .setDescription('Remove a reaction role from a message.')
-                .addStringOption(option => option.setName('message_id').setDescription('The ID or Link of the message.').setRequired(true))
-                .addStringOption(option => option.setName('emoji').setDescription('The emoji to remove.').setRequired(true))
+        .setDescription('Manage standard emoji reaction roles. (ADMIN/MOD only)')
+        .addSubcommandGroup(group =>
+            group
+                .setName('reaction_roles')
+                .setDescription('Reaction role management protocols.')
+                .addSubcommand(subcommand =>
+                    subcommand
+                        .setName('add')
+                        .setDescription('Add a reaction role to a message.')
+                        .addStringOption(option => option.setName('messageid').setDescription('The ID or Link of the message.').setRequired(true))
+                        .addRoleOption(option => option.setName('role').setDescription('The role to assign.').setRequired(true))
+                        .addStringOption(option => option.setName('emoji').setDescription('The emoji to react with.').setRequired(true))
+                )
+                .addSubcommand(subcommand =>
+                    subcommand
+                        .setName('remove')
+                        .setDescription('Remove a reaction role from a message.')
+                        .addStringOption(option => option.setName('messageid').setDescription('The ID or Link of the message.').setRequired(true))
+                        .addStringOption(option => option.setName('emoji').setDescription('The emoji to remove.').setRequired(true))
+                )
         ),
     async execute(client, interaction) {
         const isUserOwner = await isOwner(client, interaction);
@@ -30,7 +35,7 @@ module.exports = {
         }
 
         const subcommand = interaction.options.getSubcommand();
-        let messageIdInput = interaction.options.getString('message_id');
+        let messageIdInput = interaction.options.getString('messageid');
         
         // Handle message link
         if (messageIdInput.includes('/')) {

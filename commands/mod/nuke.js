@@ -1,4 +1,4 @@
-const { MessageFlags, SlashCommandBuilder, PermissionsBitField } = require('discord.js');
+const { MessageFlags, SlashCommandBuilder, PermissionsBitField, PermissionFlagsBits } = require('discord.js');
 const { isServerModOrAdmin, isOwner } = require('../../services/permissions/checks');
 const { sendLog, sendErrorLog } = require('../../services/logging/logger');
 const { logError } = require('../../services/logging/file_logger');
@@ -26,7 +26,7 @@ module.exports = {
         const userToNuke = interaction.options.getUser('user');
         const amount = Math.min(interaction.options.getInteger('amount') || 100, 100); // Max 100 messages at once
 
-        if (!interaction.channel.permissionsFor(client.user).has(PermissionsBitField.Flags.ManageMessages)) {
+        if (!interaction.channel.permissionsFor(interaction.guild.members.me).has(PermissionFlagsBits.ManageMessages)) {
             return interaction.reply({ content: "I don't have permissions to manage messages in this channel.", flags: [MessageFlags.Ephemeral] });
         }
 

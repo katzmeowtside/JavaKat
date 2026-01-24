@@ -7,37 +7,37 @@ const configStore = new JsonStore('server_configs.json');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('welcome')
-        .setDescription('Manage server welcome settings. MOD/ADMIN only')
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('setchannel')
-                .setDescription('Sets the welcome channel.')
-                .addChannelOption(option => 
-                    option.setName('channel')
-                        .setDescription('The channel to send welcome messages to.')
-                        .addChannelTypes(ChannelType.GuildText)
-                        .setRequired(true)
+        .setDescription('Manage server welcome settings. (ADMIN/MOD only)')
+        .addSubcommandGroup(group =>
+            group
+                .setName('people_greeter')
+                .setDescription('Welcome message protocols.')
+                .addSubcommand(subcommand =>
+                    subcommand
+                        .setName('setchannel')
+                        .setDescription('Sets the welcome channel.')
+                        .addChannelOption(option => 
+                            option.setName('channel')
+                                .setDescription('The channel to send welcome messages to. Omit for current channel.')
+                                .addChannelTypes(ChannelType.GuildText)
+                                .setRequired(false)
+                        )
                 )
-        )
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('setmessage')
-                .setDescription('Sets the welcome message.')
-                .addStringOption(option => 
-                    option.setName('message')
-                        .setDescription('The welcome message. Use {member.mention}, {member.name}, {server.name}.')
-                        .setRequired(true)
+                .addSubcommand(subcommand =>
+                    subcommand
+                        .setName('setmessage')
+                        .setDescription('Sets the welcome message.')
+                        .addStringOption(option => 
+                            option.setName('message')
+                                .setDescription('The message. Use {member.mention}, {member.name}, {server.name}.')
+                                .setRequired(true)
+                        )
                 )
-        )
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('test')
-                .setDescription('Sends a test welcome message.')
-        )
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('status')
-                .setDescription('Shows the current welcome configuration.')
+                .addSubcommand(subcommand =>
+                    subcommand
+                        .setName('test')
+                        .setDescription('Sends a test welcome message.')
+                )
         ),
     async execute(client, interaction) {
         const isUserOwner = await isOwner(client, interaction);
@@ -51,18 +51,7 @@ module.exports = {
         const guildId = interaction.guild.id;
         let guildConfig = configStore.get(guildId) || {};
 
-        if (subcommand === 'status') {
-            const channelId = guildConfig.welcome_channel;
-            const message = guildConfig.welcome_message || "Welcome to the server, {member.mention}!";
-            
-            const channel = channelId ? `<#${channelId}>` : "Not set";
-            
-            await interaction.reply({
-                content: `**Welcome Configuration**\n**Channel:** ${channel}\n**Message:**\n${message}`,
-                flags: [MessageFlags.Ephemeral]
-            });
-
-        } else if (subcommand === 'setchannel') {
+        if (subcommand === 'setchannel') {
             const targetChannel = interaction.options.getChannel('channel') || interaction.channel;
             guildConfig.welcome_channel = targetChannel.id;
             configStore.set(guildId, guildConfig);

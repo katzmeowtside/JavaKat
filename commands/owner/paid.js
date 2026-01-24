@@ -6,37 +6,29 @@ const premiumStore = new JsonStore('premium_users.json');
 
 module.exports = {
     data: new SlashCommandBuilder()
-        .setName('manage_premium')
+        .setName('paid')
         .setDescription('Manage global premium users. (DEV only)')
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('add')
-                .setDescription('Add a user to the premium list.')
-                .addUserOption(option => option.setName('user').setDescription('The user to add.').setRequired(true))
-                .addStringOption(option => 
-                    option.setName('tier')
-                        .setDescription('The premium tier.')
-                        .setRequired(true)
-                        .addChoices(
-                            { name: 'Spare Change (Premium)', value: 'sparechange' }
-                            // { name: 'Allowed (Basic)', value: 'allowed' },
-                            // { name: 'Glitch (Medium)', value: 'glitch' },
-                            // { name: 'Prompter (High)', value: 'prompter' },
-                            // { name: 'Scrapyard (Creator)', value: 'scrapyard' },
-                            // { name: 'Awake (Admin)', value: 'awake' }
-                        )
+        .addSubcommandGroup(group =>
+            group
+                .setName('paid_users')
+                .setDescription('Premium user management.')
+                .addSubcommand(subcommand =>
+                    subcommand
+                        .setName('add')
+                        .setDescription('Add a user to the premium list.')
+                        .addUserOption(option => option.setName('user').setDescription('The user to add.').setRequired(true))
                 )
-        )
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('remove')
-                .setDescription('Remove a user from the premium list.')
-                .addUserOption(option => option.setName('user').setDescription('The user to remove.').setRequired(true))
-        )
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('list')
-                .setDescription('List all premium users.')
+                .addSubcommand(subcommand =>
+                    subcommand
+                        .setName('remove')
+                        .setDescription('Remove a user from the premium list.')
+                        .addUserOption(option => option.setName('user').setDescription('The user to remove.').setRequired(true))
+                )
+                .addSubcommand(subcommand =>
+                    subcommand
+                        .setName('list')
+                        .setDescription('List all premium users.')
+                )
         ),
     async execute(client, interaction) {
         if (!await isOwner(client, interaction)) {
@@ -47,20 +39,16 @@ module.exports = {
 
         if (subcommand === 'add') {
             const user = interaction.options.getUser('user');
-            const tier = interaction.options.getString('tier');
-            
-            // Store simple object: { "userId": { "tier": "glitch", "added_at": timestamp } }
-            // Note: JsonStore uses set(key, value)
             
             const userData = {
-                tier: tier,
+                tier: 'sparechange', // Default tier as per previous logic
                 added_at: Date.now(),
                 added_by: interaction.user.id
             };
             
             premiumStore.set(user.id, userData);
             
-            await interaction.reply({ content: `✅ Added **${user.tag}** to global premium list with tier **${tier}**.`, flags: [MessageFlags.Ephemeral] });
+            await interaction.reply({ content: `✅ Added **${user.tag}** to global premium list.`, flags: [MessageFlags.Ephemeral] });
 
         } else if (subcommand === 'remove') {
             const user = interaction.options.getUser('user');
@@ -80,7 +68,6 @@ module.exports = {
                 return interaction.reply({ content: "No premium users found.", flags: [MessageFlags.Ephemeral] });
             }
             
-            // Chunking for long lists would be good, but for now simple reply
             await interaction.reply({ content: `**Global Premium Users:**\n${list}`, flags: [MessageFlags.Ephemeral] });
         }
     },

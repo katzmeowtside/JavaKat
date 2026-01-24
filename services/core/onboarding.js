@@ -1,4 +1,4 @@
-const { PermissionsBitField } = require('discord.js');
+const { PermissionFlagsBits } = require('discord.js');
 const { logError } = require('../logging/file_logger');
 
 async function handleGuildCreate(guild) {
@@ -10,7 +10,7 @@ async function handleGuildCreate(guild) {
     if (!channel) {
         channel = guild.channels.cache.find(c => 
             c.type === 0 && // GuildText
-            c.permissionsFor(guild.members.me).has(PermissionsBitField.Flags.SendMessages)
+            c.permissionsFor(guild.members.me).has(PermissionFlagsBits.SendMessages)
         );
     }
 

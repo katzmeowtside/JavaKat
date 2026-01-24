@@ -3,7 +3,7 @@ const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('premium')
-        .setDescription('Unlock KatBot Overdrive and exclusive perks.'),
+        .setDescription('Unlock KatBot Overdrive.'),
     async execute(client, interaction) {
         const embed = new EmbedBuilder()
             .setTitle('💎 Unlock KatBot Pro')

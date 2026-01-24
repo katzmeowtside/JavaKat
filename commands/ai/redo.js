@@ -6,12 +6,14 @@ const { get_creator_id } = require('../../services/ai/engine');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('redo')
-        .setDescription('Re-generates the last AI response. (Requires pullstrings 🧠)'),
+        .setDescription('Re-generates the last AI response.'),
     async execute(client, interaction) { // client is now the first argument
+        /*
         const [allowed, reason] = await checkPaywall(interaction, "memory_control");
         if (!allowed) {
             return interaction.reply({ content: `🛑 ${reason}`, flags: [MessageFlags.Ephemeral] });
         }
+        */
 
         const key = convoKey(interaction);
         const convoHistory = client.history.get(key);

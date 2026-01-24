@@ -4,7 +4,8 @@ const {
     ActionRowBuilder, 
     StringSelectMenuBuilder, 
     StringSelectMenuOptionBuilder, 
-    ComponentType 
+    ComponentType,
+    MessageFlags
 } = require('discord.js');
 
 module.exports = {
@@ -117,7 +118,7 @@ module.exports = {
 
         collector.on('collect', async i => {
             if (i.user.id !== interaction.user.id) {
-                return i.reply({ content: "You cannot navigate this menu. Run /help yourself!", ephemeral: true });
+                return i.reply({ content: "You cannot navigate this menu. Run /help yourself!", flags: [MessageFlags.Ephemeral] });
             }
 
             const selectedCategory = i.values[0];

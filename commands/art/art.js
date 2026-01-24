@@ -13,26 +13,39 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('art')
         .setDescription('Commands for generating and editing images.')
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('generate')
-                .setDescription('Generates an image based on the provided prompt.')
-                .addStringOption(option => option.setName('prompt').setDescription('The prompt for the image.').setRequired(true))
-        )
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('batch')
-                .setDescription('Generates multiple images at once.')
-                .addIntegerOption(option => option.setName('count').setDescription('Number of images to generate (max 2).').setRequired(true))
-                .addStringOption(option => option.setName('prompt').setDescription('The prompt for the images.').setRequired(true))
-        )
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('edit')
-                .setDescription('Edits an image based on a prompt.')
-                .addAttachmentOption(option => option.setName('image').setDescription('The image to edit.').setRequired(true))
-                .addStringOption(option => option.setName('prompt').setDescription('The edit prompt.').setRequired(true))
-                .addIntegerOption(option => option.setName('level').setDescription('Edit level (1-10).').setRequired(false))
+        .addSubcommandGroup(group =>
+            group
+                .setName('art')
+                .setDescription('Art generation and editing tools.')
+                .addSubcommand(subcommand =>
+                    subcommand
+                        .setName('generate')
+                        .setDescription('Generates an image based on the provided prompt.')
+                        .addStringOption(option => option.setName('prompt').setDescription('The prompt for the image.').setRequired(true))
+                )
+                .addSubcommand(subcommand =>
+                    subcommand
+                        .setName('edit')
+                        .setDescription('Edits an image based on a prompt.')
+                        .addStringOption(option => option.setName('prompt').setDescription('The edit prompt.').setRequired(true))
+                        .addIntegerOption(option => 
+                            option.setName('intensity')
+                                .setDescription('Edit intensity (1-10).')
+                                .setRequired(true)
+                                .setMinValue(1)
+                                .setMaxValue(10))
+                        .addAttachmentOption(option => option.setName('image').setDescription('The image to edit.').setRequired(false))
+                )
+                .addSubcommand(subcommand =>
+                    subcommand
+                        .setName('batch')
+                        .setDescription('Generates multiple images at once.')
+                        .addStringOption(option => option.setName('prompt').setDescription('The prompt for the images.').setRequired(true))
+                        .addIntegerOption(option => 
+                            option.setName('amount')
+                                .setDescription('Number of images (Max 2 for free).')
+                                .setRequired(true))
+                )
         ),
 
     async execute(client, interaction) {
@@ -77,11 +90,15 @@ module.exports = {
             }
 
         } else if (subcommand === 'batch') {
-            const count = interaction.options.getInteger('count');
+            const count = interaction.options.getInteger('amount');
             const prompt = interaction.options.getString('prompt');
 
             if (count < 1 || count > 2) {
-                return interaction.reply({ content: 'Batch count must be between 1 and 2.', flags: [MessageFlags.Ephemeral] });
+                // Check if paid for more? For now keeping it max 2 as per instruction unless I check paid status
+                const [allowedBatch, reasonBatch] = await checkPaywall(interaction, "art_batch", { count: count });
+                if (!allowedBatch) {
+                    return interaction.reply({ content: `🛑 ${reasonBatch} (Max 2 for free tier)`, flags: [MessageFlags.Ephemeral] });
+                }
             }
 
             const [allowed, reason] = await checkPaywall(interaction, "art_batch", { count: count });
@@ -109,9 +126,17 @@ ${e.name}: ${e.message}
             }
 
         } else if (subcommand === 'edit') {
-            const imageAttachment = interaction.options.getAttachment('image');
+            let imageAttachment = interaction.options.getAttachment('image');
             const prompt = interaction.options.getString('prompt');
-            const level = interaction.options.getInteger('level') || 1;
+            const level = interaction.options.getInteger('intensity');
+
+            if (!imageAttachment) {
+                // Try to find last image in channel if not provided? 
+                // The prompt says "Req [prompt] [intensity 1-10]" but doesn't mention image being optional.
+                // However, SlashCommandBuilder allows optional.
+                // If not provided, we should probably error or fetch last.
+                return interaction.reply({ content: 'Please provide an image to edit.', flags: [MessageFlags.Ephemeral] });
+            }
 
             const [allowed, reason] = await checkPaywall(interaction, "art_edit", { edit_level: level });
             if (!allowed) {

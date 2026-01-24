@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -57,7 +57,6 @@ module.exports = {
                 title = '🔌 AI API Providers';
                 content = getInfo('APIPROVIDERS.txt');
                 break;
-iso
             case 'api_models':
                 title = '🧠 Recommended AI Models';
                 content = getInfo('models.txt');
@@ -90,6 +89,6 @@ iso
             embeds.push(embed);
         }
 
-        await interaction.reply({ embeds: embeds, ephemeral: true });
+        await interaction.reply({ embeds: embeds, flags: [MessageFlags.Ephemeral] });
     },
 };

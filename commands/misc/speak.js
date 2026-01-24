@@ -5,7 +5,7 @@ const { sendErrorLog } = require('../../services/logging/logger');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('speak')
-        .setDescription('Impersonate another user (requires Webhook permissions).')
+        .setDescription('Impersonate another user.')
         .addUserOption(option => 
             option.setName('user')
                 .setDescription('The user to impersonate.')
@@ -33,13 +33,13 @@ module.exports = {
         }
 
         // Check for Webhook permissions
-        if (!channel.permissionsFor(client.user).has(PermissionFlagsBits.ManageWebhooks)) {
+        if (!channel.permissionsFor(interaction.guild.members.me).has(PermissionFlagsBits.ManageWebhooks)) {
             return interaction.reply({ content: "I need `Manage Webhooks` permission to do this.", flags: [MessageFlags.Ephemeral] });
         }
 
         const member = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
         const displayName = member ? member.displayName : targetUser.username;
-        const avatarUrl = targetUser.displayAvatarURL({ format: 'png', dynamic: true });
+        const avatarUrl = targetUser.displayAvatarURL({ extension: 'png' });
 
         await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 

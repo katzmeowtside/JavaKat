@@ -130,57 +130,71 @@ const CELTIC_CROSS_POSITIONS = [
 
 module.exports = {
     data: new SlashCommandBuilder()
-        .setName('witchcraft')
+        .setName('witch')
         .setDescription('Divination, reflection, and symbolic tools.')
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('tarot')
-                .setDescription('Draws tarot cards.')
-                .addStringOption(option => 
-                    option.setName('question')
-                        .setDescription('Your question for the cards.')
-                        .setRequired(false))
-                .addStringOption(option =>
-                    option.setName('spread')
-                        .setDescription('Choose a spread type.')
-                        .setRequired(false)
-                        .addChoices(
-                            { name: 'Single Card', value: 'single' },
-                            { name: '3-Card Spread', value: 'spread_3' },
-                            { name: 'Celtic Cross (10 Cards)', value: 'celtic_cross' }
-                        ))
-        )
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('yesno')
-                .setDescription('A yes/no oracle.')
-                .addStringOption(option => option.setName('question').setDescription('Your question for the oracle.').setRequired(false))
-        )
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('sigil')
-                .setDescription('Generates a sigil creation prompt.')
-                .addStringOption(option => option.setName('intent').setDescription('Your intent for the sigil.').setRequired(false))
-        )
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('ground')
-                .setDescription('Provides a random grounding exercise.')
+        .addSubcommandGroup(group =>
+            group
+                .setName('witchcraft_commands')
+                .setDescription('Witchcraft protocols.')
+                .addSubcommand(subcommand =>
+                    subcommand
+                        .setName('ground')
+                        .setDescription('Provides a random grounding exercise.')
+                )
+                .addSubcommand(subcommand =>
+                    subcommand
+                        .setName('sigil')
+                        .setDescription('Generates a sigil creation prompt.')
+                        .addStringOption(option => option.setName('intent').setDescription('Your intent for the sigil.').setRequired(false))
+                )
+                .addSubcommand(subcommand =>
+                    subcommand
+                        .setName('tarot')
+                        .setDescription('Draws tarot cards or yes/no oracle.')
+                        .addStringOption(option => 
+                            option.setName('question')
+                                .setDescription('Your question for the cards.')
+                                .setRequired(false))
+                        .addStringOption(option =>
+                            option.setName('spread')
+                                .setDescription('Choose a spread type.')
+                                .setRequired(false)
+                                .addChoices(
+                                    { name: 'Single Card', value: 'single' },
+                                    { name: 'Draw 3', value: 'spread_3' },
+                                    { name: 'Celtic Cross (10 Cards)', value: 'celtic_cross' },
+                                    { name: 'Yes/No Oracle', value: 'yesno' }
+                                ))
+                )
         ),
 
     async execute(client, interaction) {
+        /*
         const [allowed, reason] = await checkPaywall(interaction, "personality_flavor");
         if (!allowed) {
             return interaction.reply({ content: `🛑 ${reason}`, flags: [MessageFlags.Ephemeral] });
         }
+        */
 
         const subcommand = interaction.options.getSubcommand();
 
         if (subcommand === 'tarot') {
             const question = interaction.options.getString('question');
-            const spread = interaction.options.getString('spread') || 'single';
+            const spread = interaction.options.getString('spread') || 'yesno'; // Default to yesno if no options selected
             
-            // Atmospheric start
+            if (spread === 'yesno') {
+                const answer = YES_NO_ORACLE[Math.floor(Math.random() * YES_NO_ORACLE.length)];
+
+                let response = "🜂 **Yes / No Oracle**\n";
+                if (question) {
+                    response += `**Question:** ${question}\n`;
+                }
+                response += `**Answer:** ${answer}`;
+
+                return interaction.reply(response);
+            }
+
+            // Atmospheric start for tarot
             const shuffleMsg = SHUFFLE_MESSAGES[Math.floor(Math.random() * SHUFFLE_MESSAGES.length)];
             await interaction.reply({ content: shuffleMsg });
             await new Promise(r => setTimeout(r, 2500));
@@ -200,7 +214,6 @@ module.exports = {
                 const cardName = getCardName(cardData);
                 const meaning = getCardMeaning(cardData);
                 
-                // Truncate if extremely long (Discord limit 4096 for desc, but let's be safe)
                 const safeMeaning = meaning.length > 2000 ? meaning.substring(0, 1997) + "..." : meaning;
 
                 embed.setTitle(`🜂 ${cardName} (${cardData.orientation})`);
@@ -232,8 +245,6 @@ module.exports = {
                 cards.forEach((card, index) => {
                     const cardName = getCardName(card);
                     const shortMeaning = getShortMeaning(card);
-                    // Use shortened content to avoid hitting the 6000 char embed limit
-                    // Truncate shortMeaning if it's still surprisingly long
                     const safeShort = shortMeaning.length > 150 ? shortMeaning.substring(0, 147) + "..." : shortMeaning;
 
                     embed.addFields({
@@ -248,18 +259,6 @@ module.exports = {
             
             await interaction.editReply({ content: null, embeds: [embed] });
             
-        } else if (subcommand === 'yesno') {
-            const question = interaction.options.getString('question');
-            const answer = YES_NO_ORACLE[Math.floor(Math.random() * YES_NO_ORACLE.length)];
-
-            let response = "🜂 **Yes / No Oracle**\n";
-            if (question) {
-                response += `**Question:** ${question}\n`;
-            }
-            response += `**Answer:** ${answer}`;
-
-            await interaction.reply(response);
-
         } else if (subcommand === 'sigil') {
             const intent = interaction.options.getString('intent');
             const action = SIGIL_ACTIONS[Math.floor(Math.random() * SIGIL_ACTIONS.length)];

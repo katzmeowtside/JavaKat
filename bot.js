@@ -449,6 +449,7 @@ client.on('messageCreate', async message => {
         return;
     }
         
+    /*
     if (contentText.length > 400) {
         const [allowed, reason] = await checkPaywall(message, "detailed_prompts");
         if (!allowed) {
@@ -456,6 +457,7 @@ client.on('messageCreate', async message => {
             return;
         }
     }
+    */
 
     const isCreator = (CREATOR_ID === message.author.id);
     const guildIdStr = message.guild ? String(message.guild.id) : "dm";
