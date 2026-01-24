@@ -16,20 +16,20 @@ module.exports = {
         .addSubcommand(subcommand =>
             subcommand
                 .setName('generate')
-                .setDescription('Generate images with the new Imagen 4.0')
+                .setDescription('Generates an image based on the provided prompt.')
                 .addStringOption(option => option.setName('prompt').setDescription('The prompt for the image.').setRequired(true))
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('batch')
-                .setDescription('Make multiple images! (Max 2/req, 5/week. Donate to increase limits. Link in /aboutdev)')
+                .setDescription('Generates multiple images at once.')
                 .addIntegerOption(option => option.setName('count').setDescription('Number of images to generate (max 2).').setRequired(true))
                 .addStringOption(option => option.setName('prompt').setDescription('The prompt for the images.').setRequired(true))
         )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('edit')
-                .setDescription('Edit images using img2img')
+                .setDescription('Edits an image based on a prompt.')
                 .addAttachmentOption(option => option.setName('image').setDescription('The image to edit.').setRequired(true))
                 .addStringOption(option => option.setName('prompt').setDescription('The edit prompt.').setRequired(true))
                 .addIntegerOption(option => option.setName('level').setDescription('Edit level (1-10).').setRequired(false))
@@ -37,7 +37,7 @@ module.exports = {
 
     async execute(client, interaction) {
         if (!genAIImageClient) {
-            return interaction.reply({ content: 'The Google/Gemini API key (Paid Tier) is missing. Art generation is disabled.', flags: [MessageFlags.Ephemeral] });
+            return interaction.reply({ content: 'The Google/Gemini API key is missing. Art generation is disabled.', flags: [MessageFlags.Ephemeral] });
         }
 
         const subcommand = interaction.options.getSubcommand();
