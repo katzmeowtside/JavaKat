@@ -14,7 +14,7 @@ const { setSticky, removeSticky, hasSticky } = require('../../services/mod/stick
 const { checkPaywall } = require('../../services/permissions/paywall');
 const { JsonStore } = require('../../services/storage/json_store');
 const { standardRrStore } = require('../../services/reactrole/standard_handler');
-const { CloudBillingClient } = require('@google-cloud/billing');
+
 
 // Stores
 const configStore = new JsonStore('server_configs.json');
@@ -22,8 +22,8 @@ const postStore = new JsonStore('editable_posts.json');
 const premiumStore = new JsonStore('premium_users.json');
 const botSettings = new JsonStore('bot_settings.json');
 
-// Billing Client
-const billingClient = new CloudBillingClient();
+// Billing Client removed
+// const billingClient = new CloudBillingClient();
 
 // Constants
 const PERSONALITIES = {
@@ -469,11 +469,7 @@ module.exports = {
              } catch(e) { await interaction.reply({ content: `Error: ${e.message}`, flags: [MessageFlags.Ephemeral] }); }
         }
         else if (subcommand === 'usage') {
-             await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
-             try {
-                 const [info] = await billingClient.getProjectBillingInfo({ name: 'projects/discord' });
-                 await interaction.editReply(`Billing Enabled: ${info.billingEnabled}`);
-             } catch(e) { await interaction.editReply(`Error: ${e.message}`); }
+             await interaction.reply({ content: "Billing info check disabled.", flags: [MessageFlags.Ephemeral] });
         }
         else if (subcommand === 'servers') {
             const list = interaction.client.guilds.cache.map(g => `${g.name} (${g.memberCount})`).join('\n') || "None";
