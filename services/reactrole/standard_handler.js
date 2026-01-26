@@ -5,13 +5,13 @@ const standardRrStore = new JsonStore('reaction_roles_standard.json');
 
 async function handleReactionAdd(reaction, user) {
     if (user.bot) return;
-    if (reaction.partial) {
-        try {
-            await reaction.fetch();
-        } catch (error) {
-            logError(error, 'Something went wrong when fetching the message');
-            return;
-        }
+    
+    try {
+        if (reaction.partial) await reaction.fetch();
+        if (reaction.message.partial) await reaction.message.fetch();
+    } catch (error) {
+        logError(error, 'Something went wrong when fetching the message or reaction');
+        return;
     }
 
     const messageId = reaction.message.id;
@@ -22,9 +22,7 @@ async function handleReactionAdd(reaction, user) {
 
     // Determine the emoji identifier (string or name)
     const emojiName = reaction.emoji.id ? `<:${reaction.emoji.name}:${reaction.emoji.id}>` : reaction.emoji.name;
-    // We also need to check unicode emoji direct match which might be just the char
     
-    // Simplest match: compare standard emoji name/char or full string
     const rrConfig = config.reactions.find(r => 
         r.emoji === reaction.emoji.name || 
         r.emoji === reaction.emoji.toString() ||
@@ -33,8 +31,12 @@ async function handleReactionAdd(reaction, user) {
 
     if (!rrConfig) return;
 
+    console.log(`[ReactRole] Adding role for user ${user.tag} on message ${messageId} with emoji ${emojiName}`);
+
     try {
         const guild = reaction.message.guild;
+        if (!guild) return;
+
         const member = await guild.members.fetch(user.id);
         const role = guild.roles.cache.get(rrConfig.role);
 
@@ -48,13 +50,13 @@ async function handleReactionAdd(reaction, user) {
 
 async function handleReactionRemove(reaction, user) {
     if (user.bot) return;
-    if (reaction.partial) {
-        try {
-            await reaction.fetch();
-        } catch (error) {
-            logError(error, 'Something went wrong when fetching the message');
-            return;
-        }
+    
+    try {
+        if (reaction.partial) await reaction.fetch();
+        if (reaction.message.partial) await reaction.message.fetch();
+    } catch (error) {
+        logError(error, 'Something went wrong when fetching the message or reaction');
+        return;
     }
 
     const messageId = reaction.message.id;
@@ -72,8 +74,12 @@ async function handleReactionRemove(reaction, user) {
 
     if (!rrConfig) return;
 
+    console.log(`[ReactRole] Removing role for user ${user.tag} on message ${messageId} with emoji ${emojiName}`);
+
     try {
         const guild = reaction.message.guild;
+        if (!guild) return;
+
         const member = await guild.members.fetch(user.id);
         const role = guild.roles.cache.get(rrConfig.role);
 
