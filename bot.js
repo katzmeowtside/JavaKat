@@ -476,18 +476,6 @@ client.on('messageCreate', async message => {
     await client.generateAIResponse(message, contentText, imageUrls, convoHistory, isCreator, guildIdStr);
 });
 
-// --- HTTP Server for Cloud Run ---
-const http = require('http');
-const PORT = process.env.PORT || 8080;
 
-const server = http.createServer((req, res) => {
-  res.writeHead(200, {'Content-Type': 'text/plain'});
-  res.end('KatBot is running!\n');
-});
-
-server.listen(PORT, () => {
-  console.log(`HTTP server listening on port ${PORT}`);
-});
-// --- End HTTP Server ---
 
 client.login(process.env.DISCORD_TOKEN);
