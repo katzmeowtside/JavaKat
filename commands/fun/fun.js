@@ -1,23 +1,21 @@
-const { 
-    SlashCommandBuilder, 
-    EmbedBuilder, 
-    MessageFlags, 
-    PermissionFlagsBits 
+const {
+    SlashCommandBuilder,
+    EmbedBuilder,
+    MessageFlags,
+    PermissionFlagsBits,
+    ActionRowBuilder,
+    StringSelectMenuBuilder,
+    StringSelectMenuOptionBuilder,
+    ComponentType
 } = require('discord.js');
-const path = require('path');
 
 // Services
 const { genAITextClient } = require('../../services/Google/client');
-const { get_text_model, get_creator_id } = require('../../services/ai/engine');
-const { convoKey } = require('../../services/ai/prompt_builder');
+const { get_text_model } = require('../../services/ai/engine');
 const { logError } = require('../../services/logging/file_logger');
-const { sendErrorLog } = require('../../services/logging/logger');
-const { InspirePromptGen } = require('../../services/inspire/prompt_gen.js');
-const { getUserCapabilities } = require('../../services/permissions/paywall');
 
 // Data
 const tarotData = require('../../data/tarot/thoth_tarot_data.json');
-const inspireGen = new InspirePromptGen(path.join(__dirname, '..', '..', 'data', 'inspire', 'state.json'));
 
 // Witch Constants
 const MAJOR_ARCANA = tarotData["Major Arcana"] || [];
@@ -49,13 +47,6 @@ module.exports = {
                    .addChoices({ name: 'Light', value: 'light' }, { name: 'Medium', value: 'medium' }, { name: 'Brutal', value: 'brutal' }))
         )
         .addSubcommand(sub => 
-            sub.setName('redo').setDescription('Regenerate last AI response.')
-        )
-        .addSubcommand(sub => 
-            sub.setName('rewind').setDescription('Rewind conversation history.')
-               .addIntegerOption(o => o.setName('turns').setDescription('Turns (default 1)').setRequired(false))
-        )
-        .addSubcommand(sub => 
             sub.setName('mock').setDescription('Mock a user.')
                .addUserOption(o => o.setName('user').setDescription('User').setRequired(true))
         )
@@ -63,11 +54,6 @@ module.exports = {
             sub.setName('speak').setDescription('Impersonate (Mod Only).')
                .addUserOption(o => o.setName('user').setDescription('User').setRequired(true))
                .addStringOption(o => o.setName('message').setDescription('Content').setRequired(true))
-        )
-        .addSubcommand(sub => 
-            sub.setName('inspire').setDescription('Get prompt idea.')
-               .addStringOption(o => o.setName('detail').setDescription('Detail level').setRequired(false)
-                   .addChoices({ name: 'Low', value: '1' }, { name: 'Medium', value: '2' }, { name: 'High', value: '3' }))
         )
         .addSubcommandGroup(group => 
             group.setName('witch').setDescription('Witchcraft tools.')
@@ -78,6 +64,12 @@ module.exports = {
                     .addStringOption(o => o.setName('question').setDescription('Question').setRequired(false))
                     .addStringOption(o => o.setName('spread').setDescription('Spread').setRequired(false)
                         .addChoices({ name: 'Single', value: 'single' }, { name: '3 Card', value: 'spread_3' }, { name: 'Celtic Cross', value: 'celtic_cross' }, { name: 'Yes/No', value: 'yesno' })))
+        )
+        .addSubcommandGroup(group => 
+            group.setName('game').setDescription('Mini-games.')
+                .addSubcommand(sub => sub.setName('joust').setDescription('Dumpster Joust.'))
+                .addSubcommand(sub => sub.setName('dive').setDescription('Dumpster Dive.'))
+                .addSubcommand(sub => sub.setName('spin').setDescription('Slots.'))
         ),
 
     async execute(interaction) {
@@ -101,30 +93,6 @@ module.exports = {
                 await interaction.editReply("Failed to roast.");
             }
         }
-        else if (subcommand === 'redo') {
-            const key = convoKey(interaction);
-            const history = interaction.client.history.get(key);
-            if (!history || history.length < 2) return interaction.reply({ content: "Nothing to redo.", flags: [MessageFlags.Ephemeral] });
-            
-            if (history[history.length - 1].role === "assistant") history.pop();
-            const lastUserMsg = history.pop();
-            
-            await interaction.deferReply();
-            const msgObj = { author: interaction.user, channel: interaction.channel, guild: interaction.guild, content: lastUserMsg.content, attachments: new Map() };
-            
-            await interaction.client.generateAIResponse(msgObj, lastUserMsg.content, [], history, get_creator_id() === interaction.user.id, interaction.guild ? interaction.guild.id : "dm");
-            await interaction.editReply("Redone.");
-        }
-        else if (subcommand === 'rewind') {
-            const turns = interaction.options.getInteger('turns') || 1;
-            const key = convoKey(interaction);
-            const history = interaction.client.history.get(key);
-            if (!history || history.length === 0) return interaction.reply({ content: "No history.", flags: [MessageFlags.Ephemeral] });
-            
-            let removed = 0;
-            for(let i=0; i<turns*2; i++) { if(history.length>0) { history.pop(); removed++; } else break; }
-            await interaction.reply({ content: `Rewound ${Math.floor(removed/2)} turns.`, flags: [MessageFlags.Ephemeral] });
-        }
         else if (subcommand === 'mock') {
             const target = interaction.options.getUser('user');
             if (target.id === interaction.client.user.id) return interaction.reply({ content: "No.", flags: [MessageFlags.Ephemeral] });
@@ -134,7 +102,6 @@ module.exports = {
             setTimeout(() => { if(interaction.client.mockingState.get(target.id) <= Date.now() + 1000) interaction.client.mockingState.delete(target.id); }, dur);
         }
         else if (subcommand === 'speak') {
-            // Mod check? "setDefaultMemberPermissions" handles it mostly, but let's recheck perms?
             if (!interaction.member.permissions.has(PermissionFlagsBits.ManageMessages)) return interaction.reply({ content: "Mods only.", flags: [MessageFlags.Ephemeral] });
             
             const target = interaction.options.getUser('user');
@@ -148,17 +115,6 @@ module.exports = {
                 await wh.send({ content: msg, username: member ? member.displayName : target.username, avatarURL: target.displayAvatarURL({ extension: 'png' }), allowedMentions: { parse: [] } });
                 await interaction.editReply("Sent.");
             } catch(e) { await interaction.editReply("Failed."); }
-        }
-        else if (subcommand === 'inspire') {
-            const target = interaction.member || interaction.user;
-            const caps = await getUserCapabilities(target);
-            let lvl = parseInt(interaction.options.getString('detail') || '1');
-            
-            // Perm check
-            if (lvl === 3 && !caps.features.has("detailed_prompts") && !caps.is_creator) return interaction.reply({ content: "Premium required.", flags: [MessageFlags.Ephemeral] });
-            
-            const p = inspireGen.uniquePrompt(lvl);
-            await interaction.reply(p);
         }
         else if (group === 'witch') {
             if (subcommand === 'ground') {
@@ -189,5 +145,60 @@ module.exports = {
                 await interaction.reply({ embeds: [embed] });
             }
         }
+        else if (group === 'game') {
+            if (subcommand === 'joust') await handleJoust(interaction);
+            else if (subcommand === 'dive') await handleDive(interaction);
+            else if (subcommand === 'spin') await handleSpin(interaction);
+        }
     }
 };
+
+// --- GAMES ---
+async function handleJoust(interaction) {
+    const weapons = [
+        { label: 'Rusty Pipe', value: 'pipe', emoji: '🔧' },
+        { label: 'Banana Peel', value: 'banana', emoji: '🍌' },
+        { label: 'Dead Fish', value: 'fish', emoji: '🐟' },
+        { label: 'Trash Lid', value: 'lid', emoji: '🛡️' }
+    ];
+    const embed = new EmbedBuilder().setTitle('🗑️ Dumpster Joust').setColor(0x8B4513).setDescription("Choose your weapon!");
+    const menu = new StringSelectMenuBuilder().setCustomId('joust').addOptions(weapons.map(w => new StringSelectMenuOptionBuilder().setLabel(w.label).setValue(w.value).setEmoji(w.emoji)));
+    const res = await interaction.reply({ embeds: [embed], components: [new ActionRowBuilder().addComponents(menu)], flags: [MessageFlags.Ephemeral] });
+    
+    const col = res.createMessageComponentCollector({ componentType: ComponentType.StringSelect, time: 60000 });
+    col.on('collect', async i => {
+        const pW = weapons.find(w => w.value === i.values[0]);
+        const bW = weapons[Math.floor(Math.random()*weapons.length)];
+        const pR = Math.random();
+        const win = pR > 0.5 ? 'player' : 'bot';
+        
+        const resEmbed = new EmbedBuilder()
+            .setTitle(win === 'player' ? 'Victory!' : 'Defeat!')
+            .setDescription(`You used **${pW.label}**. Bot used **${bW.label}**.\n${win==='player' ? 'You knocked him into the trash!' : 'You got launched out of your cart!'}`)
+            .setColor(win==='player' ? 0x00FF00 : 0xFF0000);
+        await i.update({ embeds: [resEmbed], components: [] });
+    });
+}
+
+async function handleDive(interaction) {
+    const locs = [{l:'Pizza Alley',v:'pizza',e:'🍕'},{l:'Tech Bin',v:'tech',e:'💻'},{l:'Wizard Tower',v:'magic',e:'🔮'},{l:'Rich House',v:'rich',e:'💎'}];
+    const embed = new EmbedBuilder().setTitle('🦝 Dumpster Dive').setColor(0x556B2F).setDescription("Where to dive?");
+    const menu = new StringSelectMenuBuilder().setCustomId('dive').addOptions(locs.map(l => new StringSelectMenuOptionBuilder().setLabel(l.l).setValue(l.v).setEmoji(l.e)));
+    const res = await interaction.reply({ embeds: [embed], components: [new ActionRowBuilder().addComponents(menu)], flags: [MessageFlags.Ephemeral] });
+    
+    const col = res.createMessageComponentCollector({ componentType: ComponentType.StringSelect, time: 60000 });
+    col.on('collect', async i => {
+        const items = ['Old Shoe', 'Half Eaten Taco', 'Shiny Rock', 'Cursed Amulet', 'Gold Coin', 'Rat'];
+        const item = items[Math.floor(Math.random()*items.length)];
+        const resEmbed = new EmbedBuilder().setTitle('Dive Result').setDescription(`You found: **${item}**!`).setColor(0x00AE86);
+        await i.update({ embeds: [resEmbed], components: [] });
+    });
+}
+
+async function handleSpin(interaction) {
+    const e = ['🍒','🍋','🍇','🔔','💎','7️⃣'];
+    const r = [e[Math.floor(Math.random()*e.length)], e[Math.floor(Math.random()*e.length)], e[Math.floor(Math.random()*e.length)]];
+    const win = r[0]===r[1] && r[1]===r[2];
+    const embed = new EmbedBuilder().setTitle('🎰 Slots').setDescription(`[ ${r.join(' | ')} ]\n${win ? 'WINNER!' : 'Lost.'}`).setColor(win?0xFFD700:0xFF0000);
+    await interaction.reply({ embeds: [embed] });
+}
