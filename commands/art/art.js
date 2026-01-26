@@ -34,7 +34,7 @@ module.exports = {
         )
         .addSubcommand(subcommand =>
             subcommand
-                .setName('batch')
+                .setName('multigenerate')
                 .setDescription('Generates multiple images at once.')
                 .addStringOption(option => option.setName('prompt').setDescription('The prompt for the images.').setRequired(true))
                 .addIntegerOption(option => 
@@ -84,7 +84,7 @@ module.exports = {
 ` });
             }
 
-        } else if (subcommand === 'batch') {
+        } else if (subcommand === 'multigenerate') {
             const count = interaction.options.getInteger('amount');
             const prompt = interaction.options.getString('prompt');
 

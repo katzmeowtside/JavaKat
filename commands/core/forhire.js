@@ -18,61 +18,56 @@ module.exports = {
         .setDescription('Informational menus about building a custom bot.')
         .addSubcommand(subcommand =>
             subcommand
-                .setName('featmenu')
+                .setName('list_features')
                 .setDescription('Displays the feature menu for custom bots.')
         )
         .addSubcommand(subcommand =>
             subcommand
-                .setName('botvibe')
+                .setName('list_vibes')
                 .setDescription('Displays the available personality themes for the bot.')
-        )
-        .addSubcommandGroup(group =>
-            group
-                .setName('api')
-                .setDescription('API info')
-                .addSubcommand(sub =>
-                    sub.setName('providers').setDescription('Displays a list of AI API providers and their pricing.')
-                )
-                .addSubcommand(sub =>
-                    sub.setName('models').setDescription('Displays a list of recommended models for each API provider.')
-                )
         )
         .addSubcommand(subcommand =>
             subcommand
-                .setName('pricing')
+                .setName('list_providers')
+                .setDescription('Displays a list of AI API providers and their pricing.')
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('list_models')
+                .setDescription('Displays a list of recommended models for each API provider.')
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName('view_pricing')
                 .setDescription('Displays general pricing and hosting information.')
         ),
 
     async execute(interaction) {
         const subcommand = interaction.options.getSubcommand();
-        const subcommandGroup = interaction.options.getSubcommandGroup();
         
-        console.log(`Executed /forhire ${subcommandGroup ? subcommandGroup + ' ' : ''}${subcommand}`);
+        console.log(`Executed /forhire ${subcommand}`);
         
         let title = '';
         let content = '';
 
-        // Flatten logic
-        const selection = subcommandGroup ? `${subcommandGroup}_${subcommand}` : subcommand;
-
-        switch (selection) {
-            case 'featmenu':
+        switch (subcommand) {
+            case 'list_features':
                 title = '📝 Feature Menu';
                 content = getInfo('FEAT MENU.txt');
                 break;
-            case 'api_providers':
+            case 'list_providers':
                 title = '🔌 AI API Providers';
                 content = getInfo('APIPROVIDERS.txt');
                 break;
-            case 'api_models':
+            case 'list_models':
                 title = '🧠 Recommended AI Models';
                 content = getInfo('models.txt');
                 break;
-            case 'botvibe':
+            case 'list_vibes':
                 title = '🎭 Bot Personality Themes';
                 content = getInfo('vibe.txt');
                 break;
-            case 'pricing':
+            case 'view_pricing':
                 title = '💰 Pricing & Hosting';
                 content = getInfo('pricemenu.txt');
                 break;
