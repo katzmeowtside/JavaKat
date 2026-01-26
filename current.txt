@@ -1,0 +1,116 @@
+These commands should be structured in this format:
+[/command] (The Top-Level Root)
+├── [Subcommand Group] (Optional - Used for categorization)
+│   └── [Subcommand] (The actual executable action)
+│       ├── [Required Option] (Argument the user MUST provide)
+│       └── [Optional Option] (Argument the user CAN provide)
+└── [Subcommand] (Executable action directly under the root)
+    ├── [Required Option]
+    └── [Optional Option]
+    
+    
+- art- gen, edit, batch
+[/art]
+|---[Art]
+|  ---Req [generate] 
+|  -------Req [prompt]
+|  ---Req [edit]
+|  -------Req [prompt] [intensity 1-10]
+|  ---Req [batch]
+|  -------Req [prompt] [amount: MAX 2 unless paid]
+
+- manage_premium (change to paid) add, list, remove
+[/paid]
+|---[Paid Users]
+|  ---Req [add]
+|  -------Req [user]
+|  ---Req [remove]
+|  -------Req [user]
+|  ---Req [list]
+
+- memory- edit, forget, add, list
+[/memory]
+|---[Memory]
+|  ---Req [add]
+|  ------Req [text]
+|  ---Req [edit]
+|  ------Req [text]
+|  ---Req [forget]
+|  ------Req [text] make it where keywords can be utilized here not the whole string
+|  ---Req [list]
+
+-personality (change to vibe)- set, custom, status
+[/vibe]
+|---[Bot's Vibe]
+|  ---Req [status]
+|  ---Req [set]
+|  ------Req [drop down list of preloaded vibes]
+|  ---Req [custom] (requires paid)
+|  -------Req [text]
+# if user is not a supporter, bot will respond with a request denial in the KatBot tone and suggest becoming a supporter to continue
+
+-post- new, edit, delete
+[/post]
+|---[Editable Posts]
+|  ---Req [new]
+|  ------Req [name]
+|  ------Opt [channel]
+|  ------Req [content]
+|  ------Req [embed: t/f]
+|  ---Req [edit]
+|  ------Req [name]
+|  ------Req [new content]
+|  ---Req [delete]
+
+-reactionrole- add, remove
+[/reactionrole]
+|---[Reaction Roles]
+|  ---Req [add]
+|  -------Req [messageid]
+|  -------Req [role]
+|  -------Req [emoji]
+|  ---Req [remove]
+|  -------Req [messageid]
+|  -------Req [emoji]
+
+*DELETE THIS COMMAND*-rrbutton-
+
+-verification- enable/disable
+[/verification]
+|---[Human Proof]
+|  ---Req [enable]
+|  ------Req [T/F]
+--edit setDescription add (ADMIN/MOD only)
+
+-welcome- set channel (opt:channel to set), set message, test
+[/welcome]
+|---[Walmart People Greeter]
+|  ---Req [set channel to current channel]
+|  ---Opt [set channel]
+|  -------req [channel to set]
+|  ---Req [setmessage]
+|  ------Req [message to set] (shows suggestions for {member.mention} {member.name} {server.name}
+|  ---Req [test]
+--edit setDescription add (ADMIN/MOD only)
+
+-witchcraft- ground, sigil, tarot (add yes/no to options)
+[/witch] if no options selected, default to yes/no
+|----[Witchcraft Commands]
+|  ---Req [ground]
+|  ---Req [sigil]
+|  ---Req [tarot]
+|  ------Opt [question]
+|  ----------Req [question here]
+|  ------Opt [spread]
+|  ----------Req [Draw 3]
+|  ----------Req [Celtic Cross draw 10]
+
+-sticky- set, remove
+[/sticky]
+|---[Sticky Messages]
+|  ---Req [set]
+|  ------Req [message]
+|  ---Req [remove]
+--Also edit setDescription to say (ADMIN/MOD only)
+
+-edit setDecription's for redo/rewind, premium to remove the 'requirement' note

@@ -21,7 +21,7 @@ module.exports = {
                     { name: 'Medium (Spicy)', value: 'medium' },
                     { name: 'Scorched Earth (Ruthless)', value: 'brutal' }
                 )),
-    async execute(client, interaction) {
+    async execute(interaction) {
         if (!genAITextClient) {
             return interaction.reply({ content: "My AI brain is offline.", flags: [MessageFlags.Ephemeral] });
         }
@@ -63,7 +63,7 @@ Style: Short, punchy, and direct. Do not write a paragraph. Just one or two sent
 
         } catch (error) {
             logError(error, `Roast Error | User: ${interaction.user.tag} (${interaction.user.id})`);
-            await sendErrorLog(client, error, interaction);
+            await sendErrorLog(interaction.client, error, interaction);
             await interaction.editReply({ content: "I tried to think of a roast, but I felt bad. (Or an error occurred.)" });
         }
     },

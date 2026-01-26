@@ -15,9 +15,9 @@ module.exports = {
             option.setName('message')
                 .setDescription('The message content to send.')
                 .setRequired(true)),
-    async execute(client, interaction) {
-        const isUserOwner = await isOwner(client, interaction);
-        const isUserMod = await isServerModOrAdmin(client, interaction);
+    async execute(interaction) {
+        const isUserOwner = await isOwner(interaction.client, interaction);
+        const isUserMod = await isServerModOrAdmin(interaction.client, interaction);
 
         if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
@@ -31,7 +31,7 @@ module.exports = {
             await interaction.reply({ content: `✅ Successfully sent DM to ${targetUser.tag}.`, flags: [MessageFlags.Ephemeral] });
         } catch (error) {
             logError(error, `Failed to send DM to ${targetUser.tag}`);
-            await sendErrorLog(client, error, interaction);
+            await sendErrorLog(interaction.client, error, interaction);
             await interaction.reply({ content: `❌ Failed to send DM to ${targetUser.tag}. They might have DMs disabled or an error occurred.`, flags: [MessageFlags.Ephemeral] });
         }
     },

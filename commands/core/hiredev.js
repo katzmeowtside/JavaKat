@@ -4,7 +4,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('hiredev')
         .setDescription('Opens an application form to hire the developer for a custom bot.'),
-    async execute(client, interaction) {
+    async execute(interaction) {
         const modal = new ModalBuilder()
             .setCustomId('hireDevModal')
             .setTitle('Custom Discord Bot Application');

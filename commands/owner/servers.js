@@ -5,12 +5,12 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('servers')
         .setDescription('Lists all servers the bot is in. (DEV only)'),
-    async execute(client, interaction) {
-        if (!await isOwner(client, interaction)) {
+    async execute(interaction) {
+        if (!await isOwner(interaction.client, interaction)) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
-        const guilds = client.guilds.cache.map(guild => ({
+        const guilds = interaction.client.guilds.cache.map(guild => ({
             name: guild.name,
             id: guild.id,
             memberCount: guild.memberCount

@@ -4,12 +4,12 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('aboutdev')
         .setDescription('Information about the developer of KatBot.'),
-    async execute(client, interaction) {
+    async execute(interaction) {
         const devId = '1429887737053581474';
         const embed = new EmbedBuilder()
             .setTitle('🐱 About the Developer')
             .setColor(0x000000) // Black base
-            .setThumbnail(client.user.displayAvatarURL())
+            .setThumbnail(interaction.client.user.displayAvatarURL())
             .setDescription(
                 `**Bio:**\nMarried 33 y/o Crust Punk kat that hisses louder than your band. Dev for KatBot. Can make you a custom bot for cheap. May also host for a small monthly fee. Also...Don't trust Walter White.`
             )

@@ -13,6 +13,7 @@ module.exports = {
                 .setName('add')
                 .setDescription('Add a user to the premium list.')
                 .addUserOption(option => option.setName('user').setDescription('The user to add.').setRequired(true))
+                .addStringOption(option => option.setName('role').setDescription('The premium tier/role.').setRequired(true))
         )
         .addSubcommand(subcommand =>
             subcommand
@@ -25,8 +26,8 @@ module.exports = {
                 .setName('list')
                 .setDescription('List all premium users.')
         ),
-    async execute(client, interaction) {
-        if (!await isOwner(client, interaction)) {
+    async execute(interaction) {
+        if (!await isOwner(interaction.client, interaction)) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
@@ -34,16 +35,17 @@ module.exports = {
 
         if (subcommand === 'add') {
             const user = interaction.options.getUser('user');
+            const role = interaction.options.getString('role');
             
             const userData = {
-                tier: 'sparechange', // Default tier as per previous logic
+                tier: role,
                 added_at: Date.now(),
                 added_by: interaction.user.id
             };
             
             premiumStore.set(user.id, userData);
             
-            await interaction.reply({ content: `✅ Added **${user.tag}** to global premium list.`, flags: [MessageFlags.Ephemeral] });
+            await interaction.reply({ content: `✅ Added **${user.tag}** to global premium list with tier **${role}**.`, flags: [MessageFlags.Ephemeral] });
 
         } else if (subcommand === 'remove') {
             const user = interaction.options.getUser('user');

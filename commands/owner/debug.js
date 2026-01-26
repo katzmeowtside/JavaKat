@@ -14,11 +14,11 @@ module.exports = {
                 .setDescription('Set debug mode state.')
                 .setRequired(false)
         ),
-    async execute(client, interaction) {
-        console.log("DEBUG COMMAND ARGS:", typeof client, typeof interaction);
+    async execute(interaction) {
+        console.log("DEBUG COMMAND ARGS:", typeof interaction.client, typeof interaction);
         console.log("Interaction keys:", interaction ? Object.keys(interaction) : "null");
         
-        if (!await isOwner(client, interaction)) {
+        if (!await isOwner(interaction.client, interaction)) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
@@ -34,7 +34,7 @@ module.exports = {
         settingsDb.set('config', currentSettings);
 
         // Update a global property on the client for easy access elsewhere without reading DB every time
-        client.debugMode = newState;
+        interaction.client.debugMode = newState;
 
         await interaction.reply({ content: `🛠️ Debug mode set to **${newState ? 'ON' : 'OFF'}**.`, flags: [MessageFlags.Ephemeral] });
     },

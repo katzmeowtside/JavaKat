@@ -135,3 +135,36 @@ TypeError: Cannot read properties of null (reading 'permissionsFor')
     at WebSocketShard.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@discordjs/ws/dist/index.js:1190:51)
     at WebSocketShard.emit (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@vladfrangu/async_event_emitter/dist/index.cjs:2504:31)
 
+[2026-01-24T22:55:29.880Z] [ERROR] AI Error | User: certified_friendly (1433823523285110785) | Guild: Nightshade Valley (1451411852327391295)
+ApiError: {"error":{"code":400,"message":"Unsupported MIME type: image/gif","status":"INVALID_ARGUMENT"}}
+    at throwErrorIfNotOK (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:12111:30)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async /home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:11831:13
+    at async Models.generateContent (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:13174:24)
+    at async /home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:6573:30
+    at async Chat.sendMessage (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:6589:9)
+    at async client.generateAIResponse (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:192:30)
+    at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:475:5)
+
+[2026-01-24T22:56:05.415Z] [ERROR] AI Error | User: certified_friendly (1433823523285110785) | Guild: Nightshade Valley (1451411852327391295)
+ApiError: {"error":{"code":400,"message":"Unsupported MIME type: image/gif","status":"INVALID_ARGUMENT"}}
+    at throwErrorIfNotOK (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:12111:30)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async /home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:11831:13
+    at async Models.generateContent (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:13174:24)
+    at async /home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:6573:30
+    at async Chat.sendMessage (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:6589:9)
+    at async client.generateAIResponse (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:192:30)
+    at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:475:5)
+
+[2026-01-24T22:59:52.196Z] [ERROR] AI Error | User: certified_friendly (1433823523285110785) | Guild: Nightshade Valley (1451411852327391295)
+ApiError: {"error":{"code":400,"message":"Unsupported MIME type: image/gif","status":"INVALID_ARGUMENT"}}
+    at throwErrorIfNotOK (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:12111:30)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async /home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:11831:13
+    at async Models.generateContent (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:13174:24)
+    at async /home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:6573:30
+    at async Chat.sendMessage (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:6589:9)
+    at async client.generateAIResponse (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:192:30)
+    at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:475:5)
+

@@ -1,16 +1,16 @@
 {
   "1429887737053581474": {
-    "date": "2026-01-22",
+    "date": "2026-01-24",
     "chat": 0,
-    "art": 4,
-    "text_generation": 13,
+    "art": 1,
+    "text_generation": 16,
     "week": "2026-04",
     "weekly_art_batch": 4,
-    "art_batch": 2,
-    "high_edit": 2,
-    "weekly_art": 4,
+    "art_batch": 0,
+    "high_edit": 0,
+    "weekly_art": 5,
     "weekly_high_edit": 2,
-    "weekly_text_generation": 1
+    "weekly_text_generation": 4
   },
   "1269919839594483773": {
     "date": "2026-01-23",
@@ -31,18 +31,29 @@
     "high_edit": 0,
     "week": "2026-04",
     "weekly_art_batch": 0,
-    "text_generation": 38,
-    "weekly_text_generation": 38
+    "text_generation": 139,
+    "weekly_text_generation": 139
   },
   "794358650864664598": {
-    "date": "2026-01-23",
+    "date": "2026-01-25",
     "chat": 0,
     "art": 0,
     "art_batch": 0,
     "high_edit": 0,
     "week": "2026-04",
     "weekly_art_batch": 0,
-    "text_generation": 1,
-    "weekly_text_generation": 1
+    "text_generation": 42,
+    "weekly_text_generation": 42
+  },
+  "1450230083666186315": {
+    "date": "2026-01-26",
+    "chat": 0,
+    "art": 0,
+    "art_batch": 0,
+    "high_edit": 0,
+    "week": "2026-05",
+    "weekly_art_batch": 0,
+    "text_generation": 3,
+    "weekly_text_generation": 3
   }
 }

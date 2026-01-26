@@ -31,9 +31,9 @@ module.exports = {
                 .addStringOption(option => option.setName('name').setDescription('The name of the post to delete.').setRequired(true))
         ),
 
-    async execute(client, interaction) {
-        const isUserOwner = await isOwner(client, interaction);
-        const isUserMod = await isServerModOrAdmin(client, interaction);
+    async execute(interaction) {
+        const isUserOwner = await isOwner(interaction.client, interaction);
+        const isUserMod = await isServerModOrAdmin(interaction.client, interaction);
 
         if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
@@ -78,7 +78,7 @@ module.exports = {
             }
 
             try {
-                const channel = await client.channels.fetch(post.channelId);
+                const channel = await interaction.client.channels.fetch(post.channelId);
                 const message = await channel.messages.fetch(post.messageId);
                 
                 if (post.isEmbed) {
@@ -104,7 +104,7 @@ module.exports = {
             }
 
             try {
-                const channel = await client.channels.fetch(post.channelId);
+                const channel = await interaction.client.channels.fetch(post.channelId);
                 const message = await channel.messages.fetch(post.messageId);
                 await message.delete();
                 db.delete(name);

@@ -8,11 +8,11 @@ module.exports = {
             option.setName('user')
                 .setDescription('The user to mock.')
                 .setRequired(true)),
-    async execute(client, interaction) {
+    async execute(interaction) {
         const targetUser = interaction.options.getUser('user');
         
         // Don't let users mock the bot or themselves (optional, but safer)
-        if (targetUser.id === client.user.id) {
+        if (targetUser.id === interaction.client.user.id) {
             return interaction.reply({ content: "I'm not mocking myself, darling.", flags: [MessageFlags.Ephemeral] });
         }
 
@@ -21,7 +21,7 @@ module.exports = {
         const duration = 60 * 1000; // 1 minute
         const expiresAt = Date.now() + duration;
 
-        client.mockingState.set(targetUser.id, expiresAt);
+        interaction.client.mockingState.set(targetUser.id, expiresAt);
 
         await interaction.reply({ 
             content: `✔️`, 
@@ -30,8 +30,8 @@ module.exports = {
 
         // Auto-cleanup happens in the message event, but we can also set a timeout to clean memory
         setTimeout(() => {
-            if (client.mockingState.get(targetUser.id) === expiresAt) {
-                client.mockingState.delete(targetUser.id);
+            if (interaction.client.mockingState.get(targetUser.id) === expiresAt) {
+                interaction.client.mockingState.delete(targetUser.id);
             }
         }, duration);
     },

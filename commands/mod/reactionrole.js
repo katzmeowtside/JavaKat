@@ -21,9 +21,9 @@ module.exports = {
                 .addStringOption(option => option.setName('messageid').setDescription('The ID or Link of the message.').setRequired(true))
                 .addStringOption(option => option.setName('emoji').setDescription('The emoji to remove.').setRequired(true))
         ),
-    async execute(client, interaction) {
-        const isUserOwner = await isOwner(client, interaction);
-        const isUserMod = await isServerModOrAdmin(client, interaction);
+    async execute(interaction) {
+        const isUserOwner = await isOwner(interaction.client, interaction);
+        const isUserMod = await isServerModOrAdmin(interaction.client, interaction);
 
         if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
@@ -94,7 +94,7 @@ module.exports = {
                 // To remove bot's reaction, we need to find it first or just removeSelf
                 const botReaction = msg.reactions.cache.get(emoji) || msg.reactions.cache.find(r => r.emoji.name === emoji || r.emoji.toString() === emoji);
                 if (botReaction) {
-                    await botReaction.users.remove(client.user.id);
+                    await botReaction.users.remove(interaction.client.user.id);
                 }
             } catch (e) {
                 // Ignore error if we can't remove reaction

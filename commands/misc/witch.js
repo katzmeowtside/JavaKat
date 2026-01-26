@@ -163,7 +163,7 @@ module.exports = {
                         ))
         ),
 
-    async execute(client, interaction) {
+    async execute(interaction) {
         /*
         const [allowed, reason] = await checkPaywall(interaction, "personality_flavor");
         if (!allowed) {

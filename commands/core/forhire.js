@@ -18,23 +18,24 @@ module.exports = {
         .setDescription('Informational menus about building a custom bot.')
         .addSubcommand(subcommand =>
             subcommand
-                .setName('feat_menu')
+                .setName('featmenu')
                 .setDescription('Displays the feature menu for custom bots.')
         )
         .addSubcommand(subcommand =>
             subcommand
-                .setName('api_providers')
-                .setDescription('Displays a list of AI API providers and their pricing.')
-        )
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('api_models')
-                .setDescription('Displays a list of recommended models for each API provider.')
-        )
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('bot_vibe')
+                .setName('botvibe')
                 .setDescription('Displays the available personality themes for the bot.')
+        )
+        .addSubcommandGroup(group =>
+            group
+                .setName('api')
+                .setDescription('API info')
+                .addSubcommand(sub =>
+                    sub.setName('providers').setDescription('Displays a list of AI API providers and their pricing.')
+                )
+                .addSubcommand(sub =>
+                    sub.setName('models').setDescription('Displays a list of recommended models for each API provider.')
+                )
         )
         .addSubcommand(subcommand =>
             subcommand
@@ -42,14 +43,20 @@ module.exports = {
                 .setDescription('Displays general pricing and hosting information.')
         ),
 
-    async execute(client, interaction) {
+    async execute(interaction) {
         const subcommand = interaction.options.getSubcommand();
-        console.log('Executed /forhire subcommand:', subcommand);
+        const subcommandGroup = interaction.options.getSubcommandGroup();
+        
+        console.log(`Executed /forhire ${subcommandGroup ? subcommandGroup + ' ' : ''}${subcommand}`);
+        
         let title = '';
         let content = '';
 
-        switch (subcommand) {
-            case 'feat_menu':
+        // Flatten logic
+        const selection = subcommandGroup ? `${subcommandGroup}_${subcommand}` : subcommand;
+
+        switch (selection) {
+            case 'featmenu':
                 title = '📝 Feature Menu';
                 content = getInfo('FEAT MENU.txt');
                 break;
@@ -61,7 +68,7 @@ module.exports = {
                 title = '🧠 Recommended AI Models';
                 content = getInfo('models.txt');
                 break;
-            case 'bot_vibe':
+            case 'botvibe':
                 title = '🎭 Bot Personality Themes';
                 content = getInfo('vibe.txt');
                 break;

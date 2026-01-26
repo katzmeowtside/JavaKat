@@ -15,9 +15,9 @@ module.exports = {
             option.setName('amount')
                 .setDescription('Number of messages to scan (max: 100). Default: 100')
                 .setRequired(false)),
-    async execute(client, interaction) {
-        const isUserOwner = await isOwner(client, interaction);
-        const isUserMod = await isServerModOrAdmin(client, interaction);
+    async execute(interaction) {
+        const isUserOwner = await isOwner(interaction.client, interaction);
+        const isUserMod = await isServerModOrAdmin(interaction.client, interaction);
 
         if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
@@ -44,10 +44,10 @@ module.exports = {
             await interaction.editReply(`💥 Nuked ${deleted.size} messages from ${userToNuke.tag}.`);
             
             // Log action
-            await sendLog(client, interaction.guild.id, `💥 **Nuke**: ${interaction.user} nuked ${deleted.size} messages from ${userToNuke} in ${interaction.channel}.`);
+            await sendLog(interaction.client, interaction.guild.id, `💥 **Nuke**: ${interaction.user} nuked ${deleted.size} messages from ${userToNuke} in ${interaction.channel}.`);
         } catch (error) {
             logError(error, 'Nuke command error');
-            await sendErrorLog(client, error, interaction);
+            await sendErrorLog(interaction.client, error, interaction);
             await interaction.editReply('❌ An error occurred while trying to nuke messages.');
         }
     },

@@ -29,6 +29,7 @@ describe('Command: ban', () => {
         };
 
         mockInteraction = {
+            client: {},
             user: { id: 'executor-id', tag: 'Executor#0000', toString: () => '<@executor-id>' },
             guild: {
                 id: 'guild1',
@@ -50,7 +51,7 @@ describe('Command: ban', () => {
         isOwner.mockResolvedValue(false);
         isServerModOrAdmin.mockResolvedValue(false);
         
-        await banCommand.execute({}, mockInteraction);
+        await banCommand.execute(mockInteraction);
         
         expect(mockInteraction.reply).toHaveBeenCalledWith(expect.objectContaining({ content: expect.stringContaining('permission') }));
         expect(mockInteraction.guild.members.ban).not.toHaveBeenCalled();
@@ -60,7 +61,7 @@ describe('Command: ban', () => {
         isServerModOrAdmin.mockResolvedValue(true);
         mockMember.bannable = false;
         
-        await banCommand.execute({}, mockInteraction);
+        await banCommand.execute(mockInteraction);
         
         expect(mockInteraction.reply).toHaveBeenCalledWith(expect.objectContaining({ content: expect.stringContaining('cannot ban') }));
         expect(mockInteraction.guild.members.ban).not.toHaveBeenCalled();
@@ -69,7 +70,7 @@ describe('Command: ban', () => {
     it('should ban a user and log it', async () => {
         isServerModOrAdmin.mockResolvedValue(true);
         
-        await banCommand.execute({}, mockInteraction);
+        await banCommand.execute(mockInteraction);
         
         expect(mockInteraction.guild.members.ban).toHaveBeenCalledWith(mockUser, expect.objectContaining({ reason: 'Spam' }));
         expect(mockInteraction.reply).toHaveBeenCalledWith(expect.objectContaining({ content: expect.stringContaining('Banned') }));

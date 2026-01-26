@@ -10,7 +10,7 @@ module.exports = {
             option.setName('turns')
                 .setDescription('Number of turns to remove (default: 1)')
                 .setRequired(false)),
-    async execute(client, interaction) { // client is now the first argument
+    async execute(interaction) { // client is now the first argument
         /*
         const [allowed, reason] = await checkPaywall(interaction, "memory_control");
         if (!allowed) {
@@ -21,7 +21,7 @@ module.exports = {
         const turns = interaction.options.getInteger('turns') || 1;
         
         const key = convoKey(interaction);
-        const convoHistory = client.history.get(key);
+        const convoHistory = interaction.client.history.get(key);
 
         if (!convoHistory || convoHistory.length === 0) {
             return interaction.reply({ content: "No conversation history to rewind.", flags: [MessageFlags.Ephemeral] });

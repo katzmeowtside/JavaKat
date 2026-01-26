@@ -19,7 +19,7 @@ module.exports = {
             option.setName('message')
                 .setDescription('Your message (be specific!)')
                 .setRequired(true)),
-    async execute(client, interaction) {
+    async execute(interaction) {
         const type = interaction.options.getString('type');
         const messageContent = interaction.options.getString('message');
 
@@ -40,7 +40,7 @@ module.exports = {
                 .setTimestamp();
 
             // 2. Fetch Owner and Send DM
-            const application = await client.application.fetch();
+            const application = await interaction.client.application.fetch();
             const owner = application.owner;
 
             if (owner) {
@@ -62,7 +62,7 @@ module.exports = {
                     // For simplicity, let's log to file if we can't easily DM.
                     // Actually, let's try to find the team owner user object.
                     const teamOwnerId = owner.ownerId;
-                    const teamOwner = await client.users.fetch(teamOwnerId).catch(() => null);
+                    const teamOwner = await interaction.client.users.fetch(teamOwnerId).catch(() => null);
                     if (teamOwner) {
                          await teamOwner.send({ embeds: [embed] });
                          success = true;
@@ -81,7 +81,7 @@ module.exports = {
 
         } catch (error) {
             logError(error, `Feedback Error | User: ${interaction.user.tag} (${interaction.user.id})`);
-            await sendErrorLog(client, error, interaction);
+            await sendErrorLog(interaction.client, error, interaction);
             // Still tell the user it was likely recorded if we logged it, but if the catch block hit, maybe not.
             await interaction.editReply({ content: "❌ An error occurred while sending your feedback. Please try again later." });
         }

@@ -10,9 +10,9 @@ module.exports = {
         .addUserOption(option => option.setName('user').setDescription('The user to timeout.').setRequired(true))
         .addIntegerOption(option => option.setName('duration').setDescription('Duration in minutes.').setRequired(true))
         .addStringOption(option => option.setName('reason').setDescription('The reason for timeout.').setRequired(false)),
-    async execute(client, interaction) {
-        const isUserOwner = await isOwner(client, interaction);
-        const isUserMod = await isServerModOrAdmin(client, interaction);
+    async execute(interaction) {
+        const isUserOwner = await isOwner(interaction.client, interaction);
+        const isUserMod = await isServerModOrAdmin(interaction.client, interaction);
 
         if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
@@ -34,10 +34,10 @@ module.exports = {
         try {
             await member.timeout(duration * 60 * 1000, reason);
             await interaction.reply({ content: `🔇 **Timed out** ${user.tag} for ${duration} minutes. Reason: ${reason}` });
-            await sendLog(client, interaction.guild.id, `🔇 **Timeout**: ${interaction.user} timed out ${user.tag} (\`${user.id}\`) for ${duration}m. Reason: ${reason}`);
+            await sendLog(interaction.client, interaction.guild.id, `🔇 **Timeout**: ${interaction.user} timed out ${user.tag} (\`${user.id}\`) for ${duration}m. Reason: ${reason}`);
         } catch (error) {
             logError(error, `Timeout Error | Target: ${user.tag} | Executor: ${interaction.user.tag} (${interaction.user.id})`);
-            await sendErrorLog(client, error, interaction);
+            await sendErrorLog(interaction.client, error, interaction);
             await interaction.reply({ content: `❌ Failed to timeout ${user.tag}.`, flags: [MessageFlags.Ephemeral] });
         }
     },

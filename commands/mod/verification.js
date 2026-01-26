@@ -12,21 +12,20 @@ module.exports = {
             subcommand
                 .setName('enable')
                 .setDescription('Enables auto-kick.')
-                .addBooleanOption(option => option.setName('status').setDescription('Set to true to enable.').setRequired(true))
                 .addIntegerOption(option => 
                     option.setName('grace_period')
-                                .setDescription('Minutes before kicking (default 15).')
-                                .setRequired(false)
-                        )
+                        .setDescription('Minutes before kicking (default 15).')
+                        .setRequired(false)
                 )
+        )
         .addSubcommand(subcommand =>
             subcommand
                 .setName('disable')
                 .setDescription('Disables auto-kick.')
         ),
-    async execute(client, interaction) {
-        const isUserOwner = await isOwner(client, interaction);
-        const isUserMod = await isServerModOrAdmin(client, interaction);
+    async execute(interaction) {
+        const isUserOwner = await isOwner(interaction.client, interaction);
+        const isUserMod = await isServerModOrAdmin(interaction.client, interaction);
 
         if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
@@ -37,12 +36,6 @@ module.exports = {
         let guildConfig = configStore.get(guildId) || {};
 
         if (subcommand === 'enable') {
-            const status = interaction.options.getBoolean('status');
-            if (!status) {
-                guildConfig.verification_enabled = false;
-                configStore.set(guildId, guildConfig);
-                return interaction.reply("✅ Verification auto-kick disabled.");
-            }
             const gracePeriod = interaction.options.getInteger('grace_period') || 15;
             guildConfig.verification_enabled = true;
             guildConfig.verification_grace_period = gracePeriod;

@@ -15,7 +15,7 @@ module.exports = {
                 .setDescription('The message to say.')
                 .setRequired(true))
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages), // Restrict to mods by default to prevent abuse
-    async execute(client, interaction) {
+    async execute(interaction) {
         if (!interaction.guild) {
             return interaction.reply({ content: "This command can only be used in a server.", flags: [MessageFlags.Ephemeral] });
         }
@@ -46,12 +46,12 @@ module.exports = {
         try {
             // Find or create a webhook
             const webhooks = await channel.fetchWebhooks();
-            let webhook = webhooks.find(wh => wh.owner.id === client.user.id);
+            let webhook = webhooks.find(wh => wh.owner.id === interaction.client.user.id);
 
             if (!webhook) {
                 webhook = await channel.createWebhook({
                     name: 'KatBot Proxy',
-                    avatar: client.user.displayAvatarURL(),
+                    avatar: interaction.client.user.displayAvatarURL(),
                 });
             }
 
@@ -67,7 +67,7 @@ module.exports = {
 
         } catch (error) {
             logError(error, `Speak Error | User: ${interaction.user.tag} (${interaction.user.id})`);
-            await sendErrorLog(client, error, interaction);
+            await sendErrorLog(interaction.client, error, interaction);
             await interaction.editReply({ content: "Failed to send webhook message." });
         }
     },

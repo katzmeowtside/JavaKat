@@ -19,7 +19,7 @@ module.exports = {
                     { name: 'High (Prompter)', value: '3' }
                 )
         ),
-    async execute(client, interaction) {
+    async execute(interaction) {
         // Use member if in guild, otherwise user
         const target = interaction.member || interaction.user;
         const caps = await getUserCapabilities(target);

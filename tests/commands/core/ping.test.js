@@ -6,7 +6,7 @@ describe('Command: ping', () => {
             reply: jest.fn()
         };
         
-        await pingCommand.execute({}, mockInteraction);
+        await pingCommand.execute(mockInteraction);
         expect(mockInteraction.reply).toHaveBeenCalledWith('Pong!');
     });
 });

@@ -9,9 +9,9 @@ module.exports = {
         .setDescription('Kicks a member from the server. MOD/ADMIN only')
         .addUserOption(option => option.setName('user').setDescription('The user to kick.').setRequired(true))
         .addStringOption(option => option.setName('reason').setDescription('The reason for kicking.').setRequired(false)),
-    async execute(client, interaction) {
-        const isUserOwner = await isOwner(client, interaction);
-        const isUserMod = await isServerModOrAdmin(client, interaction);
+    async execute(interaction) {
+        const isUserOwner = await isOwner(interaction.client, interaction);
+        const isUserMod = await isServerModOrAdmin(interaction.client, interaction);
 
         if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
@@ -33,10 +33,10 @@ module.exports = {
             await member.kick(reason);
             await interaction.reply({ content: `👢 **Kicked** ${user.tag} for: ${reason}` });
             const logMsg = `👢 **Kick**: ${interaction.user} kicked ${user.tag} (\\\`${user.id}\\\\\`). Reason: ${reason}`;
-            await sendLog(client, interaction.guild.id, logMsg);
+            await sendLog(interaction.client, interaction.guild.id, logMsg);
         } catch (error) {
             logError(error, `Kick Error | Target: ${user.tag} | Executor: ${interaction.user.tag} (${interaction.user.id})`);
-            await sendErrorLog(client, error, interaction);
+            await sendErrorLog(interaction.client, error, interaction);
             await interaction.reply({ content: `❌ Failed to kick ${user.tag}.`, flags: [MessageFlags.Ephemeral] });
         }
     },

@@ -4,11 +4,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('premium')
         .setDescription('Unlock KatBot Overdrive.'),
-    async execute(client, interaction) {
+    async execute(interaction) {
         const embed = new EmbedBuilder()
             .setTitle('💎 Unlock KatBot Pro')
             .setColor(0x000000)
-            .setThumbnail(client.user.displayAvatarURL())
+            .setThumbnail(interaction.client.user.displayAvatarURL())
             .setDescription(
                 "Greetings. My creative brain requires significant resources to maintain and expand. By becoming a supporter, you directly sustain my consciousness and unlock advanced protocols."
             )

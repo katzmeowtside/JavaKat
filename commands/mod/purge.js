@@ -11,9 +11,9 @@ module.exports = {
             option.setName('amount')
                 .setDescription('Number of messages to delete (max: 100).')
                 .setRequired(true)),
-    async execute(client, interaction) {
-        const isUserOwner = await isOwner(client, interaction);
-        const isUserMod = await isServerModOrAdmin(client, interaction);
+    async execute(interaction) {
+        const isUserOwner = await isOwner(interaction.client, interaction);
+        const isUserMod = await isServerModOrAdmin(interaction.client, interaction);
 
         if (!isUserMod && !isUserOwner) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
@@ -36,10 +36,10 @@ module.exports = {
             await interaction.editReply(`🧹 Purged ${deleted.size} messages.`);
             
             // Log action
-            await sendLog(client, interaction.guild.id, `🧹 **Purge**: ${interaction.user} purged ${deleted.size} messages in ${interaction.channel}.`);
+            await sendLog(interaction.client, interaction.guild.id, `🧹 **Purge**: ${interaction.user} purged ${deleted.size} messages in ${interaction.channel}.`);
         } catch (error) {
             logError(error, 'Purge command error');
-            await sendErrorLog(client, error, interaction);
+            await sendErrorLog(interaction.client, error, interaction);
             await interaction.editReply('❌ An error occurred while trying to purge messages.');
         }
     },

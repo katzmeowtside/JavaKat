@@ -32,7 +32,7 @@ module.exports = {
                 .setName('list')
                 .setDescription('List all memories.')
         ),
-    async execute(client, interaction) {
+    async execute(interaction) {
         const subcommand = interaction.options.getSubcommand();
         const userId = interaction.user.id;
         const guildId = interaction.guild ? interaction.guild.id : 'dm';

@@ -18,8 +18,8 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('usage')
         .setDescription('Checks Google Cloud API usage for the "discord" project. (DEV only)'),
-    async execute(client, interaction) {
-        if (!await isOwner(client, interaction)) {
+    async execute(interaction) {
+        if (!await isOwner(interaction.client, interaction)) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
         

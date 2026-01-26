@@ -1,0 +1,206 @@
+// mockthis.txt
+// Discord.js v14+ mock command structures based on requested layouts
+
+const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+
+module.exports = [
+  // /art
+  {
+    data: new SlashCommandBuilder()
+      .setName('art')
+      .setDescription('Art related commands')
+      .addSubcommand(sub =>
+        sub
+          .setName('generate')
+          .setDescription('Generate art from a prompt')
+          .addStringOption(o =>
+            o.setName('prompt').setDescription('Prompt text').setRequired(true)
+          )
+      )
+      .addSubcommand(sub =>
+        sub
+          .setName('edit')
+          .setDescription('Edit an image with a prompt')
+          .addAttachmentOption(o =>
+            o.setName('image').setDescription('Image to edit').setRequired(true)
+          )
+          .addStringOption(o =>
+            o.setName('prompt').setDescription('Edit prompt').setRequired(true)
+          )
+      )
+      .addSubcommand(sub =>
+        sub
+          .setName('batch')
+          .setDescription('Generate multiple images')
+          .addIntegerOption(o =>
+            o.setName('amount').setDescription('Max 2 unless paid').setRequired(true)
+          )
+          .addStringOption(o =>
+            o.setName('prompt').setDescription('Prompt text').setRequired(true)
+          )
+      )
+  },
+
+  // /welcome
+  {
+    data: new SlashCommandBuilder()
+      .setName('welcome')
+      .setDescription('Welcome system configuration')
+      .addSubcommand(sub =>
+        sub
+          .setName('setchannel')
+          .setDescription('Set welcome channel')
+          .addChannelOption(o =>
+            o.setName('channel').setDescription('Channel to use').setRequired(false)
+          )
+      )
+      .addSubcommand(sub =>
+        sub
+          .setName('setmessage')
+          .setDescription('Set welcome message')
+          .addStringOption(o =>
+            o.setName('text').setDescription('Welcome text').setRequired(true)
+          )
+      )
+      .addSubcommand(sub =>
+        sub.setName('test').setDescription('Test welcome message')
+      )
+  },
+
+  // /memory
+  {
+    data: new SlashCommandBuilder()
+      .setName('memory')
+      .setDescription('Memory management')
+      .addSubcommand(sub =>
+        sub
+          .setName('add')
+          .setDescription('Add memory')
+          .addStringOption(o =>
+            o.setName('text').setDescription('Memory text').setRequired(true)
+          )
+      )
+      .addSubcommand(sub =>
+        sub
+          .setName('edit')
+          .setDescription('Edit memory')
+          .addStringOption(o =>
+            o.setName('text').setDescription('Updated memory').setRequired(true)
+          )
+      )
+      .addSubcommand(sub =>
+        sub
+          .setName('forget')
+          .setDescription('Forget memory')
+          .addStringOption(o =>
+            o.setName('keyword').setDescription('Keyword or ALL').setRequired(true)
+          )
+      )
+  },
+
+  // /forhire
+  {
+    data: new SlashCommandBuilder()
+      .setName('forhire')
+      .setDescription('For-hire info')
+      .addSubcommand(sub =>
+        sub.setName('featmenu').setDescription('Feature menu')
+      )
+      .addSubcommand(sub =>
+        sub.setName('botvibe').setDescription('Bot vibe overview')
+      )
+      .addSubcommandGroup(group =>
+        group
+          .setName('api')
+          .setDescription('API info')
+          .addSubcommand(sub =>
+            sub.setName('providers').setDescription('API providers')
+          )
+          .addSubcommand(sub =>
+            sub.setName('models').setDescription('API models')
+          )
+      )
+      .addSubcommand(sub =>
+        sub.setName('pricing').setDescription('Pricing information')
+      )
+  },
+
+  // /paid
+  {
+    data: new SlashCommandBuilder()
+      .setName('paid')
+      .setDescription('Paid user management')
+      .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+      .addSubcommand(sub =>
+        sub
+          .setName('add')
+          .setDescription('Add paid user')
+          .addUserOption(o =>
+            o.setName('user').setDescription('User').setRequired(true)
+          )
+          .addRoleOption(o =>
+            o.setName('role').setDescription('Role').setRequired(true)
+          )
+      )
+      .addSubcommand(sub =>
+        sub
+          .setName('remove')
+          .setDescription('Remove paid user')
+          .addUserOption(o =>
+            o.setName('user').setDescription('User').setRequired(true)
+          )
+      )
+      .addSubcommand(sub =>
+        sub.setName('list').setDescription('List paid users')
+      )
+  },
+
+  // /verification
+  {
+    data: new SlashCommandBuilder()
+      .setName('verification')
+      .setDescription('Verification toggle')
+      .addSubcommand(sub =>
+        sub
+          .setName('set')
+          .setDescription('Enable or disable verification')
+          .addBooleanOption(o =>
+            o.setName('enabled').setDescription('True or false').setRequired(true)
+          )
+      )
+  },
+
+  // /vibe
+  {
+    data: new SlashCommandBuilder()
+      .setName('vibe')
+      .setDescription('Bot vibe controls')
+      .addSubcommand(sub =>
+        sub
+          .setName('set')
+          .setDescription('Set preset vibe')
+          .addStringOption(o =>
+            o
+              .setName('preset')
+              .setDescription('Preset vibe')
+              .setRequired(true)
+              .addChoices(
+                { name: 'chill', value: 'chill' },
+                { name: 'chaotic', value: 'chaotic' },
+                { name: 'professional', value: 'professional' }
+              )
+          )
+      )
+      .addSubcommand(sub =>
+        sub
+          .setName('custom')
+          .setDescription('Set custom vibe (paid only)')
+          .addStringOption(o =>
+            o.setName('text').setDescription('Custom vibe').setRequired(true)
+          )
+      )
+      .addSubcommand(sub =>
+        sub.setName('status').setDescription('Current vibe status')
+      )
+  }
+];

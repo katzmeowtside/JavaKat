@@ -12,7 +12,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('joust')
         .setDescription('Enter a Dumpster Jousting match against the bot!'),
-    async execute(client, interaction) {
+    async execute(interaction) {
         
         // 1. The Setup - Flavor Text & Loadout Options
         const weapons = [

@@ -43,7 +43,7 @@ module.exports = {
                         .setRequired(true))
         ),
 
-    async execute(client, interaction) {
+    async execute(interaction) {
         if (!genAIImageClient) {
             return interaction.reply({ content: 'The Google/Gemini API key is missing. Art generation is disabled.', flags: [MessageFlags.Ephemeral] });
         }

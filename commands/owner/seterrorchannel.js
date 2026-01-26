@@ -14,8 +14,8 @@ module.exports = {
                 .addChannelTypes(ChannelType.GuildText)
                 .setRequired(false)
         ),
-    async execute(client, interaction) {
-        if (!await isOwner(client, interaction)) {
+    async execute(interaction) {
+        if (!await isOwner(interaction.client, interaction)) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 

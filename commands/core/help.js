@@ -12,7 +12,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('help')
         .setDescription('Lists all available commands organized by category.'),
-    async execute(client, interaction) {
+    async execute(interaction) {
         // Define Categories
         const categories = {
             'core': { name: '⚙️ Core', description: 'Basic bot functionality and info.' },
@@ -25,7 +25,7 @@ module.exports = {
 
         // Group commands by category
         const categorizedCommands = {};
-        client.commands.forEach(cmd => {
+        interaction.client.commands.forEach(cmd => {
             // Skip commands marked as DEV only
             if (cmd.data.description?.includes('DEV only')) return;
 
@@ -76,7 +76,7 @@ module.exports = {
         const initialEmbed = new EmbedBuilder()
             .setColor(0x000000)
             .setTitle('🐱 KatBot Command Protocols')
-            .setThumbnail(client.user.displayAvatarURL())
+            .setThumbnail(interaction.client.user.displayAvatarURL())
             .setDescription('Welcome. I am KatBot.\nUse the drop-down menu below to navigate through my available command modules.')
             .addFields(
                 { name: '🧠 AI Powered', value: 'Built with Gemini 2.5 Flash.', inline: true },

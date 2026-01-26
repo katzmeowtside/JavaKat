@@ -7,7 +7,7 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('redo')
         .setDescription('Re-generates the last AI response.'),
-    async execute(client, interaction) { // client is now the first argument
+    async execute(interaction) { // client is now the first argument
         /*
         const [allowed, reason] = await checkPaywall(interaction, "memory_control");
         if (!allowed) {
@@ -16,7 +16,7 @@ module.exports = {
         */
 
         const key = convoKey(interaction);
-        const convoHistory = client.history.get(key);
+        const convoHistory = interaction.client.history.get(key);
 
         if (!convoHistory || convoHistory.length < 2) {
             return interaction.reply({ content: "Nothing to redo.", flags: [MessageFlags.Ephemeral] });
@@ -50,7 +50,7 @@ module.exports = {
             // For redo, we're essentially taking the last user input as a fresh message.
         };
 
-        await client.generateAIResponse(
+        await interaction.client.generateAIResponse(
             messageLikeObject,
             contentText,
             imageUrls,

@@ -41,8 +41,8 @@ module.exports = {
                 .setDescription('Set a custom personality prompt (requires paid tier).')
                 .addStringOption(option => option.setName('text').setDescription('The custom system prompt prefix.').setRequired(true))
         ),
-    async execute(client, interaction) {
-        if (!await isServerModOrAdmin(client, interaction)) {
+    async execute(interaction) {
+        if (!await isServerModOrAdmin(interaction.client, interaction)) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 

@@ -374,7 +374,7 @@ client.on('interactionCreate', async interaction => {
     }
 
     try {
-        await command.execute(client, interaction);
+        await command.execute(interaction);
     } catch (error) {
         const errorContext = `Command: /${interaction.commandName} | User: ${interaction.user.tag} (${interaction.user.id}) | Guild: ${interaction.guild?.name || 'DM'} (${interaction.guildId})`;
         logError(error, `Command execution failed: ${errorContext}`);

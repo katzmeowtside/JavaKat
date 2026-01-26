@@ -7,13 +7,13 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('reload_commands')
         .setDescription('Reloads bot commands. (DEV only)'),
-    async execute(client, interaction) {
-        if (!await isOwner(client, interaction)) {
+    async execute(interaction) {
+        if (!await isOwner(interaction.client, interaction)) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
         const commandsPath = path.join(__dirname, '..', '..', 'commands');
-        client.commands.clear();
+        interaction.client.commands.clear();
 
         // Helper function to recursively find command files
         function getCommandFiles(dir) {
@@ -39,11 +39,11 @@ module.exports = {
                 const command = require(file);
                 
                 if ('data' in command && 'execute' in command) {
-                    client.commands.set(command.data.name, command);
+                    interaction.client.commands.set(command.data.name, command);
                 }
             }
             
-            await interaction.reply({ content: `✅ Reloaded ${client.commands.size} commands.`, flags: [MessageFlags.Ephemeral] });
+            await interaction.reply({ content: `✅ Reloaded ${interaction.client.commands.size} commands.`, flags: [MessageFlags.Ephemeral] });
         } catch (error) {
             console.error(error);
             await interaction.reply({ content: `❌ Failed to reload commands: ${error.message}`, flags: [MessageFlags.Ephemeral] });

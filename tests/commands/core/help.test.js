@@ -39,7 +39,8 @@ describe('Command: help', () => {
 
     it('should display initial help menu', async () => {
         const client = { commands: mockCommands, user: { displayAvatarURL: () => 'https://example.com/avatar.png' } };
-        await helpCommand.execute(client, mockInteraction);
+        mockInteraction.client = client;
+        await helpCommand.execute(mockInteraction);
         
         expect(mockInteraction.reply).toHaveBeenCalledWith(expect.objectContaining({
             embeds: expect.any(Array),
@@ -51,7 +52,8 @@ describe('Command: help', () => {
     // but we can verify the collector was created.
     it('should create a collector', async () => {
         const client = { commands: mockCommands, user: { displayAvatarURL: () => 'https://example.com/avatar.png' } };
-        await helpCommand.execute(client, mockInteraction);
+        mockInteraction.client = client;
+        await helpCommand.execute(mockInteraction);
         
         expect(mockResponse.resource.message.createMessageComponentCollector).toHaveBeenCalled();
     });

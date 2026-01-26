@@ -17,8 +17,8 @@ module.exports = {
                 .setDescription('Send as an embed?')
                 .setRequired(false)
         ),
-    async execute(client, interaction) {
-        if (!await isOwner(client, interaction)) {
+    async execute(interaction) {
+        if (!await isOwner(interaction.client, interaction)) {
             return interaction.reply({ content: "You do not have permission to use this command.", flags: [MessageFlags.Ephemeral] });
         }
 
@@ -35,7 +35,7 @@ module.exports = {
             await interaction.reply({ content: `✅ Sent message to ${channel}.`, flags: [MessageFlags.Ephemeral] });
         } catch (error) {
             logError(error, `Say Error | User: ${interaction.user.tag} (${interaction.user.id})`);
-            await sendErrorLog(client, error, interaction);
+            await sendErrorLog(interaction.client, error, interaction);
             await interaction.reply({ content: `❌ Failed to send message: ${error.message}`, flags: [MessageFlags.Ephemeral] });
         }
     },
