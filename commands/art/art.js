@@ -18,6 +18,12 @@ module.exports = {
                 .setName('generate')
                 .setDescription('Generates an image based on the provided prompt.')
                 .addStringOption(option => option.setName('prompt').setDescription('The prompt for the image.').setRequired(true))
+                .addIntegerOption(option => 
+                    option.setName('count')
+                        .setDescription('Number of images (Max 2 for free).')
+                        .setRequired(false)
+                        .setMinValue(1)
+                        .setMaxValue(4)) // Hard max of 4, but logic handles permission
         )
         .addSubcommand(subcommand =>
             subcommand
@@ -31,16 +37,6 @@ module.exports = {
                         .setMinValue(1)
                         .setMaxValue(10))
                 .addAttachmentOption(option => option.setName('image').setDescription('The image to edit.').setRequired(false))
-        )
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('batch')
-                .setDescription('Generates multiple images at once.')
-                .addStringOption(option => option.setName('prompt').setDescription('The prompt for the images.').setRequired(true))
-                .addIntegerOption(option => 
-                    option.setName('amount')
-                        .setDescription('Number of images (Max 2 for free).')
-                        .setRequired(true))
         ),
 
     async execute(interaction) {
@@ -52,7 +48,9 @@ module.exports = {
 
         if (subcommand === 'generate') {
             const prompt = interaction.options.getString('prompt');
+            let count = interaction.options.getInteger('count') || 1;
             
+            // Permission Checks
             const [allowedArt, reasonArt] = await checkPaywall(interaction, "art");
             if (!allowedArt) {
                 return interaction.reply({ content: `🛑 ${reasonArt}`, flags: [MessageFlags.Ephemeral] });
@@ -65,58 +63,61 @@ module.exports = {
                 }
             }
 
+            // Batch Permission Check
+            if (count > 2) {
+                 const [allowedBatch, reasonBatch] = await checkPaywall(interaction, "art_batch", { count: count });
+                 if (!allowedBatch) {
+                     return interaction.reply({ content: `🛑 ${reasonBatch} (Max 2 for free tier)`, flags: [MessageFlags.Ephemeral] });
+                 }
+            }
+
+            // If count > 1, verify we can do batch at all (even 2 images)
+            if (count > 1) {
+                const [allowed, reason] = await checkPaywall(interaction, "art_batch", { count: count });
+                if (!allowed) {
+                    // Fallback to 1 if batch not allowed? No, strict fail.
+                    return interaction.reply({ content: `🛑 ${reason}`, flags: [MessageFlags.Ephemeral] });
+                }
+            }
+
             await interaction.deferReply();
 
-            try {
-                const imgResult = await generateImageFileService(genAIImageClient, IMAGE_MODEL, prompt);
-                recordUsage(interaction.user.id, "art");
-                
-                if (typeof imgResult === 'string') {
-                    await interaction.editReply({ content: `**Prompt:** ${prompt}\n${imgResult}` });
-                } else {
-                    await interaction.editReply({ content: `**Prompt:** ${prompt}`, files: [imgResult] });
-                }
-            } catch (e) {
-                logError(e, "Art generation failed");
-                await interaction.editReply({ content: `❌ Art generation failed: 
-**Name:** ${e.name}
-**Message:** ${e.message}
-` });
-            }
-
-        } else if (subcommand === 'batch') {
-            const count = interaction.options.getInteger('amount');
-            const prompt = interaction.options.getString('prompt');
-
-            if (count < 1 || count > 2) {
-                // Check if paid for more? For now keeping it max 2 as per instruction unless I check paid status
-                const [allowedBatch, reasonBatch] = await checkPaywall(interaction, "art_batch", { count: count });
-                if (!allowedBatch) {
-                    return interaction.reply({ content: `🛑 ${reasonBatch} (Max 2 for free tier)`, flags: [MessageFlags.Ephemeral] });
-                }
-            }
-
-            const [allowed, reason] = await checkPaywall(interaction, "art_batch", { count: count });
-            if (!allowed) {
-                return interaction.reply({ content: `🛑 ${reason}`, flags: [MessageFlags.Ephemeral] });
-            }
-
-            await interaction.reply(`🎨 Starting batch generation of ${count} images...`);
-            
+            // Loop for generation
             for (let i = 0; i < count; i++) {
                 try {
                     const imgResult = await generateImageFileService(genAIImageClient, IMAGE_MODEL, prompt);
-                    recordUsage(interaction.user.id, "art_batch");
                     
-                    if (typeof imgResult === 'string') {
-                        await interaction.channel.send({ content: `**Batch ${i + 1}/${count}:** ${prompt}\n${imgResult}` });
+                    if (count > 1) {
+                        recordUsage(interaction.user.id, "art_batch");
                     } else {
-                        await interaction.channel.send({ content: `**Batch ${i + 1}/${count}:** ${prompt}`, files: [imgResult] });
+                        recordUsage(interaction.user.id, "art");
                     }
+
+                    const messageContent = count > 1 
+                        ? `**Image ${i + 1}/${count}:** ${prompt}` 
+                        : `**Prompt:** ${prompt}`;
+
+                    const messageOptions = { content: messageContent };
+                    if (typeof imgResult === 'string') {
+                         messageOptions.content += `\n${imgResult}`;
+                    } else {
+                         messageOptions.files = [imgResult];
+                    }
+
+                    if (i === 0) {
+                        await interaction.editReply(messageOptions);
+                    } else {
+                        await interaction.followUp(messageOptions);
+                    }
+
                 } catch (e) {
-                    await interaction.channel.send({ content: `❌ Batch item ${i + 1} failed: 
-${e.name}: ${e.message}
-` });
+                    logError(e, "Art generation failed");
+                    const errorMsg = `❌ Generation failed: ${e.message}`;
+                    if (i === 0) {
+                        await interaction.editReply({ content: errorMsg });
+                    } else {
+                        await interaction.followUp({ content: errorMsg });
+                    }
                 }
             }
 
@@ -126,10 +127,6 @@ ${e.name}: ${e.message}
             const level = interaction.options.getInteger('intensity');
 
             if (!imageAttachment) {
-                // Try to find last image in channel if not provided? 
-                // The prompt says "Req [prompt] [intensity 1-10]" but doesn't mention image being optional.
-                // However, SlashCommandBuilder allows optional.
-                // If not provided, we should probably error or fetch last.
                 return interaction.reply({ content: 'Please provide an image to edit.', flags: [MessageFlags.Ephemeral] });
             }
 
@@ -154,7 +151,6 @@ ${e.name}: ${e.message}
                     finalPrompt += " (high detail, precision edit)";
                 }
 
-                // Use the same service but with image input
                 const imgResult = await generateImageFileService(genAIImageClient, IMAGE_MODEL, finalPrompt, imageBuffer);
 
                 recordUsage(interaction.user.id, "art");
