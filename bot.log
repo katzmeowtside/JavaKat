@@ -168,3 +168,4 @@ ApiError: {"error":{"code":400,"message":"Unsupported MIME type: image/gif","sta
     at async client.generateAIResponse (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:192:30)
     at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:475:5)
 
+[2026-01-27T10:57:15.083Z] [INFO] Kicked unverified member joseffu from ●○〖U̷n̷s̷t̷a̷b̷l̷e̷ ̷D̷i̷f̷f̷u̷s̷i̷o̷n̷〗○●.
