@@ -82,6 +82,7 @@ module.exports = {
                 .addSubcommand(sub => sub.setName('setmessage').setDescription('Set welcome message (leave blank for modal).')
                     .addStringOption(o => o.setName('message').setDescription('Message with placeholders').setRequired(false)))
                 .addSubcommand(sub => sub.setName('test').setDescription('Test welcome message.'))
+                .addSubcommand(sub => sub.setName('reset').setDescription('Reset welcome message and channel to defaults.'))
         )
         .addSubcommandGroup(group => 
             group.setName('verification').setDescription('Verification settings.')
@@ -330,6 +331,11 @@ module.exports = {
                 const msg = (conf.welcome_message || "Welcome {member.mention}!").replace(/{member.mention}/g, interaction.user.toString()).replace(/{member.name}/g, interaction.user.username).replace(/{server.name}/g, interaction.guild.name);
                 await channel.send(`**[TEST]**\n${msg}`);
                 await interaction.reply(`✅ Test sent.`);
+            } else if (subcommand === 'reset') {
+                conf.welcome_channel = null;
+                conf.welcome_message = null;
+                configStore.set(guildId, conf);
+                await interaction.reply(`🔄 Welcome settings have been reset to defaults.`);
             }
         }
         else if (group === 'verification') {
