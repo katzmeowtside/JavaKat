@@ -57,8 +57,8 @@ module.exports = {
                     const imgResult = await generateImageFileService(genAIImageClient, IMAGE_MODEL, prompt);
                     recordUsage(interaction.user.id, count > 1 ? "art_batch" : "art");
 
-                    const messageOptions = { content: count > 1 ? `**Image ${i + 1}/${count}:** ${prompt}` : `**Prompt:** ${prompt}` };
-                    if (typeof imgResult === 'string') messageOptions.content += `\n${imgResult}`;
+                    const messageOptions = { content: count > 1 ? `**Image ${i + 1}/${count}**` : `` };
+                    if (typeof imgResult === 'string') messageOptions.content += `${imgResult}`;
                     else messageOptions.files = [imgResult];
 
                     if (i === 0) await interaction.editReply(messageOptions);
@@ -88,8 +88,8 @@ module.exports = {
                 const imgResult = await generateImageFileService(genAIImageClient, IMAGE_MODEL, prompt, Buffer.from(response.data));
                 recordUsage(interaction.user.id, "art");
 
-                if (typeof imgResult === 'string') await interaction.editReply({ content: `**Edit Level ${level}:** ${prompt}\n${imgResult}` });
-                else await interaction.editReply({ content: `**Edit Level ${level}:** ${prompt}`, files: [imgResult] });
+                if (typeof imgResult === 'string') await interaction.editReply({ content: `**Edit Level ${level}**\n${imgResult}` });
+                else await interaction.editReply({ content: `**Edit Level ${level}**`, files: [imgResult] });
 
             } catch (e) {
                  logError(e, "Art edit failed");
