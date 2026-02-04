@@ -43,6 +43,7 @@ const { getCaptcha, deleteCaptcha } = require('./services/security/captcha_store
 // --- Config ---
 const config = JSON.parse(fs.readFileSync('config/bot_config.json', 'utf8'));
 const settingsDb = new JsonStore('bot_settings.json');
+const configStore = new JsonStore('server_configs.json');
 
 // --- Global AI Configuration from Engine ---
 const CREATOR_ID = get_creator_id();
@@ -323,6 +324,15 @@ client.on('interactionCreate', async interaction => {
                     const role = interaction.guild.roles.cache.get(stored.roleId);
                     if (role) {
                         await interaction.member.roles.add(role, "Captcha Verified");
+
+                        // Remove Auto-role if configured
+                        const guildConfig = configStore.get(interaction.guild.id);
+                        if (guildConfig && guildConfig.autorole_id) {
+                            if (interaction.member.roles.cache.has(guildConfig.autorole_id)) {
+                                await interaction.member.roles.remove(guildConfig.autorole_id, "Verified - Removing Auto-role").catch(err => console.error("Failed to remove auto-role:", err));
+                            }
+                        }
+
                         await interaction.reply({ content: `✅ **Verified!** Role **${role.name}** added.`, flags: [MessageFlags.Ephemeral] });
                     } else {
                         await interaction.reply({ content: '❌ Role not found.', flags: [MessageFlags.Ephemeral] });
