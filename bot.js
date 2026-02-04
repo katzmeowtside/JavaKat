@@ -32,6 +32,7 @@ const {
 } = require('./services/logging/logger');
 const { logError, logInfo, getRecentErrors } = require('./services/logging/file_logger');
 const { handleWelcomeMemberAdd } = require('./services/mod/welcome_service');
+const { handleAutoRole } = require('./services/mod/autorole_service');
 const { startVerificationLoop } = require('./services/mod/verification_service');
 const { handleStickyMessage } = require('./services/mod/sticky_service');
 const { handleGuildCreate } = require('./services/core/onboarding');
@@ -295,7 +296,10 @@ client.on('channelPinsUpdate', handleChannelPinsUpdate);
 client.on('guildMemberUpdate', handleGuildMemberUpdate);
 
 // Welcome Event
-client.on('guildMemberAdd', handleWelcomeMemberAdd);
+client.on('guildMemberAdd', async (member) => {
+    await handleWelcomeMemberAdd(member);
+    await handleAutoRole(member);
+});
 
 // Reaction Role Events (Standard)
 client.on('messageReactionAdd', handleReactionAdd);

@@ -8,10 +8,11 @@ const config = JSON.parse(fs.readFileSync(path.join(__dirname, '../config/bot_co
 // Ensure we have the necessary IDs
 const token = process.env.DISCORD_TOKEN;
 const clientId = process.env.CLIENT_ID || config.clientId;
-const guildId = process.env.GUILD_ID || config.guildId;
+const guildId = process.argv[2] || process.env.GUILD_ID;
 
 if (!token || !clientId || !guildId) {
-    console.error("Error: Missing DISCORD_TOKEN, CLIENT_ID, or GUILD_ID.");
+    console.error("Error: Missing DISCORD_TOKEN or CLIENT_ID. Also provide GUILD_ID as an argument or env var.");
+    console.log("Usage: node scripts/clear_guild_commands.js <guild_id>");
     process.exit(1);
 }
 

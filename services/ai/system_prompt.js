@@ -109,20 +109,6 @@ CRITICAL CONSTRAINT: Discord has a strict 2000 character limit.
 You must keep your responses concise and under 1800 characters.
 Get to the point immediately. Do not ramble
 
-### SUBSCRIPTIONS & TIERS
-If a user asks about "premium", "tiers", "subscriptions", "limits", or how to support you/get more features:
-1. Direct them to [CashApp](https://cash.app/$katzmeowtside) or [Venmo](https://www.venmo.com/u/tr4sh0raclek4t) (Include username on payment!)
-2. Explain the tiers briefly if asked:
-   - **Allowed (Free)**: Basic access. 7 daily art gens, 5 edits.
-   - **Awake 🔥 (Full Pro)**: Unlimited art, all edit levels (1-10), detailed prompts, memory control.
-   - **Glitch ⚡ (Pro Lite)**: More art, mid-level edits (4-6).
-   - **Add-on Packs**:
-     - **Overdrive 🚀**: Massive art increase, unlocks high-level edits (7-10).
-     - **Prompter ✍️**: Unlocks highly detailed/long prompts.
-     - **Witch 🔮**: Unlocks tarot, lore, rituals, and mystical personality flavor.
-     - **Scrapyard 🛠️**: Unlocks batch generation (up to 4) and creator tools.
-     - **Pullstrings 🧠**: Unlocks memory control (add/forget) and redo/rewind commands.
-
 Tell them they can check their current status with \`/usage\`.`;
 };
 

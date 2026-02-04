@@ -1,7 +1,6 @@
 const { UsageStore } = require('../../../services/storage/usage_store');
 const { JsonStore } = require('../../../services/storage/json_store');
 const { get_creator_id } = require('../../../services/ai/engine');
-const { loadConfig } = require('../../../services/config_loader');
 
 // Define mock instances
 const mockUsageStoreInstance = {
@@ -41,11 +40,11 @@ const { getUserCapabilities, checkPaywall } = require('../../../services/permiss
 describe('paywall', () => {
     const CREATOR_ID = 'creator-123';
     const USER_ID = 'user-456';
+    const PREMIUM_ROLE_ID = '1458476252422734072';
     
     beforeEach(() => {
         jest.clearAllMocks();
         get_creator_id.mockReturnValue(CREATOR_ID);
-        loadConfig.mockReturnValue({});
         
         // Default store behaviors
         mockUsageStoreInstance.getUsage.mockReturnValue(0);
@@ -69,65 +68,7 @@ describe('paywall', () => {
             expect(caps.limits.art).toBe(7);
         });
 
-        it('should apply premium tier from store', async () => {
-            const user = { id: USER_ID };
-            mockPremiumStoreInstance.get.mockReturnValue({ tier: 'allowed' });
-            
-            // We need to mock config to define what "allowed" tier means if it uses legacy logic,
-            // but looking at paywall.js, the legacy logic is commented out? 
-            // Wait, the code says:
-            // if (roles.has("allowed")) { ... commented out ... }
-            // Actually, looking at the code I read earlier:
-            /*
-            // --- Legacy / Commented Out Tiers ---
-            ...
-            if (roles.has("allowed")) { ... }
-            ...
-            */
-            // It seems "allowed" logic is commented out. So it falls through to default.
-            // Let's check the code again carefully.
-            
-            // Result of read_file services/permissions/paywall.js:
-            /*
-            // Check Global Premium List
-            const premiumData = premiumStore.get(user.id);
-            if (premiumData) {
-                const tier = premiumData.tier;
-                roles.add("allowed"); 
-                roles.add(tier);
-            }
-            ...
-            // --- Legacy / Commented Out Tiers ---
-            /* 
-            if (roles.has("allowed")) ...
-            */
-            
-            // So currently, even if premium store has data, the logic to apply limits based on it 
-            // is seemingly commented out, or I missed where it's used.
-            // Wait, I see "Default / Free Tier limits" at the bottom.
-            
-            // If the code is indeed commented out, then premium users get default limits unless 
-            // I missed a uncommented block.
-            // Let's verify what happens if I am a "sparechange" role user.
-            
-            // if (member.roles.cache.has("1458476252422734072") || roles.has("sparechange") ...)
-            // caps.limits = { ... 99999 ... }
-            
-            // So if premiumStore returns tier "sparechange", roles.add("sparechange") happens.
-            // Then the check for "sparechange" inside the "if (member ...)" block handles it?
-            // But that block is: "if (member && member.roles.cache) { ... }"
-            // So if I pass just a user object (no member/roles), that block is skipped.
-            // This implies premium tiers only work if you are also a member object?
-            // Or maybe getUserCapabilities handles user vs member.
-            
-            const caps = await getUserCapabilities(user);
-            // If the logic requires 'member' context to check roles, passing just 'user' might fail 
-            // to apply premium benefits if the logic is nested inside `if (member ...)`
-            
-            // Let's test checking logic for 'sparechange' via member object.
-        });
-        
-        it('should grant unlimited access to sparechange role', async () => {
+        it('should grant unlimited access to premium role ID 1458476252422734072', async () => {
             const user = { id: USER_ID };
             
             const mockCollection = (items) => ({
@@ -138,19 +79,18 @@ describe('paywall', () => {
             });
 
             const member = {
+                id: USER_ID,
                 user: user,
                 roles: {
                     cache: mockCollection([
-                        { id: 'role1', name: 'SomeRole' }
+                        { id: PREMIUM_ROLE_ID, name: 'Premium' }
                     ])
                 }
             };
             
-            // Mock premium store to return "sparechange" tier
-            mockPremiumStoreInstance.get.mockReturnValue({ tier: 'sparechange' });
-            
             const caps = await getUserCapabilities(member);
             expect(caps.limits.chat).toBe(99999);
+            expect(caps.features.has('detailed_prompts')).toBe(true);
         });
     });
 

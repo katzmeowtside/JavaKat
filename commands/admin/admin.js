@@ -90,6 +90,12 @@ module.exports = {
                 .addSubcommand(sub => sub.setName('disable').setDescription('Disable auto-kick.'))
         )
         .addSubcommandGroup(group => 
+            group.setName('autorole').setDescription('Auto-role settings.')
+                .addSubcommand(sub => sub.setName('set').setDescription('Set auto-role.')
+                    .addRoleOption(o => o.setName('role').setDescription('Role to assign').setRequired(true)))
+                .addSubcommand(sub => sub.setName('disable').setDescription('Disable auto-role.'))
+        )
+        .addSubcommandGroup(group => 
             group.setName('sticky').setDescription('Sticky message settings.')
                 .addSubcommand(sub => sub.setName('set').setDescription('Set sticky message.')
                     .addStringOption(o => o.setName('message').setDescription('Content').setRequired(true)))
@@ -314,6 +320,21 @@ module.exports = {
                 conf.verification_enabled = false;
                 configStore.set(guildId, conf);
                 await interaction.reply(`✅ Verification disabled.`);
+            }
+        }
+        else if (group === 'autorole') {
+            const guildId = interaction.guild.id;
+            let conf = configStore.get(guildId) || {};
+            if (subcommand === 'set') {
+                const role = interaction.options.getRole('role');
+                conf.autorole_enabled = true;
+                conf.autorole_id = role.id;
+                configStore.set(guildId, conf);
+                await interaction.reply(`✅ Auto-role set to ${role}.`);
+            } else if (subcommand === 'disable') {
+                conf.autorole_enabled = false;
+                configStore.set(guildId, conf);
+                await interaction.reply(`✅ Auto-role disabled.`);
             }
         }
         else if (group === 'sticky') {

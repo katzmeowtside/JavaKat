@@ -7,7 +7,6 @@ const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'config/bot_confi
 
 // Use values from config or env
 config.clientId = process.env.CLIENT_ID || config.clientId;
-config.guildId = process.env.GUILD_ID || config.guildId;
 
 if (!config.clientId) {
     console.error("Error: Client ID is missing in config/bot_config.json or .env");

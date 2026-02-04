@@ -7,7 +7,7 @@ const get_image_model = () => {
 };
 
 const get_creator_id = () => {
-    return "1429887737053581474"; // Discord IDs are strings in JS
+    return process.env.CREATOR_ID || "1429887737053581474"; // Fallback to original creator
 };
 
 const get_temperature = () => {
