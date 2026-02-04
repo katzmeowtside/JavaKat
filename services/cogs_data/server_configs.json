@@ -17,6 +17,10 @@
   },
   "1465623432296403018": {
     "welcome_channel": "1468606813267034416",
-    "welcome_message": "Welcome to the landing"
+    "welcome_message": "Welcome to the landing",
+    "autorole_enabled": true,
+    "autorole_id": "1468720725400621056",
+    "captcha_enabled": true,
+    "verified_role_id": "1468720769210126598"
   }
 }

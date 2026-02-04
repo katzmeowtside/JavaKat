@@ -289,18 +289,19 @@ client.on('guildDelete', (guild) => {
 // Logging Events
 client.on('messageDelete', handleMessageDelete);
 client.on('messageUpdate', handleMessageUpdate);
-client.on('guildMemberAdd', handleGuildMemberAdd);
+client.on('guildMemberAdd', async (member) => {
+    // 1. Log the join
+    await handleGuildMemberAdd(member);
+    // 2. Send welcome message
+    await handleWelcomeMemberAdd(member);
+    // 3. Assign auto-role
+    await handleAutoRole(member);
+});
 client.on('guildMemberRemove', handleGuildMemberRemove);
 client.on('guildBanAdd', handleGuildBanAdd);
 client.on('guildBanRemove', handleGuildBanRemove);
 client.on('channelPinsUpdate', handleChannelPinsUpdate);
 client.on('guildMemberUpdate', handleGuildMemberUpdate);
-
-// Welcome Event
-client.on('guildMemberAdd', async (member) => {
-    await handleWelcomeMemberAdd(member);
-    await handleAutoRole(member);
-});
 
 // Reaction Role Events (Standard)
 client.on('messageReactionAdd', handleReactionAdd);
