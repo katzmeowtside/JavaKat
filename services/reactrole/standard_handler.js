@@ -21,26 +21,37 @@ async function handleReactionAdd(reaction, user) {
     if (!config) return;
 
     // Determine the emoji identifier (string or name)
-    const emojiName = reaction.emoji.id ? `<:${reaction.emoji.name}:${reaction.emoji.id}>` : reaction.emoji.name;
+    const emojiId = reaction.emoji.id;
+    const emojiName = reaction.emoji.name;
+    const emojiString = reaction.emoji.toString();
+    const customEmojiFormat = emojiId ? `<:${emojiName}:${emojiId}>` : null;
     
     const rrConfig = config.reactions.find(r => 
-        r.emoji === reaction.emoji.name || 
-        r.emoji === reaction.emoji.toString() ||
-        r.emoji === emojiName
+        r.emoji === emojiName || 
+        r.emoji === emojiString ||
+        (customEmojiFormat && r.emoji === customEmojiFormat)
     );
 
-    if (!rrConfig) return;
+    if (!rrConfig) {
+        console.log(`[ReactRole] No config found for emoji ${emojiString} (Name: ${emojiName}, ID: ${emojiId}) on message ${messageId}`);
+        return;
+    }
 
-    console.log(`[ReactRole] Adding role for user ${user.tag} on message ${messageId} with emoji ${emojiName}`);
+    console.log(`[ReactRole] Adding role ${rrConfig.role} for user ${user.tag} on message ${messageId} with emoji ${emojiString}`);
 
     try {
         const guild = reaction.message.guild;
         if (!guild) return;
 
         const member = await guild.members.fetch(user.id);
-        const role = guild.roles.cache.get(rrConfig.role);
+        const role = guild.roles.cache.get(String(rrConfig.role));
 
-        if (role && !member.roles.cache.has(role.id)) {
+        if (!role) {
+            console.warn(`[ReactRole] Role ${rrConfig.role} not found in guild ${guild.id}`);
+            return;
+        }
+
+        if (!member.roles.cache.has(role.id)) {
             await member.roles.add(role, "Reaction Role Add");
         }
     } catch (error) {
@@ -65,23 +76,27 @@ async function handleReactionRemove(reaction, user) {
 
     if (!config) return;
 
-    const emojiName = reaction.emoji.id ? `<:${reaction.emoji.name}:${reaction.emoji.id}>` : reaction.emoji.name;
+    const emojiId = reaction.emoji.id;
+    const emojiName = reaction.emoji.name;
+    const emojiString = reaction.emoji.toString();
+    const customEmojiFormat = emojiId ? `<:${emojiName}:${emojiId}>` : null;
+
     const rrConfig = config.reactions.find(r => 
-        r.emoji === reaction.emoji.name || 
-        r.emoji === reaction.emoji.toString() ||
-        r.emoji === emojiName
+        r.emoji === emojiName || 
+        r.emoji === emojiString ||
+        (customEmojiFormat && r.emoji === customEmojiFormat)
     );
 
     if (!rrConfig) return;
 
-    console.log(`[ReactRole] Removing role for user ${user.tag} on message ${messageId} with emoji ${emojiName}`);
+    console.log(`[ReactRole] Removing role ${rrConfig.role} for user ${user.tag} on message ${messageId} with emoji ${emojiString}`);
 
     try {
         const guild = reaction.message.guild;
         if (!guild) return;
 
         const member = await guild.members.fetch(user.id);
-        const role = guild.roles.cache.get(rrConfig.role);
+        const role = guild.roles.cache.get(String(rrConfig.role));
 
         if (role && member.roles.cache.has(role.id)) {
             await member.roles.remove(role, "Reaction Role Remove");

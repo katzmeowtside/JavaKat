@@ -265,7 +265,7 @@ const updateStatus = (client) => {
     client.user.setActivity(`over ${count} servers`, { type: ActivityType.Watching });
 };
 
-client.once('clientReady', () => {
+client.once('ready', () => {
     const savedSettings = settingsDb.get('config') || { debug: false };
     client.debugMode = savedSettings.debug;
     console.log(`Ready! Logged in as ${client.user.tag}. Debug Mode: ${client.debugMode}`);
