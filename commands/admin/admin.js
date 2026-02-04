@@ -79,8 +79,8 @@ module.exports = {
             group.setName('welcome').setDescription('Welcome settings.')
                 .addSubcommand(sub => sub.setName('setchannel').setDescription('Set welcome channel.')
                     .addChannelOption(o => o.setName('channel').setDescription('Channel').addChannelTypes(ChannelType.GuildText).setRequired(false)))
-                .addSubcommand(sub => sub.setName('setmessage').setDescription('Set welcome message.')
-                    .addStringOption(o => o.setName('message').setDescription('Message with placeholders').setRequired(true)))
+                .addSubcommand(sub => sub.setName('setmessage').setDescription('Set welcome message (leave blank for modal).')
+                    .addStringOption(o => o.setName('message').setDescription('Message with placeholders').setRequired(false)))
                 .addSubcommand(sub => sub.setName('test').setDescription('Test welcome message.'))
         )
         .addSubcommandGroup(group => 
@@ -300,9 +300,29 @@ module.exports = {
                 configStore.set(guildId, conf);
                 await interaction.reply(`✅ Welcome channel set to ${channel}.`);
             } else if (subcommand === 'setmessage') {
-                conf.welcome_message = interaction.options.getString('message');
-                configStore.set(guildId, conf);
-                await interaction.reply(`✅ Welcome message updated.`);
+                const messageInput = interaction.options.getString('message');
+                if (messageInput) {
+                    conf.welcome_message = messageInput;
+                    configStore.set(guildId, conf);
+                    await interaction.reply(`✅ Welcome message updated.`);
+                } else {
+                    // Show Modal
+                    const { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder } = require('discord.js');
+                    const modal = new ModalBuilder()
+                        .setCustomId('welcomeMessageModal')
+                        .setTitle('Set Welcome Message');
+                    
+                    const input = new TextInputBuilder()
+                        .setCustomId('welcomeMessageInput')
+                        .setLabel('Welcome Message')
+                        .setStyle(TextInputStyle.Paragraph)
+                        .setPlaceholder('Welcome {member.mention} to {server.name}!')
+                        .setRequired(true)
+                        .setValue(conf.welcome_message || "");
+                    
+                    modal.addComponents(new ActionRowBuilder().addComponents(input));
+                    await interaction.showModal(modal);
+                }
             } else if (subcommand === 'test') {
                 if (!conf.welcome_channel) return interaction.reply({ content: "Channel not set.", flags: [MessageFlags.Ephemeral] });
                 const channel = interaction.guild.channels.cache.get(conf.welcome_channel);

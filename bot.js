@@ -356,6 +356,16 @@ client.on('interactionCreate', async interaction => {
             return;
         }
 
+        if (interaction.customId === 'welcomeMessageModal') {
+            const message = interaction.fields.getTextInputValue('welcomeMessageInput');
+            const guildId = interaction.guild.id;
+            const conf = configStore.get(guildId) || {};
+            conf.welcome_message = message;
+            configStore.set(guildId, conf);
+            await interaction.reply({ content: '✅ Welcome message updated via modal.', flags: [MessageFlags.Ephemeral] });
+            return;
+        }
+
         if (interaction.customId === 'hireDevModal') {
             console.log('Received hireDevModal submission from:', interaction.user.tag);
             const devId = '1429887737053581474'; // The developer's user ID
