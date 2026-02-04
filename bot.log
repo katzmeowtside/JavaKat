@@ -170,3 +170,24 @@ ApiError: {"error":{"code":400,"message":"Unsupported MIME type: image/gif","sta
 
 [2026-01-27T10:57:15.083Z] [INFO] Kicked unverified member joseffu from ●○〖U̷n̷s̷t̷a̷b̷l̷e̷ ̷D̷i̷f̷f̷u̷s̷i̷o̷n̷〗○●.
 [2026-02-02T19:32:03.856Z] [INFO] Kicked unverified member 7he_beast from ●○〖U̷n̷s̷t̷a̷b̷l̷e̷ ̷D̷i̷f̷f̷u̷s̷i̷o̷n̷〗○●.
+[2026-02-04T17:12:05.547Z] [ERROR] Command execution failed: Command: /admin | User: tr4sh0raclek4t (1429887737053581474) | Guild: ●○〖U̷n̷s̷t̷a̷b̷l̷e̷ ̷D̷i̷f̷f̷u̷s̷i̷o̷n̷〗○● (1454204272366325925)
+DiscordAPIError[10062]: Unknown interaction
+    at handleErrors (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@discordjs/rest/dist/index.js:762:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async BurstHandler.runRequest (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@discordjs/rest/dist/index.js:866:23)
+    at async _REST.request (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@discordjs/rest/dist/index.js:1307:22)
+    at async ChatInputCommandInteraction.reply (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/discord.js/src/structures/interfaces/InteractionResponses.js:193:22)
+    at async Object.execute (/home/g0dm0dek4t/bots.js/JavaKat/commands/admin/admin.js:402:17)
+    at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:382:9)
+
+[2026-02-04T20:02:37.212Z] [ERROR] AI Error | User: basi_666.non.ont (784980958804836373) | Guild: DOMINION (1411013295191884010)
+ApiError: {"error":{"code":400,"message":"API key expired. Please renew the API key.","status":"INVALID_ARGUMENT","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_INVALID","domain":"googleapis.com","metadata":{"service":"generativelanguage.googleapis.com"}},{"@type":"type.googleapis.com/google.rpc.LocalizedMessage","locale":"en-US","message":"API key expired. Please renew the API key."}]}}
+    at throwErrorIfNotOK (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:12111:30)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async /home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:11831:13
+    at async Models.generateContent (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:13174:24)
+    at async /home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:6573:30
+    at async Chat.sendMessage (/home/g0dm0dek4t/bots.js/JavaKat/node_modules/@google/genai/dist/node/index.cjs:6589:9)
+    at async client.generateAIResponse (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:194:30)
+    at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:480:5)
+

@@ -88,6 +88,10 @@ module.exports = {
                 .addSubcommand(sub => sub.setName('enable').setDescription('Enable auto-kick.')
                     .addIntegerOption(o => o.setName('grace_period').setDescription('Minutes').setRequired(false)))
                 .addSubcommand(sub => sub.setName('disable').setDescription('Disable auto-kick.'))
+                .addSubcommand(sub => sub.setName('setrole').setDescription('Set verified role for captcha.')
+                    .addRoleOption(o => o.setName('role').setDescription('Role').setRequired(true)))
+                .addSubcommand(sub => sub.setName('captcha').setDescription('Enable/Disable captcha.')
+                    .addBooleanOption(o => o.setName('enabled').setDescription('Enable?').setRequired(true)))
         )
         .addSubcommandGroup(group => 
             group.setName('autorole').setDescription('Auto-role settings.')
@@ -320,6 +324,16 @@ module.exports = {
                 conf.verification_enabled = false;
                 configStore.set(guildId, conf);
                 await interaction.reply(`✅ Verification disabled.`);
+            } else if (subcommand === 'setrole') {
+                const role = interaction.options.getRole('role');
+                conf.verified_role_id = role.id;
+                configStore.set(guildId, conf);
+                await interaction.reply(`✅ Verified role set to ${role}.`);
+            } else if (subcommand === 'captcha') {
+                const enabled = interaction.options.getBoolean('enabled');
+                conf.captcha_enabled = enabled;
+                configStore.set(guildId, conf);
+                await interaction.reply(`✅ Captcha ${enabled ? 'enabled' : 'disabled'}.`);
             }
         }
         else if (group === 'autorole') {

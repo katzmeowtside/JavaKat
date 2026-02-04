@@ -38,6 +38,7 @@ const { handleStickyMessage } = require('./services/mod/sticky_service');
 const { handleGuildCreate } = require('./services/core/onboarding');
 const { sendErrorLog } = require('./services/logging/logger');
 const { JsonStore } = require('./services/storage/json_store');
+const { getCaptcha, deleteCaptcha } = require('./services/security/captcha_store');
 
 // --- Config ---
 const config = JSON.parse(fs.readFileSync('config/bot_config.json', 'utf8'));
@@ -308,6 +309,35 @@ client.on('messageReactionRemove', handleReactionRemove);
 client.on('interactionCreate', async interaction => {
     // Handle Modal Submissions
     if (interaction.isModalSubmit()) {
+        if (interaction.customId === 'captchaModal') {
+            const input = interaction.fields.getTextInputValue('captchaInput');
+            const stored = getCaptcha(interaction.user.id);
+
+            if (!stored) {
+                return interaction.reply({ content: '❌ Captcha expired or not found. Please try again.', flags: [MessageFlags.Ephemeral] });
+            }
+
+            if (input.toUpperCase() === stored.answer) {
+                try {
+                    const role = interaction.guild.roles.cache.get(stored.roleId);
+                    if (role) {
+                        await interaction.member.roles.add(role, "Captcha Verified");
+                        await interaction.reply({ content: `✅ **Verified!** Role **${role.name}** added.`, flags: [MessageFlags.Ephemeral] });
+                    } else {
+                        await interaction.reply({ content: '❌ Role not found.', flags: [MessageFlags.Ephemeral] });
+                    }
+                } catch (error) {
+                    logError(error, "Captcha Role Add Error");
+                    await interaction.reply({ content: '❌ Failed to add role.', flags: [MessageFlags.Ephemeral] });
+                } finally {
+                    deleteCaptcha(interaction.user.id);
+                }
+            } else {
+                await interaction.reply({ content: '❌ Incorrect code. Please try again.', flags: [MessageFlags.Ephemeral] });
+            }
+            return;
+        }
+
         if (interaction.customId === 'hireDevModal') {
             console.log('Received hireDevModal submission from:', interaction.user.tag);
             const devId = '1429887737053581474'; // The developer's user ID

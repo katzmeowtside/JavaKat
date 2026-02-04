@@ -1,9 +1,12 @@
 const { JsonStore } = require('../storage/json_store');
-const { MessageFlags } = require('discord.js');
+const { MessageFlags, ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle, AttachmentBuilder } = require('discord.js');
 const { logError } = require('../logging/file_logger');
+const { generateCaptcha } = require('../security/captcha');
+const { saveCaptcha } = require('../security/captcha_store');
 
 // Shared store instance
 const rrStore = new JsonStore('react_role.json');
+const configStore = new JsonStore('server_configs.json');
 
 /**
  * Recursively find a button configuration by its custom_id within the store data.
@@ -29,6 +32,27 @@ function findButtonConfig(data, customId) {
 
 async function handleReactRoleInteraction(interaction) {
     if (!interaction.isButton()) return;
+    
+    // Check for Captcha Answer Button click
+    if (interaction.customId === 'captcha_answer_btn') {
+        const modal = new ModalBuilder()
+            .setCustomId('captchaModal')
+            .setTitle('Verify Captcha');
+
+        const input = new TextInputBuilder()
+            .setCustomId('captchaInput')
+            .setLabel("Enter the code from the image")
+            .setStyle(TextInputStyle.Short)
+            .setMaxLength(6)
+            .setMinLength(6)
+            .setRequired(true);
+
+        const row = new ActionRowBuilder().addComponents(input);
+        modal.addComponents(row);
+
+        await interaction.showModal(modal);
+        return;
+    }
 
     const messageId = interaction.message.id;
     const configKey = String(messageId);
@@ -66,6 +90,31 @@ async function handleReactRoleInteraction(interaction) {
             await member.roles.remove(role, "Reaction Role Remove");
             await interaction.reply({ content: `❌ **${role.name}** has been removed from you.`, flags: [MessageFlags.Ephemeral] });
         } else {
+            // Check for Captcha Interception
+            const guildConfig = configStore.get(interaction.guild.id);
+            if (guildConfig && guildConfig.captcha_enabled && guildConfig.verified_role_id === roleId) {
+                const { text, buffer } = await generateCaptcha();
+                saveCaptcha(interaction.user.id, text, roleId);
+                
+                const attachment = new AttachmentBuilder(buffer, { name: 'captcha.png' });
+                
+                const row = new ActionRowBuilder()
+                    .addComponents(
+                        new ButtonBuilder()
+                            .setCustomId('captcha_answer_btn')
+                            .setLabel('Enter Code')
+                            .setStyle(ButtonStyle.Primary)
+                    );
+
+                await interaction.reply({ 
+                    content: '🔒 **Verification Required**\nPlease enter the code below to verify.',
+                    files: [attachment],
+                    components: [row],
+                    flags: [MessageFlags.Ephemeral] 
+                });
+                return;
+            }
+
             await member.roles.add(role, "Reaction Role Add");
             await interaction.reply({ content: `✅ **${role.name}** has been added to you.`, flags: [MessageFlags.Ephemeral] });
         }
