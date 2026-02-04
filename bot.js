@@ -328,8 +328,15 @@ client.on('interactionCreate', async interaction => {
                         // Remove Auto-role if configured
                         const guildConfig = configStore.get(interaction.guild.id);
                         if (guildConfig && guildConfig.autorole_id) {
-                            if (interaction.member.roles.cache.has(guildConfig.autorole_id)) {
-                                await interaction.member.roles.remove(guildConfig.autorole_id, "Verified - Removing Auto-role").catch(err => console.error("Failed to remove auto-role:", err));
+                            const autoroleId = String(guildConfig.autorole_id);
+                            // Fetch latest member data to avoid cache issues
+                            const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => interaction.member);
+                            if (member.roles.cache.has(autoroleId)) {
+                                await member.roles.remove(autoroleId, "Verified - Removing Auto-role")
+                                    .then(() => console.log(`[Captcha] Removed auto-role ${autoroleId} from ${interaction.user.tag}`))
+                                    .catch(err => console.error(`[Captcha] Failed to remove auto-role ${autoroleId}:`, err.message));
+                            } else {
+                                console.log(`[Captcha] User ${interaction.user.tag} does not have auto-role ${autoroleId}`);
                             }
                         }
 
