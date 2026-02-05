@@ -85,16 +85,6 @@ module.exports = {
                 .addSubcommand(sub => sub.setName('reset').setDescription('Reset welcome message and channel to defaults.'))
         )
         .addSubcommandGroup(group => 
-            group.setName('verification').setDescription('Verification settings.')
-                .addSubcommand(sub => sub.setName('enable').setDescription('Enable auto-kick.')
-                    .addIntegerOption(o => o.setName('grace_period').setDescription('Minutes').setRequired(false)))
-                .addSubcommand(sub => sub.setName('disable').setDescription('Disable auto-kick.'))
-                .addSubcommand(sub => sub.setName('setrole').setDescription('Set verified role for captcha.')
-                    .addRoleOption(o => o.setName('role').setDescription('Role').setRequired(true)))
-                .addSubcommand(sub => sub.setName('captcha').setDescription('Enable/Disable captcha.')
-                    .addBooleanOption(o => o.setName('enabled').setDescription('Enable?').setRequired(true)))
-        )
-        .addSubcommandGroup(group => 
             group.setName('autorole').setDescription('Auto-role settings.')
                 .addSubcommand(sub => sub.setName('set').setDescription('Set auto-role.')
                     .addRoleOption(o => o.setName('role').setDescription('Role to assign').setRequired(true)))
@@ -155,7 +145,6 @@ module.exports = {
         )
         .addSubcommand(sub => sub.setName('shutdown').setDescription('Shutdown bot (Owner only).'))
         .addSubcommand(sub => sub.setName('reload').setDescription('Reload commands (Owner only).'))
-        .addSubcommand(sub => sub.setName('usage').setDescription('Check API usage (Owner only).'))
         .addSubcommand(sub => sub.setName('servers').setDescription('List servers (Owner only).'))
         .addSubcommand(sub => 
             sub.setName('errorchannel').setDescription('Set error channel (Owner only).')
@@ -174,7 +163,7 @@ module.exports = {
         const group = interaction.options.getSubcommandGroup();
 
         // 1. Owner Checks for specific commands
-        const ownerCommands = ['premium', 'debug', 'shutdown', 'reload', 'usage', 'servers', 'errorchannel', 'say'];
+        const ownerCommands = ['premium', 'debug', 'shutdown', 'reload', 'servers', 'errorchannel', 'say'];
         if (ownerCommands.includes(group || subcommand)) {
             if (!isUserOwner) {
                 return interaction.reply({ content: "🚫 **Access Denied**: Developer only.", flags: [MessageFlags.Ephemeral] });
@@ -336,30 +325,6 @@ module.exports = {
                 conf.welcome_message = null;
                 configStore.set(guildId, conf);
                 await interaction.reply(`🔄 Welcome settings have been reset to defaults.`);
-            }
-        }
-        else if (group === 'verification') {
-            const guildId = interaction.guild.id;
-            let conf = configStore.get(guildId) || {};
-            if (subcommand === 'enable') {
-                conf.verification_enabled = true;
-                conf.verification_grace_period = interaction.options.getInteger('grace_period') || 15;
-                configStore.set(guildId, conf);
-                await interaction.reply(`✅ Verification enabled.`);
-            } else if (subcommand === 'disable') {
-                conf.verification_enabled = false;
-                configStore.set(guildId, conf);
-                await interaction.reply(`✅ Verification disabled.`);
-            } else if (subcommand === 'setrole') {
-                const role = interaction.options.getRole('role');
-                conf.verified_role_id = role.id;
-                configStore.set(guildId, conf);
-                await interaction.reply(`✅ Verified role set to ${role}.`);
-            } else if (subcommand === 'captcha') {
-                const enabled = interaction.options.getBoolean('enabled');
-                conf.captcha_enabled = enabled;
-                configStore.set(guildId, conf);
-                await interaction.reply(`✅ Captcha ${enabled ? 'enabled' : 'disabled'}.`);
             }
         }
         else if (group === 'autorole') {
@@ -528,9 +493,6 @@ module.exports = {
                  });
                  await interaction.reply({ content: `✅ Reloaded.`, flags: [MessageFlags.Ephemeral] });
              } catch(e) { await interaction.reply({ content: `Error: ${e.message}`, flags: [MessageFlags.Ephemeral] }); }
-        }
-        else if (subcommand === 'usage') {
-             await interaction.reply({ content: "Billing info check disabled.", flags: [MessageFlags.Ephemeral] });
         }
         else if (subcommand === 'servers') {
             const list = interaction.client.guilds.cache.map(g => `${g.name} (${g.memberCount})`).join('\n') || "None";
