@@ -1,5 +1,5 @@
 const { JsonStore } = require('../storage/json_store');
-const { logError } = require('../logging/file_logger');
+const { logError, logInfo, logWarn } = require('../logging/file_logger');
 
 const standardRrStore = new JsonStore('reaction_roles_standard.json');
 
@@ -33,11 +33,11 @@ async function handleReactionAdd(reaction, user) {
     );
 
     if (!rrConfig) {
-        console.log(`[ReactRole] No config found for emoji ${emojiString} (Name: ${emojiName}, ID: ${emojiId}) on message ${messageId}`);
+        logInfo(`No config found for emoji ${emojiString} (Name: ${emojiName}, ID: ${emojiId}) on message ${messageId}`, 'ReactRole');
         return;
     }
 
-    console.log(`[ReactRole] Adding role ${rrConfig.role} for user ${user.tag} on message ${messageId} with emoji ${emojiString}`);
+    logInfo(`Adding role ${rrConfig.role} for user ${user.tag} on message ${messageId} with emoji ${emojiString}`, 'ReactRole');
 
     try {
         const guild = reaction.message.guild;
@@ -47,7 +47,7 @@ async function handleReactionAdd(reaction, user) {
         const role = guild.roles.cache.get(String(rrConfig.role));
 
         if (!role) {
-            console.warn(`[ReactRole] Role ${rrConfig.role} not found in guild ${guild.id}`);
+            logWarn(`Role ${rrConfig.role} not found in guild ${guild.id}`, 'ReactRole');
             return;
         }
 
@@ -89,7 +89,7 @@ async function handleReactionRemove(reaction, user) {
 
     if (!rrConfig) return;
 
-    console.log(`[ReactRole] Removing role ${rrConfig.role} for user ${user.tag} on message ${messageId} with emoji ${emojiString}`);
+    logInfo(`Removing role ${rrConfig.role} for user ${user.tag} on message ${messageId} with emoji ${emojiString}`, 'ReactRole');
 
     try {
         const guild = reaction.message.guild;

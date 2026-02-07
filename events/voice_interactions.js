@@ -1,5 +1,4 @@
 const { getSpeechStream } = require('../services/voice/tts_service');
-const { getBanterStream } = require('../services/voice/banter_tts_service');
 const { playAudio, getVoiceConnection } = require('../services/voice/voice_manager');
 const { logError } = require('../services/logging/file_logger');
 
@@ -28,19 +27,7 @@ const CREATOR_ID = get_creator_id();
  * @returns {Function} The engine function to use
  */
 function chooseVoiceEngine(context, text) {
-    // 1. Force Identity Layer for structured segments
-    if (['podcast', 'story', 'announce', 'segment_hosting'].includes(context)) {
-        return getSpeechStream; // ElevenLabs
-    }
-
-    // 2. Default to Fast Neural for casual replies / live banter
-    if (context === 'casual' || context === 'live_reply' || context === 'interruption') {
-        // Fallback to ElevenLabs ONLY if the sentence is very long
-        if (text.length > 120) return getSpeechStream;
-        return getBanterStream; // Deepgram
-    }
-
-    // Default Fallback
+    // User prefers ElevenLabs for all contexts
     return getSpeechStream;
 }
 
@@ -76,6 +63,9 @@ async function speakAIResponse(guild, member, client, inputPrompt, context = 'ca
         });
 
         const resultStream = await chat.sendMessageStream({ message: [{ text: inputPrompt || "Hello!" }] });
+        if (!resultStream) {
+            throw new Error("Gemini sendMessageStream returned undefined resultStream");
+        }
 
         let fullReply = "";
         let currentSentence = "";
@@ -98,7 +88,7 @@ async function speakAIResponse(guild, member, client, inputPrompt, context = 'ca
                     
                     engine(sentenceToSpeak).then(stream => {
                         playAudio(guild.id, stream);
-                    }).catch(e => console.error("Voice Engine Error:", e));
+                    }).catch(e => logError(e, "Voice Engine Error"));
                 }
             }
         }

@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 const { speak, getVoiceConnection, joinChannel } = require('../../services/voice/voice_manager');
 const { checkPaywall } = require('../../services/permissions/paywall');
+const { logError } = require('../../services/logging/file_logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -42,7 +43,7 @@ module.exports = {
             await speak(guildId, text);
             await interaction.editReply({ content: `Playing TTS: "${text}"` });
         } catch (error) {
-            console.error(error);
+            logError(error, 'Error playing vsay TTS');
             await interaction.editReply({ 
                 content: `Error playing TTS: ${error.message}`
             });

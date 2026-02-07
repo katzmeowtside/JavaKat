@@ -1,6 +1,7 @@
 const { AttachmentBuilder } = require('discord.js');
 const { Buffer } = require('node:buffer');
 const { get_text_model } = require('../ai/engine');
+const { logError, logInfo } = require('../logging/file_logger');
 const fs = require('fs');
 const path = require('path');
 
@@ -41,7 +42,7 @@ function processGenAIImageResponse(result) {
 }
 
 async function generateImageFileService(genAIClient, imageModel, prompt, inputImageBuffer = null) {
-    console.log(`Attempting image generation with model: ${imageModel}`);
+    logInfo(`Attempting image generation with model: ${imageModel}`, 'ImageGen');
     
     // For @google/genai, generateImages takes a prompt string or config
     const params = {
@@ -55,7 +56,7 @@ async function generateImageFileService(genAIClient, imageModel, prompt, inputIm
     };
 
     if (inputImageBuffer) {
-        console.log("Using Pseudo-Edit (Description + Generation) for image input...");
+        logInfo("Using Pseudo-Edit (Description + Generation) for image input...", 'ImageGen');
         try {
             const textModel = get_text_model(); // e.g. gemini-2.5-flash
             
@@ -78,12 +79,12 @@ async function generateImageFileService(genAIClient, imageModel, prompt, inputIm
             
             // 2. Combine description with user prompt
             const newPrompt = `Original Image Description: ${description}\n\nUser Edit Request: ${prompt}\n\nCreate a new image based on the User Edit Request while maintaining the essence of the Original Image.`;
-            console.log(`Pseudo-Edit Prompt: ${newPrompt.substring(0, 100)}...`);
+            logInfo(`Pseudo-Edit Prompt: ${newPrompt.substring(0, 100)}...`, 'ImageGen');
             
             params.prompt = newPrompt;
             // Proceed to standard generation below...
         } catch (fallbackError) {
-            console.error(`Pseudo-Edit failed: ${fallbackError.message}`);
+            logError(fallbackError, "Pseudo-Edit image generation failed");
             throw fallbackError;
         }
     }
@@ -102,11 +103,11 @@ async function generateImageFileService(genAIClient, imageModel, prompt, inputIm
         const logFile = path.join(logDir, `genai_error_${timestamp}.json`);
         fs.writeFileSync(logFile, JSON.stringify(result, null, 2));
         
-        console.error(`[ERROR] No image data found in response. Full response dumped to: ${logFile}`);
+        logError(`No image data found in response. Full response dumped to: ${logFile}`, 'ImageGen');
         throw new Error(`No image data in response. Check log file: ${logFile}`);
 
     } catch (error) {
-        console.error(`Primary model (${imageModel}) failed: ${error.message}`);
+        logError(error, `Primary model (${imageModel}) image generation failed`);
         throw error;
     }
 }

@@ -1,8 +1,8 @@
 const { PermissionFlagsBits } = require('discord.js');
-const { logError } = require('../logging/file_logger');
+const { logError, logInfo } = require('../logging/file_logger');
 
 async function handleGuildCreate(guild) {
-    console.log(`Joined new guild: ${guild.name} (${guild.id})`);
+    logInfo(`Joined new guild: ${guild.name} (${guild.id})`, 'Onboarding');
 
     let channel = guild.systemChannel;
     

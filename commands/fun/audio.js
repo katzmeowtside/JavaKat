@@ -4,6 +4,8 @@ const { checkPaywall } = require('../../services/permissions/paywall');
 const fs = require('fs');
 const path = require('path');
 
+const { logError } = require('../../services/logging/file_logger');
+
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('audio')
@@ -53,7 +55,7 @@ module.exports = {
             await playFile(guildId, filePath);
             await interaction.editReply({ content: `Now playing: **${actualFile}**` });
         } catch (error) {
-            console.error(error);
+            logError(error, 'Error playing audio in command');
             await interaction.editReply({ 
                 content: `Error playing audio: ${error.message}`
             });

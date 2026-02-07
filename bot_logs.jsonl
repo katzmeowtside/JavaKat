@@ -1,0 +1,374 @@
+{"timestamp":"2026-02-07T06:06:02.393Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T06:06:21.226Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T06:06:45.319Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T06:07:10.551Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T06:08:23.905Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T06:16:47.071Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T06:17:35.412Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T06:18:16.095Z","level":"WARN","context":"","message":"-5 is a negative number.\nTimeout duration was set to 1.","stack":"TimeoutNegativeWarning: -5 is a negative number.\nTimeout duration was set to 1.\n    at new Timeout (node:internal/timers:194:17)\n    at setTimeout (node:timers:117:19)\n    at prepareNextAudioFrame (/data/data/com.termux/files/home/JavaKat/node_modules/@discordjs/voice/dist/index.js:137:28)\n    at Immediate.<anonymous> (/data/data/com.termux/files/home/JavaKat/node_modules/@discordjs/voice/dist/index.js:142:22)\n    at process.processImmediate (node:internal/timers:504:21)","name":"TimeoutNegativeWarning"}
+{"timestamp":"2026-02-07T06:21:05.934Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T06:21:55.499Z","level":"WARN","context":"","message":"-64 is a negative number.\nTimeout duration was set to 1.","stack":"TimeoutNegativeWarning: -64 is a negative number.\nTimeout duration was set to 1.\n    at new Timeout (node:internal/timers:194:17)\n    at setTimeout (node:timers:117:19)\n    at prepareNextAudioFrame (/data/data/com.termux/files/home/JavaKat/node_modules/@discordjs/voice/dist/index.js:137:28)\n    at Immediate.<anonymous> (/data/data/com.termux/files/home/JavaKat/node_modules/@discordjs/voice/dist/index.js:142:22)\n    at process.processImmediate (node:internal/timers:504:21)","name":"TimeoutNegativeWarning"}
+{"timestamp":"2026-02-07T06:22:06.410Z","level":"INFO","context":"","message":"Stream opened."}
+{"timestamp":"2026-02-07T06:22:07.517Z","level":"INFO","context":"","message":"Isn't really a fresh"}
+{"timestamp":"2026-02-07T06:22:07.517Z","level":"INFO","context":"","message":"[LIVE]: Isn't really a fresh"}
+{"timestamp":"2026-02-07T06:22:07.643Z","level":"INFO","context":"","message":"Isn't really a fresh"}
+{"timestamp":"2026-02-07T06:22:07.644Z","level":"INFO","context":"","message":"[LIVE]: Isn't really a fresh"}
+{"timestamp":"2026-02-07T06:22:08.436Z","level":"INFO","context":"","message":"call because"}
+{"timestamp":"2026-02-07T06:22:08.436Z","level":"INFO","context":"","message":"[LIVE]: call because"}
+{"timestamp":"2026-02-07T06:22:09.828Z","level":"INFO","context":"","message":"literally been to"}
+{"timestamp":"2026-02-07T06:22:09.829Z","level":"INFO","context":"","message":"[LIVE]: literally been to"}
+{"timestamp":"2026-02-07T06:22:10.207Z","level":"INFO","context":"","message":"literally been doing"}
+{"timestamp":"2026-02-07T06:22:10.209Z","level":"INFO","context":"","message":"[LIVE]: literally been doing"}
+{"timestamp":"2026-02-07T06:22:11.153Z","level":"INFO","context":"","message":"for hours."}
+{"timestamp":"2026-02-07T06:22:11.154Z","level":"INFO","context":"","message":"[LIVE]: for hours."}
+{"timestamp":"2026-02-07T06:22:14.322Z","level":"INFO","context":"","message":"With a voice."}
+{"timestamp":"2026-02-07T06:22:14.323Z","level":"INFO","context":"","message":"[LIVE]: With a voice."}
+{"timestamp":"2026-02-07T06:22:19.061Z","level":"INFO","context":"","message":"Stream ended for tr4sh0raclek4t (Silence timeout reached)"}
+{"timestamp":"2026-02-07T06:22:22.189Z","level":"INFO","context":"","message":"Stream closed."}
+{"timestamp":"2026-02-07T06:32:23.730Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T06:39:09.113Z","level":"INFO","context":"","message":"Started refreshing 13 application (/) commands globally."}
+{"timestamp":"2026-02-07T06:39:09.823Z","level":"INFO","context":"","message":"Successfully reloaded 13 application (/) commands globally."}
+{"timestamp":"2026-02-07T06:39:09.823Z","level":"INFO","context":"","message":"Note: Global commands may take up to an hour to propagate."}
+{"timestamp":"2026-02-07T06:39:17.325Z","level":"INFO","context":"","message":"Started refreshing 13 application (/) commands globally."}
+{"timestamp":"2026-02-07T06:39:17.919Z","level":"INFO","context":"","message":"Successfully reloaded 13 application (/) commands globally."}
+{"timestamp":"2026-02-07T06:39:17.919Z","level":"INFO","context":"","message":"Note: Global commands may take up to an hour to propagate."}
+{"timestamp":"2026-02-07T06:39:31.861Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T06:40:45.823Z","level":"WARN","context":"","message":"-33 is a negative number.\nTimeout duration was set to 1.","stack":"TimeoutNegativeWarning: -33 is a negative number.\nTimeout duration was set to 1.\n    at new Timeout (node:internal/timers:194:17)\n    at setTimeout (node:timers:117:19)\n    at prepareNextAudioFrame (/data/data/com.termux/files/home/JavaKat/node_modules/@discordjs/voice/dist/index.js:137:28)\n    at Immediate.<anonymous> (/data/data/com.termux/files/home/JavaKat/node_modules/@discordjs/voice/dist/index.js:142:22)\n    at process.processImmediate (node:internal/timers:504:21)","name":"TimeoutNegativeWarning"}
+{"timestamp":"2026-02-07T06:40:59.782Z","level":"INFO","context":"","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:41:00.191Z","level":"INFO","context":"","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:41:12.470Z","level":"INFO","context":"","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:41:12.625Z","level":"INFO","context":"","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:41:15.452Z","level":"INFO","context":"","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:41:15.866Z","level":"INFO","context":"","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:41:29.971Z","level":"INFO","context":"","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:41:30.338Z","level":"INFO","context":"","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:41:40.060Z","level":"INFO","context":"","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:41:40.507Z","level":"INFO","context":"","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:41:45.830Z","level":"INFO","context":"","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:41:45.971Z","level":"INFO","context":"","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:41:53.236Z","level":"INFO","context":"","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:41:53.746Z","level":"INFO","context":"","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:41:58.458Z","level":"INFO","context":"","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:41:58.597Z","level":"INFO","context":"","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:42:01.290Z","level":"INFO","context":"","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:42:01.554Z","level":"INFO","context":"","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:42:12.271Z","level":"INFO","context":"","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:42:12.426Z","level":"INFO","context":"","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:44:06.887Z","level":"INFO","context":"","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:44:07.215Z","level":"INFO","context":"","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:44:15.540Z","level":"INFO","context":"","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:44:15.642Z","level":"INFO","context":"","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:44:22.489Z","level":"INFO","context":"","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:44:22.898Z","level":"INFO","context":"","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:44:28.458Z","level":"INFO","context":"","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:44:28.860Z","level":"INFO","context":"","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:44:34.682Z","level":"INFO","context":"","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:44:35.185Z","level":"INFO","context":"","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:44:44.897Z","level":"INFO","context":"","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:44:45.048Z","level":"INFO","context":"","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:46:13.414Z","level":"INFO","context":"","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:46:13.835Z","level":"INFO","context":"","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:46:18.679Z","level":"INFO","context":"","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:46:18.777Z","level":"INFO","context":"","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:47:21.649Z","level":"INFO","context":"","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:47:22.050Z","level":"INFO","context":"","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:47:29.309Z","level":"INFO","context":"","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:47:29.741Z","level":"INFO","context":"","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:49:41.170Z","level":"INFO","context":"","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:49:41.661Z","level":"INFO","context":"","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:49:57.747Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T06:51:41.463Z","level":"INFO","context":"Deploy Commands","message":"Started refreshing 13 application (/) commands globally."}
+{"timestamp":"2026-02-07T06:51:42.049Z","level":"INFO","context":"Deploy Commands","message":"Successfully reloaded 13 application (/) commands globally."}
+{"timestamp":"2026-02-07T06:52:11.218Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T06:53:00.423Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:00.573Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:53:00.625Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (46 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:00.785Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:53:00.968Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:01.155Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:01.281Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:06.148Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:06.386Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:06.915Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:07.007Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:53:07.009Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:53:07.044Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:10.230Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:10.370Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:53:10.390Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (46 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:10.567Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (126 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:10.666Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:11.268Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:11.361Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:53:11.363Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:53:11.373Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:15.947Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:15.967Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (46 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:16.010Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (144 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:16.242Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:16.665Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:16.752Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:53:16.753Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:53:16.762Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:39.999Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:40.110Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (163 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:40.329Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:53:40.345Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:40.350Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:53:40.619Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:53:40.818Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"But\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:53:40.822Z","level":"INFO","context":"VoiceListener","message":"Transcript (tr4sh0raclek4t): But"}
+{"timestamp":"2026-02-07T06:53:41.271Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:41.353Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"I\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:53:41.354Z","level":"INFO","context":"VoiceListener","message":"Transcript (tr4sh0raclek4t): I"}
+{"timestamp":"2026-02-07T06:53:41.396Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:53:41.465Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:43.853Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:43.948Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (154 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:44.090Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:44.326Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:53:44.668Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:44.741Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:53:44.743Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:53:44.800Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:47.624Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:47.746Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (174 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:47.847Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:48.424Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (46 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:48.540Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:53:48.653Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (45 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:48.812Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:53:49.197Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:53:49.276Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:53:49.325Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:53:49.352Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:12.782Z","level":"WARN","context":"Node.js Warning: TimeoutNegativeWarning","message":"-157 is a negative number.\nTimeout duration was set to 1.","stack":"TimeoutNegativeWarning: -157 is a negative number.\nTimeout duration was set to 1.\n    at new Timeout (node:internal/timers:194:17)\n    at setTimeout (node:timers:117:19)\n    at prepareNextAudioFrame (/data/data/com.termux/files/home/JavaKat/node_modules/@discordjs/voice/dist/index.js:137:28)\n    at audioCycleStep (/data/data/com.termux/files/home/JavaKat/node_modules/@discordjs/voice/dist/index.js:130:3)\n    at Timeout._onTimeout (/data/data/com.termux/files/home/JavaKat/node_modules/@discordjs/voice/dist/index.js:137:45)\n    at listOnTimeout (node:internal/timers:605:17)\n    at process.processTimers (node:internal/timers:541:7)","name":"TimeoutNegativeWarning"}
+{"timestamp":"2026-02-07T06:54:25.984Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:26.009Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (46 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:26.273Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (154 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:26.340Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (172 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:26.422Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:26.653Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (170 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:26.794Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (164 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:27.016Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (177 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:27.110Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (161 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:27.326Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"I didn't have\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:54:27.327Z","level":"INFO","context":"VoiceListener","message":"Transcript (tr4sh0raclek4t): I didn't have"}
+{"timestamp":"2026-02-07T06:54:27.489Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (157 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:28.206Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (166 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:28.250Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (176 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:28.298Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (177 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:28.304Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"Fresh Hill in my\" (is_final: false)"}
+{"timestamp":"2026-02-07T06:54:28.831Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (168 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:29.301Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"fresh hell in mind. Did you ever think of\" (is_final: false)"}
+{"timestamp":"2026-02-07T06:54:29.861Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (156 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:30.241Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"fresh hell in mind. Did you ever think of that cat?\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:54:30.241Z","level":"INFO","context":"VoiceListener","message":"Transcript (tr4sh0raclek4t): fresh hell in mind. Did you ever think of that cat?"}
+{"timestamp":"2026-02-07T06:54:30.470Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:30.574Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"I\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:54:30.574Z","level":"INFO","context":"VoiceListener","message":"Transcript (tr4sh0raclek4t): I"}
+{"timestamp":"2026-02-07T06:54:30.617Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:54:30.639Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:49.727Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:49.849Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (173 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:50.155Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:50.354Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:54:50.728Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:54:50.836Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:54:50.839Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:54:51.135Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:05.366Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:05.489Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (150 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:05.510Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (151 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:05.557Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (131 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:05.691Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (3 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:05.752Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:06.152Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:06.231Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:55:06.232Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:55:06.259Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:30.502Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:30.772Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:55:30.810Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (157 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:30.876Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:31.454Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:31.545Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:55:31.547Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:55:31.553Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:36.193Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:36.316Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (79 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:36.461Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:36.937Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:55:37.023Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:55:37.024Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:55:37.036Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:21.933Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:22.352Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:22.687Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:22.775Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:22.777Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:22.790Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:22.914Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:22.929Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (46 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:23.173Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:23.493Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (162 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:23.513Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:56:23.694Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (160 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:24.053Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (162 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:24.256Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"Looking at this thing\" (is_final: false)"}
+{"timestamp":"2026-02-07T06:56:24.308Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:56:24.403Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:56:24.552Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:56:24.593Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (170 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:24.614Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (174 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:25.288Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (71 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:25.293Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (47 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:25.387Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"Looking at this penny ounce, I am\" (is_final: false)"}
+{"timestamp":"2026-02-07T06:56:25.470Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"Looking at this penny ounce. I\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:25.470Z","level":"INFO","context":"VoiceListener","message":"Transcript (tr4sh0raclek4t): Looking at this penny ounce. I"}
+{"timestamp":"2026-02-07T06:56:25.760Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (166 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:25.968Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (185 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:26.115Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:56:26.452Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"really not that\" (is_final: false)"}
+{"timestamp":"2026-02-07T06:56:26.459Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (170 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:26.511Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:56:26.776Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (159 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:26.881Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (162 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:26.992Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (133 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:27.244Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (78 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:27.350Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"it's really not that much of a fuck.\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:27.350Z","level":"INFO","context":"VoiceListener","message":"Transcript (tr4sh0raclek4t): it's really not that much of a fuck."}
+{"timestamp":"2026-02-07T06:56:27.675Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (43 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:27.842Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:28.210Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:28.313Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:28.354Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:28.364Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:29.170Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:29.313Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (169 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:29.447Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:29.806Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (100 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:29.979Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:30.006Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:56:30.256Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (173 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:30.301Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (157 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:30.894Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"Yeah.\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:30.894Z","level":"INFO","context":"VoiceListener","message":"Transcript (tr4sh0raclek4t): Yeah."}
+{"timestamp":"2026-02-07T06:56:31.121Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:31.214Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:31.259Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:31.269Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:32.638Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:32.988Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:33.195Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (3 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:33.380Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (114 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:34.101Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"I see his bill\" (is_final: false)"}
+{"timestamp":"2026-02-07T06:56:34.448Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (170 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:34.572Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:56:34.590Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:56:35.160Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"It is still a little bit over long.\" (is_final: false)"}
+{"timestamp":"2026-02-07T06:56:35.284Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:56:35.289Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:56:35.385Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (167 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:35.386Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:56:35.436Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:56:35.577Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (153 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:36.128Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"It is still the.\" (is_final: false)"}
+{"timestamp":"2026-02-07T06:56:36.452Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (155 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:36.639Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (152 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:36.755Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (140 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:36.815Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (158 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:36.993Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:56:37.131Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"It is still a couple of lines placed in that and got all\" (is_final: false)"}
+{"timestamp":"2026-02-07T06:56:37.285Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (162 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:37.365Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (179 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:37.671Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (132 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:38.002Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (137 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:38.136Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"It is still a couple of long places in that. We got all, like,\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:38.136Z","level":"INFO","context":"VoiceListener","message":"Transcript (tr4sh0raclek4t): It is still a couple of long places in that. We got all, like,"}
+{"timestamp":"2026-02-07T06:56:38.276Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (3 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:38.303Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"inside.\" (is_final: false)"}
+{"timestamp":"2026-02-07T06:56:38.406Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"inside.\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:38.407Z","level":"INFO","context":"VoiceListener","message":"Transcript (tr4sh0raclek4t): inside."}
+{"timestamp":"2026-02-07T06:56:38.715Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:38.835Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:38.886Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:38.935Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:54.190Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:54.200Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (46 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:54.740Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:55.216Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:56:55.306Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:55.310Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:56:55.318Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:57:21.252Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:57:21.302Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (95 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:57:21.774Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:57:21.994Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:57:22.077Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:57:56.851Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:57:57.125Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (3 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:57:57.204Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:57:57.598Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:57:57.698Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:57:57.700Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:58:00.478Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:04.500Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:04.746Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:05.286Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:58:05.308Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (157 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:05.373Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (165 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:05.788Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:58:06.711Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (161 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:06.871Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (166 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:08.067Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (3 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:08.486Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:08.612Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"Time creating that. Done.\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:58:08.613Z","level":"INFO","context":"VoiceListener","message":"Transcript (tr4sh0raclek4t): Time creating that. Done."}
+{"timestamp":"2026-02-07T06:58:08.814Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:08.905Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (166 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:09.053Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (173 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:09.066Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:58:09.201Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:09.547Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (167 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:09.586Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (173 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:09.665Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (120 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:10.295Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:58:10.679Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:10.779Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:58:10.822Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:58:11.079Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:11.288Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:34.186Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:34.419Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (133 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:34.560Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:35.247Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:58:35.286Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (3 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:35.656Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:35.759Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:58:35.761Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:58:35.771Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:45.400Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:45.753Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:46.192Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:58:46.281Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:58:46.284Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:58:46.310Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:59:18.293Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:59:18.341Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:59:18.607Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:59:19.012Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:59:19.098Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:59:19.103Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:59:19.117Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:59:30.352Z","level":"INFO","context":"VoiceListener","message":"Setting up listener for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:59:30.510Z","level":"INFO","context":"VoiceListener","message":"Sending audio chunk (3840 bytes) to Deepgram"}
+{"timestamp":"2026-02-07T06:59:30.512Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (97 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:59:30.726Z","level":"INFO","context":"Deepgram","message":"STT Stream opened for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:59:30.781Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (120 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:59:30.898Z","level":"INFO","context":"VoiceListener","message":"Received Opus packet (151 bytes) from tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:59:31.177Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:59:31.535Z","level":"INFO","context":"VoiceLifecycle","message":"Stream ended for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T06:59:31.621Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:59:31.668Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
+{"timestamp":"2026-02-07T06:59:31.676Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}

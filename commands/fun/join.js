@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 const { joinChannel } = require('../../services/voice/voice_manager');
 const { checkPaywall } = require('../../services/permissions/paywall');
+const { logError } = require('../../services/logging/file_logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -26,7 +27,7 @@ module.exports = {
             await joinChannel(voiceChannel, interaction.client);
             await interaction.reply({ content: `Joined **${voiceChannel.name}**!` });
         } catch (error) {
-            console.error(error);
+            logError(error, 'Failed to join voice channel');
             await interaction.reply({ 
                 content: "Failed to join the voice channel.", 
                 flags: [MessageFlags.Ephemeral] 

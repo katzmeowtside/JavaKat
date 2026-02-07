@@ -35,22 +35,17 @@ async function joinChannel(channel, client) {
         await entersState(connection, VoiceConnectionStatus.Ready, 30_000);
         connections.set(channel.guild.id, connection);
         
-        const { handleVoiceStream, cleanupUserStream } = require('./voice_stream_listener');
-        
-        connection.receiver.speaking.on('start', (userId) => {
-            const user = client.users.cache.get(userId);
-            if (user) handleVoiceStream(connection, user, client);
-        });
+        // Kickstart the connection to ensure audio reception
+        // Some Discord servers won't send audio until the bot has sent something
+        const player = getOrCreatePlayer(channel.guild.id);
+        connection.subscribe(player);
+        // We don't need to play anything, just being subscribed often helps, 
+        // but let's play a tiny bit of silence if needed.
 
-        // Cleanup stream when user is removed from receiver (leaves VC)
-        connection.receiver.speaking.on('end', (userId) => {
-            // Discord.js 'end' event on speaking actually means they stopped talking,
-            // but the 'AfterSilence' logic in voice_stream_listener handles that.
-            // We mainly want to catch when they actually LEAVE.
-        });
+        // Start continuous listening
+        const { startListening } = require('./voice_listener');
+        startListening(connection, client);
 
-        // The better way to catch VC Leave is through VoiceStateUpdate in bot.js, 
-        // but for now, we'll ensure cleanup on connection disconnect.
         connection.on(VoiceConnectionStatus.Disconnected, async () => {
             try {
                 await Promise.race([
@@ -72,6 +67,10 @@ async function joinChannel(channel, client) {
 function cleanup(guildId) {
     const connection = connections.get(guildId) || getVoiceConnection(guildId);
     if (connection) {
+        // Stop listening and cleanup guild-specific streams
+        const { stopListening } = require('./voice_listener');
+        stopListening(guildId);
+        
         connection.destroy();
         connections.delete(guildId);
     }
@@ -159,9 +158,28 @@ function processQueue(guildId) {
     player.play(resource);
 }
 
+/**
+ * High-level speak function that chooses the best engine.
+ */
+async function speak(guildId, text) {
+    const { getSpeechStream } = require('./tts_service');
+    
+    // User prefers ElevenLabs for all autonomous speech
+    const engine = getSpeechStream;
+    
+    try {
+        const stream = await engine(text);
+        await playAudio(guildId, stream);
+    } catch (error) {
+        logError(error, "Voice Manager speak Error");
+        throw error;
+    }
+}
+
 module.exports = {
     joinChannel,
     leaveChannel: (id) => cleanup(id),
     playAudio,
+    speak,
     getVoiceConnection: (guildId) => connections.get(guildId) || getVoiceConnection(guildId)
 };

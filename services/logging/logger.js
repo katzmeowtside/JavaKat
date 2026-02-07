@@ -1,6 +1,6 @@
 const { JsonStore } = require('../storage/json_store');
 const { AuditLogEvent, EmbedBuilder } = require('discord.js');
-const { logError } = require('./file_logger');
+const { logError, logWarn } = require('./file_logger');
 
 const configStore = new JsonStore('server_configs.json');
 const botSettings = new JsonStore('bot_settings.json');
@@ -73,7 +73,7 @@ async function sendLog(client, guildId, message) {
         }
     } catch (error) {
         if (error.code === 50001) {
-            console.warn(`[Logger] Missing Access to log channel ${channelId} in guild ${guildId}. Please check permissions.`);
+            logWarn(`Missing Access to log channel ${channelId} in guild ${guildId}. Please check permissions.`, 'Logger');
         } else {
             logError(error, `Error sending log to channel ${channelId}`);
         }

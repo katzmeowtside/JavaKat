@@ -2,6 +2,7 @@ const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 const { speakAIResponse } = require('../../events/voice_interactions');
 const { getVoiceConnection } = require('../../services/voice/voice_manager');
 const { checkPaywall } = require('../../services/permissions/paywall');
+const { logError } = require('../../services/logging/file_logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -49,7 +50,7 @@ module.exports = {
             const responseText = await speakAIResponse(interaction.guild, interaction.member, interaction.client, prompt, context);
             await interaction.editReply({ content: `🗣️ **[${context.toUpperCase()}] sent to voice:** ${responseText}` });
         } catch (error) {
-            console.error(error);
+            logError(error, 'Failed to trigger voice automation');
             await interaction.editReply({ content: `Failed to trigger automation: ${error.message}` });
         }
     },

@@ -12,9 +12,7 @@ async function getBanterStream(text) {
             { text },
             {
                 model: "aura-asteria-en", // "Asteria" is a fast, expressive female voice
-                encoding: "linear16",
-                container: "none",
-                sample_rate: 48000,
+                encoding: "mp3",
             }
         );
 

@@ -1,6 +1,7 @@
 const { REST, Routes } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
+const { logError, logInfo } = require('./services/logging/file_logger');
 require('dotenv').config();
 
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'config/bot_config.json'), 'utf8'));
@@ -9,7 +10,7 @@ const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'config/bot_confi
 config.clientId = process.env.CLIENT_ID || config.clientId;
 
 if (!config.clientId) {
-    console.error("Error: Client ID is missing in config/bot_config.json or .env");
+    logError("Client ID is missing in config/bot_config.json or .env", "Deploy Commands");
     process.exit(1);
 }
 
@@ -36,7 +37,9 @@ const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
 
 (async () => {
     try {
-        console.log(`Started refreshing ${commands.length} application (/) commands globally.`);
+        const msg = `Started refreshing ${commands.length} application (/) commands globally.`;
+        logInfo(msg, "Deploy Commands");
+        console.log(msg);
 
         // Register Global Commands
         const data = await rest.put(
@@ -44,9 +47,12 @@ const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
             { body: commands },
         );
 
-        console.log(`Successfully reloaded ${data.length} application (/) commands globally.`);
+        const successMsg = `Successfully reloaded ${data.length} application (/) commands globally.`;
+        logInfo(successMsg, "Deploy Commands");
+        console.log(successMsg);
         console.log("Note: Global commands may take up to an hour to propagate.");
     } catch (error) {
+        logError(error, "Deploy Commands Error");
         console.error(error);
     }
 })();

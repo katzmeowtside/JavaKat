@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { logInfo } = require('../services/logging/file_logger');
 
 const commandsPath = path.join(__dirname, '..', 'commands');
 const outputPath = path.join(__dirname, '..', 'slashcommands.txt');
@@ -31,4 +32,4 @@ function readCommands(dir) {
 readCommands(commandsPath);
 
 fs.writeFileSync(outputPath, output);
-console.log(`Commands list written to ${outputPath}`);
+logInfo(`Commands list written to ${outputPath}`, "Generate Commands List");

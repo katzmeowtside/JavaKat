@@ -1,5 +1,5 @@
 const { JsonStore } = require('../storage/json_store');
-const { logError } = require('../logging/file_logger');
+const { logError, logWarn } = require('../logging/file_logger');
 
 const configStore = new JsonStore('server_configs.json');
 
@@ -16,7 +16,7 @@ async function handleAutoRole(member) {
         if (role) {
             await member.roles.add(role, "Auto-role on join");
         } else {
-            console.warn(`[AutoRole] Role ${guildConfig.autorole_id} not found in guild ${guildId}`);
+            logWarn(`Role ${guildConfig.autorole_id} not found in guild ${guildId}`, 'AutoRole');
         }
     } catch (error) {
         logError(error, `Error assigning autorole in guild ${guildId}`);

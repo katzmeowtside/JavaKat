@@ -1,5 +1,23 @@
 const fs = require('fs');
 const path = require('path');
+const { logError, logInfo, logWarn, getRecentErrors } = require('./services/logging/file_logger');
+
+// --- Process Listeners for Structured Logging ---
+process.on('warning', (warning) => {
+    logWarn(warning, `Node.js Warning: ${warning.name}`);
+});
+
+process.on('uncaughtException', (error) => {
+    logError(error, 'Uncaught Exception');
+    // Give time to flush logs
+    setTimeout(() => process.exit(1), 1000);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+    logError(reason, 'Unhandled Rejection');
+});
+// -------------------------------------------------
+
 const { Client, GatewayIntentBits, Collection, MessageFlags, Partials, ActivityType } = require('discord.js');
 require('dotenv').config();
 
@@ -30,7 +48,6 @@ const {
     handleChannelPinsUpdate, 
     handleGuildMemberUpdate 
 } = require('./services/logging/logger');
-const { logError, logInfo, getRecentErrors } = require('./services/logging/file_logger');
 const { handleWelcomeMemberAdd } = require('./services/mod/welcome_service');
 const { handleAutoRole } = require('./services/mod/autorole_service');
 const { startVerificationLoop } = require('./services/mod/verification_service');
@@ -87,7 +104,7 @@ for (const folder of commandFolders) {
             command.category = folder; // Store folder name as category
             client.commands.set(command.data.name, command);
         } else {
-            console.log(`[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`);
+            logWarn(`The command at ${filePath} is missing a required "data" or "execute" property.`, 'Command Loader');
         }
     }
 }
@@ -103,7 +120,7 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
     // Rate Limit Check (Free Tier - Commented out for GC Credits)
     const rateStatus = checkRateLimit();
     if (!rateStatus.allowed) {
-        console.warn(`[RATE LIMIT] Throttling user ${message.author.tag}. Wait: ${rateStatus.waitTime}s`);
+        logWarn(`Throttling user ${message.author.tag}. Wait: ${rateStatus.waitTime}s`, 'Rate Limit');
         await message.reply(`*hisses* You're talking too fast! Rate limits reached. Try again in about **${rateStatus.waitTime}** seconds.`);
         return; 
     }
@@ -171,7 +188,7 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
                             }
                         });
                     } catch (err) {
-                        console.error("Failed to fetch image for AI:", err.message);
+                        logError(err, "Failed to fetch image for AI");
                     }
                 }
             }
@@ -201,7 +218,7 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
                     const isTransient = (err.status === 503 || err.status === 504 || err.message?.includes("503") || err.message?.includes("504"));
                     if (isTransient && attempts < maxAttempts) {
                         const wait = attempts * 2000;
-                        console.warn(`[AI RETRY] Attempt ${attempts} failed (Status: ${err.status}). Retrying in ${wait}ms...`);
+                        logWarn(`Attempt ${attempts} failed (Status: ${err.status}). Retrying in ${wait}ms...`, 'AI RETRY');
                         await new Promise(resolve => setTimeout(resolve, wait));
                         continue;
                     }
@@ -242,7 +259,7 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
                             }
                         }
                     } catch (voiceErr) {
-                        console.error("Autonomous Voice Error:", voiceErr.message);
+                        logError(voiceErr, "Autonomous Voice Error");
                     }
                     // ------------------------
 
@@ -260,13 +277,13 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
             // Handle Rate Limit Errors Gracefully
             if (error.status === 429 || (error.message && error.message.includes("429"))) {
                  // const waitTime = getRemainingWaitTime() || 60;
-                 console.warn(`[RATE LIMIT] 429 received from Google API.`);
+                 logWarn(`429 received from Google API.`, 'RATE LIMIT');
                  await message.reply(`My brain is overheated (API Rate Limit reached). Please try again in a little while.`);
                  return;
             }
     
             if (error.status === 503 || error.message?.includes("503")) {
-                console.warn("[AI OVERLOAD] 503 received after retries.");
+                logWarn("503 received after retries.", "AI OVERLOAD");
                 await message.react('💤'); // "Sleeping/Busy" reaction
                 return;
             }
@@ -288,7 +305,7 @@ const updateStatus = (client) => {
 client.once('clientReady', () => {
     const savedSettings = settingsDb.get('config') || { debug: false };
     client.debugMode = savedSettings.debug;
-    console.log(`Ready! Logged in as ${client.user.tag}. Debug Mode: ${client.debugMode}`);
+    logInfo(`Ready! Logged in as ${client.user.tag}. Debug Mode: ${client.debugMode}`);
     
     updateStatus(client);
     startVerificationLoop(client);
@@ -322,6 +339,15 @@ client.on('guildBanRemove', handleGuildBanRemove);
 client.on('channelPinsUpdate', handleChannelPinsUpdate);
 client.on('guildMemberUpdate', handleGuildMemberUpdate);
 
+// Voice State Update for cleanup
+const { cleanupUserStream } = require('./services/voice/voice_listener');
+client.on('voiceStateUpdate', (oldState, newState) => {
+    // If user left a channel or moved, cleanup their active stream
+    if (oldState.channelId && oldState.channelId !== newState.channelId) {
+        cleanupUserStream(oldState.id);
+    }
+});
+
 // Reaction Role Events (Standard)
 client.on('messageReactionAdd', handleReactionAdd);
 client.on('messageReactionRemove', handleReactionRemove);
@@ -351,10 +377,10 @@ client.on('interactionCreate', async interaction => {
                             const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => interaction.member);
                             if (member.roles.cache.has(autoroleId)) {
                                 await member.roles.remove(autoroleId, "Verified - Removing Auto-role")
-                                    .then(() => console.log(`[Captcha] Removed auto-role ${autoroleId} from ${interaction.user.tag}`))
-                                    .catch(err => console.error(`[Captcha] Failed to remove auto-role ${autoroleId}:`, err.message));
+                                    .then(() => logInfo(`Removed auto-role ${autoroleId} from ${interaction.user.tag}`, 'Captcha'))
+                                    .catch(err => logError(err, `Failed to remove auto-role ${autoroleId} from ${interaction.user.tag}`));
                             } else {
-                                console.log(`[Captcha] User ${interaction.user.tag} does not have auto-role ${autoroleId}`);
+                                logInfo(`User ${interaction.user.tag} does not have auto-role ${autoroleId}`, 'Captcha');
                             }
                         }
 
@@ -385,7 +411,7 @@ client.on('interactionCreate', async interaction => {
         }
 
         if (interaction.customId === 'hireDevModal') {
-            console.log('Received hireDevModal submission from:', interaction.user.tag);
+            logInfo(`Received hireDevModal submission from: ${interaction.user.tag}`, 'Modal');
             const devId = '1429887737053581474'; // The developer's user ID
 
             try {
@@ -397,7 +423,7 @@ client.on('interactionCreate', async interaction => {
                 const apiProvider = interaction.fields.getTextInputValue('apiProvider') || 'Not specified';
                 const specialRequests = interaction.fields.getTextInputValue('specialRequests') || 'None';
 
-                console.log('Bot Application Data:', { botName, corePurpose, features, vibe, apiProvider, specialRequests });
+                logInfo(`Bot Application Data for ${botName}`, 'Modal');
 
                 // Fetch the developer to send a DM
                 const developer = await client.users.fetch(devId);
@@ -429,7 +455,7 @@ client.on('interactionCreate', async interaction => {
                 });
 
             } catch (error) {
-                console.error('Failed to process hireDevModal:', error);
+                logError(error, 'Failed to process hireDevModal');
                 await interaction.reply({ 
                     content: '❌ There was an error submitting your application. Please try again later.', 
                     flags: [MessageFlags.Ephemeral] 
@@ -450,7 +476,7 @@ client.on('interactionCreate', async interaction => {
     const command = client.commands.get(interaction.commandName);
 
     if (!command) {
-        console.error(`No command matching ${interaction.commandName} was found.`);
+        logError(`No command matching ${interaction.commandName} was found.`, 'Interaction Create');
         return;
     }
 
@@ -475,7 +501,7 @@ client.on('messageCreate', async message => {
     // Handle sticky messages for all users (including bots, so sticky stays at bottom)
     // We don't await this to prevent delaying the bot's main response, 
     // and the service has internal locking/debouncing.
-    handleStickyMessage(message).catch(err => console.error("Sticky Error:", err));
+    handleStickyMessage(message).catch(err => logError(err, "Sticky Error"));
 
     if (message.author.bot || !client.user) {
         return;
