@@ -75,12 +75,17 @@ These commands should be structured in this format:
 
 *DELETE THIS COMMAND*-rrbutton-
 
--verification- enable/disable
-[/verification]
+-captcha- setup, autokick, status
+[/captcha]
 |---[Human Proof]
-|  ---Req [enable]
-|  ------Req [T/F]
---edit setDescription add (ADMIN/MOD only)
+|  ---Req [setup]
+|  ------Req [role]
+|  ------Req [enabled]
+|  ---Req [autokick]
+|  ------Req [enabled]
+|  ------Opt [grace_period]
+|  ---Req [status]
+--ADMIN/MOD only
 
 -welcome- set channel (opt:channel to set), set message, test
 [/welcome]

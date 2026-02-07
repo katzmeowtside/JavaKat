@@ -6,14 +6,17 @@
     "welcome_channel": "1454217169729487012",
     "welcome_message": "So, {member.mention}, you managed to stumble upon {server.name}. Happens when you make a curious left turn on the internet, lol. <#1454217612899782719> to open the server, Read <#1454217418158243982> , holla at us in <#1456463174860541982> and check out the announcements in <#1454217850305908910>. Stay unstable <:g0tcha:1454476832702468149>",
     "personality": "default",
-    "custom_prompt": null
+    "custom_prompt": null,
+    "verified_role_id": "1454297783539470490",
+    "captcha_enabled": true
   },
   "dm": {
     "personality": "default",
     "custom_prompt": null
   },
   "1446493074808242379": {
-    "logging_channel": "1464899280971104310"
+    "logging_channel": "1464899280971104310",
+    "captcha_enabled": true
   },
   "1465623432296403018": {
     "welcome_channel": "1468606813267034416",

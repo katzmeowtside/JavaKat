@@ -24,7 +24,7 @@ const getUserCapabilities = async (userOrMember) => {
     if (user.id === creatorId) {
         caps.is_creator = true;
         caps.limits = { chat: 99999, art: 99999, high_edit: 99999 };
-        caps.features = new Set(["detailed_prompts", "memory_control", "creator_features", "personality_flavor"]);
+        caps.features = new Set(["detailed_prompts", "memory_control", "creator_features", "personality_flavor", "voice_access"]);
         return caps;
     }
 
@@ -32,7 +32,7 @@ const getUserCapabilities = async (userOrMember) => {
     if (member && member.roles.cache) {
         if (member.roles.cache.has("1458476252422734072")) {
              caps.limits = { chat: 99999, art: 99999, high_edit: 99999 };
-             caps.features = new Set(["detailed_prompts", "memory_control", "creator_features", "personality_flavor"]);
+             caps.features = new Set(["detailed_prompts", "memory_control", "creator_features", "personality_flavor", "voice_access"]);
              return caps;
         }
     }
@@ -88,6 +88,12 @@ const checkPaywall = async (ctxOrMessage, feature, kwargs = {}) => {
         if (currentEdit >= limitEdit) {
             return [false, `🎨 **Daily Edit Limit Reached** (${currentEdit}/${limitEdit}).` ];
         }
+    }
+    if (feature === "voice") {
+        if (caps.is_creator) {
+            return [true, "OK"];
+        }
+        return [false, "🎙️ **Developer Only**: This feature is currently restricted to the bot developer."];
     }
 
     return [true, "OK"];

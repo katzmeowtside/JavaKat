@@ -86,9 +86,12 @@ module.exports = {
             const sysPrompt = `Roast ${target.username}. Level: ${promptStyle}. Short and punchy.`;
             
             try {
-                const model = genAITextClient.getGenerativeModel({ model: get_text_model(), systemInstruction: sysPrompt });
-                const res = await model.generateContent("Roast them.");
-                await interaction.editReply(`${target} ${res.response.text()}`);
+                const res = await genAITextClient.models.generateContent({ 
+                    model: get_text_model(), 
+                    systemInstruction: sysPrompt,
+                    contents: [{ role: 'user', parts: [{ text: "Roast them." }] }]
+                });
+                await interaction.editReply(`${target} ${res.text}`);
             } catch (e) {
                 await interaction.editReply("Failed to roast.");
             }
