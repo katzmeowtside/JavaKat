@@ -60,6 +60,7 @@ const intents = [
     GatewayIntentBits.GuildMembers,
     GatewayIntentBits.DirectMessages,
     GatewayIntentBits.GuildMessageReactions,
+    GatewayIntentBits.GuildVoiceStates,
 ];
 
 const client = new Client({
@@ -228,6 +229,23 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
                 if (cleanReply) {
                     convoHistory.push({ role: "assistant", content: cleanReply });
                     await sendLargeMessageService(message, cleanReply);
+
+                    // --- Autonomous Voice ---
+                    try {
+                        const { getVoiceConnection, speak } = require('./services/voice/voice_manager');
+                        const connection = getVoiceConnection(message.guildId);
+                        if (connection) {
+                            // Strip markdown for cleaner TTS
+                            const ttsText = cleanReply.replace(/[*_`#]/g, '').trim();
+                            if (ttsText) {
+                                await speak(message.guildId, ttsText);
+                            }
+                        }
+                    } catch (voiceErr) {
+                        console.error("Autonomous Voice Error:", voiceErr.message);
+                    }
+                    // ------------------------
+
                 } else {
                     await message.reply(pickMeow());
                 }
@@ -319,7 +337,7 @@ client.on('interactionCreate', async interaction => {
                 return interaction.reply({ content: '❌ Captcha expired or not found. Please try again.', flags: [MessageFlags.Ephemeral] });
             }
 
-            if (input.toUpperCase() === stored.answer) {
+            if (input.toLowerCase().trim() === stored.answer.toLowerCase().trim()) {
                 try {
                     const role = interaction.guild.roles.cache.get(stored.roleId);
                     if (role) {
@@ -451,6 +469,8 @@ client.on('interactionCreate', async interaction => {
     }
 });
 
+const voiceInteractions = require('./events/voice_interactions');
+
 client.on('messageCreate', async message => {
     // Handle sticky messages for all users (including bots, so sticky stays at bottom)
     // We don't await this to prevent delaying the bot's main response, 
@@ -459,6 +479,13 @@ client.on('messageCreate', async message => {
 
     if (message.author.bot || !client.user) {
         return;
+    }
+
+    // --- Autonomous Voice Interaction ---
+    // Checks triggers, cooldowns, and handles voice response if applicable
+    const handledByVoice = await voiceInteractions.handleVoiceInteraction(message, client);
+    if (handledByVoice) {
+        return; // Skip standard text AI if voice handled it (to prevent double replies)
     }
 
     // --- Mockery Logic ---

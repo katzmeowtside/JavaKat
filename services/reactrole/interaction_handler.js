@@ -41,10 +41,10 @@ async function handleReactRoleInteraction(interaction) {
 
         const input = new TextInputBuilder()
             .setCustomId('captchaInput')
-            .setLabel("Enter the code from the image")
-            .setStyle(TextInputStyle.Short)
-            .setMaxLength(6)
-            .setMinLength(6)
+            .setLabel("Type the phrase exactly as shown")
+            .setStyle(TextInputStyle.Paragraph)
+            .setMaxLength(100)
+            .setMinLength(5)
             .setRequired(true);
 
         const row = new ActionRowBuilder().addComponents(input);
@@ -57,6 +57,12 @@ async function handleReactRoleInteraction(interaction) {
     const messageId = interaction.message.id;
     const configKey = String(messageId);
     
+    // Support for /captcha send buttons (verify_btn_ROLEID)
+    let roleId = null;
+    if (interaction.customId.startsWith('verify_btn_')) {
+        roleId = interaction.customId.split('_').pop();
+    }
+
     // Check if this message has a React Role configuration
     let config = rrStore.get(configKey);
     
@@ -71,9 +77,12 @@ async function handleReactRoleInteraction(interaction) {
         buttonConfig = findButtonConfig(rrStore.all(), interaction.customId);
     }
 
-    if (!buttonConfig) return; // Not a react role button we recognize
+    if (!buttonConfig && !roleId) return; // Not a react role button we recognize
 
-    const roleId = String(buttonConfig.role);
+    if (!roleId && buttonConfig) {
+        roleId = String(buttonConfig.role);
+    }
+    
     const role = interaction.guild.roles.cache.get(roleId);
 
     if (!role) {
@@ -93,22 +102,19 @@ async function handleReactRoleInteraction(interaction) {
             // Check for Captcha Interception
             const guildConfig = configStore.get(interaction.guild.id);
             if (guildConfig && guildConfig.captcha_enabled && guildConfig.verified_role_id === roleId) {
-                const { text, buffer } = await generateCaptcha();
+                const { text } = await generateCaptcha();
                 saveCaptcha(interaction.user.id, text, roleId);
-                
-                const attachment = new AttachmentBuilder(buffer, { name: 'captcha.png' });
                 
                 const row = new ActionRowBuilder()
                     .addComponents(
                         new ButtonBuilder()
                             .setCustomId('captcha_answer_btn')
-                            .setLabel('Enter Code')
+                            .setLabel('Enter Phrase')
                             .setStyle(ButtonStyle.Primary)
                     );
 
                 await interaction.reply({ 
-                    content: '🔒 **Verification Required**\nPlease enter the code below to verify.',
-                    files: [attachment],
+                    content: `🔒 **Verification Required**\nPlease type the following phrase exactly as shown:\n\n\`${text}\``,
                     components: [row],
                     flags: [MessageFlags.Ephemeral] 
                 });

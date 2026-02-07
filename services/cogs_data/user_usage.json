@@ -1,16 +1,16 @@
 {
   "1429887737053581474": {
-    "date": "2026-02-04",
+    "date": "2026-02-06",
     "chat": 0,
-    "art": 2,
-    "text_generation": 22,
+    "art": 0,
+    "text_generation": 33,
     "week": "2026-06",
     "weekly_art_batch": 4,
-    "art_batch": 4,
+    "art_batch": 0,
     "high_edit": 0,
     "weekly_art": 7,
     "weekly_high_edit": 2,
-    "weekly_text_generation": 10
+    "weekly_text_generation": 21
   },
   "1269919839594483773": {
     "date": "2026-01-26",

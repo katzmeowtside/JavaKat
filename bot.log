@@ -191,3 +191,173 @@ ApiError: {"error":{"code":400,"message":"API key expired. Please renew the API 
     at async client.generateAIResponse (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:194:30)
     at async Client.<anonymous> (/home/g0dm0dek4t/bots.js/JavaKat/bot.js:480:5)
 
+[2026-02-05T12:34:45.868Z] [ERROR] Command execution failed: Command: /bot | User: tr4sh0raclek4t (1429887737053581474) | Guild: DM (null)
+Error: Received one or more errors
+    at _UnionValidator.handle (/data/data/com.termux/files/home/JavaKat/node_modules/@sapphire/shapeshift/dist/cjs/index.cjs:1965:23)
+    at _UnionValidator.parse (/data/data/com.termux/files/home/JavaKat/node_modules/@sapphire/shapeshift/dist/cjs/index.cjs:972:90)
+    at EmbedBuilder.setTitle (/data/data/com.termux/files/home/JavaKat/node_modules/@discordjs/builders/dist/index.js:384:20)
+    at Object.execute (/data/data/com.termux/files/home/JavaKat/commands/core/bot.js:151:48)
+    at Client.<anonymous> (/data/data/com.termux/files/home/JavaKat/bot.js:440:23)
+    at Client.emit (node:events:508:28)
+    at InteractionCreateAction.handle (/data/data/com.termux/files/home/JavaKat/node_modules/discord.js/src/client/actions/InteractionCreate.js:101:12)
+    at module.exports [as INTERACTION_CREATE] (/data/data/com.termux/files/home/JavaKat/node_modules/discord.js/src/client/websocket/handlers/INTERACTION_CREATE.js:4:36)
+    at WebSocketManager.handlePacket (/data/data/com.termux/files/home/JavaKat/node_modules/discord.js/src/client/websocket/WebSocketManager.js:352:31)
+    at WebSocketManager.<anonymous> (/data/data/com.termux/files/home/JavaKat/node_modules/discord.js/src/client/websocket/WebSocketManager.js:236:12)
+
+[2026-02-06T16:28:36.272Z] [ERROR] ElevenLabs TTS Request Failed
+AxiosError: Request failed with status code 401
+    at settle (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:2106:12)
+    at RedirectableRequest.handleResponse (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:3439:9)
+    at RedirectableRequest.emit (node:events:508:28)
+    at RedirectableRequest._processResponse (/data/data/com.termux/files/home/JavaKat/node_modules/follow-redirects/index.js:409:10)
+    at RedirectableRequest._onNativeResponse (/data/data/com.termux/files/home/JavaKat/node_modules/follow-redirects/index.js:102:12)
+    at Object.onceWrapper (node:events:623:26)
+    at ClientRequest.emit (node:events:508:28)
+    at HTTPParser.parserOnIncomingClient [as onIncoming] (node:_http_client:780:27)
+    at HTTPParser.parserOnHeadersComplete (node:_http_common:123:17)
+    at TLSSocket.socketOnData (node:_http_client:615:22)
+    at Axios.request (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:4731:41)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async speak (/data/data/com.termux/files/home/JavaKat/services/voice/voice_manager.js:110:26)
+    at async Object.execute (/data/data/com.termux/files/home/JavaKat/commands/fun/say.js:42:13)
+    at async Client.<anonymous> (/data/data/com.termux/files/home/JavaKat/bot.js:441:9)
+
+[2026-02-06T16:31:52.213Z] [ERROR] ElevenLabs TTS Request Failed
+AxiosError: Request failed with status code 401
+    at settle (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:2106:12)
+    at RedirectableRequest.handleResponse (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:3439:9)
+    at RedirectableRequest.emit (node:events:508:28)
+    at RedirectableRequest._processResponse (/data/data/com.termux/files/home/JavaKat/node_modules/follow-redirects/index.js:409:10)
+    at RedirectableRequest._onNativeResponse (/data/data/com.termux/files/home/JavaKat/node_modules/follow-redirects/index.js:102:12)
+    at Object.onceWrapper (node:events:623:26)
+    at ClientRequest.emit (node:events:508:28)
+    at HTTPParser.parserOnIncomingClient [as onIncoming] (node:_http_client:780:27)
+    at HTTPParser.parserOnHeadersComplete (node:_http_common:123:17)
+    at TLSSocket.socketOnData (node:_http_client:615:22)
+    at Axios.request (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:4731:41)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async speak (/data/data/com.termux/files/home/JavaKat/services/voice/voice_manager.js:110:26)
+    at async Object.execute (/data/data/com.termux/files/home/JavaKat/commands/fun/say.js:42:13)
+    at async Client.<anonymous> (/data/data/com.termux/files/home/JavaKat/bot.js:441:9)
+
+[2026-02-06T17:03:57.846Z] [ERROR] ElevenLabs TTS Request Failed (Status: 401)
+AxiosError: Request failed with status code 401
+    at settle (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:2106:12)
+    at RedirectableRequest.handleResponse (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:3439:9)
+    at RedirectableRequest.emit (node:events:508:28)
+    at RedirectableRequest._processResponse (/data/data/com.termux/files/home/JavaKat/node_modules/follow-redirects/index.js:409:10)
+    at RedirectableRequest._onNativeResponse (/data/data/com.termux/files/home/JavaKat/node_modules/follow-redirects/index.js:102:12)
+    at Object.onceWrapper (node:events:623:26)
+    at ClientRequest.emit (node:events:508:28)
+    at HTTPParser.parserOnIncomingClient [as onIncoming] (node:_http_client:780:27)
+    at HTTPParser.parserOnHeadersComplete (node:_http_common:123:17)
+    at TLSSocket.socketOnData (node:_http_client:615:22)
+    at Axios.request (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:4731:41)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async speak (/data/data/com.termux/files/home/JavaKat/services/voice/voice_manager.js:109:26)
+    at async Object.execute (/data/data/com.termux/files/home/JavaKat/commands/fun/say.js:42:13)
+    at async Client.<anonymous> (/data/data/com.termux/files/home/JavaKat/bot.js:441:9)
+
+[2026-02-06T17:13:13.666Z] [ERROR] ElevenLabs TTS Request Failed (Status: 401)
+AxiosError: Request failed with status code 401
+    at settle (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:2106:12)
+    at RedirectableRequest.handleResponse (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:3439:9)
+    at RedirectableRequest.emit (node:events:508:28)
+    at RedirectableRequest._processResponse (/data/data/com.termux/files/home/JavaKat/node_modules/follow-redirects/index.js:409:10)
+    at RedirectableRequest._onNativeResponse (/data/data/com.termux/files/home/JavaKat/node_modules/follow-redirects/index.js:102:12)
+    at Object.onceWrapper (node:events:623:26)
+    at ClientRequest.emit (node:events:508:28)
+    at HTTPParser.parserOnIncomingClient [as onIncoming] (node:_http_client:780:27)
+    at HTTPParser.parserOnHeadersComplete (node:_http_common:123:17)
+    at TLSSocket.socketOnData (node:_http_client:615:22)
+    at Axios.request (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:4731:41)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async speak (/data/data/com.termux/files/home/JavaKat/services/voice/voice_manager.js:109:26)
+    at async Object.execute (/data/data/com.termux/files/home/JavaKat/commands/fun/say.js:42:13)
+    at async Client.<anonymous> (/data/data/com.termux/files/home/JavaKat/bot.js:441:9)
+
+[2026-02-06T17:13:37.497Z] [ERROR] ElevenLabs TTS Request Failed (Status: 401)
+AxiosError: Request failed with status code 401
+    at settle (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:2106:12)
+    at RedirectableRequest.handleResponse (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:3439:9)
+    at RedirectableRequest.emit (node:events:508:28)
+    at RedirectableRequest._processResponse (/data/data/com.termux/files/home/JavaKat/node_modules/follow-redirects/index.js:409:10)
+    at RedirectableRequest._onNativeResponse (/data/data/com.termux/files/home/JavaKat/node_modules/follow-redirects/index.js:102:12)
+    at Object.onceWrapper (node:events:623:26)
+    at ClientRequest.emit (node:events:508:28)
+    at HTTPParser.parserOnIncomingClient [as onIncoming] (node:_http_client:780:27)
+    at HTTPParser.parserOnHeadersComplete (node:_http_common:123:17)
+    at TLSSocket.socketOnData (node:_http_client:615:22)
+    at Axios.request (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:4731:41)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async speak (/data/data/com.termux/files/home/JavaKat/services/voice/voice_manager.js:109:26)
+    at async Object.execute (/data/data/com.termux/files/home/JavaKat/commands/fun/say.js:42:13)
+    at async Client.<anonymous> (/data/data/com.termux/files/home/JavaKat/bot.js:441:9)
+
+[2026-02-06T17:19:36.392Z] [ERROR] ElevenLabs TTS Request Failed (Status: 401)
+AxiosError: Request failed with status code 401
+    at settle (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:2106:12)
+    at RedirectableRequest.handleResponse (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:3439:9)
+    at RedirectableRequest.emit (node:events:508:28)
+    at RedirectableRequest._processResponse (/data/data/com.termux/files/home/JavaKat/node_modules/follow-redirects/index.js:409:10)
+    at RedirectableRequest._onNativeResponse (/data/data/com.termux/files/home/JavaKat/node_modules/follow-redirects/index.js:102:12)
+    at Object.onceWrapper (node:events:623:26)
+    at ClientRequest.emit (node:events:508:28)
+    at HTTPParser.parserOnIncomingClient [as onIncoming] (node:_http_client:780:27)
+    at HTTPParser.parserOnHeadersComplete (node:_http_common:123:17)
+    at TLSSocket.socketOnData (node:_http_client:615:22)
+    at Axios.request (/data/data/com.termux/files/home/JavaKat/node_modules/axios/dist/node/axios.cjs:4731:41)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async speak (/data/data/com.termux/files/home/JavaKat/services/voice/voice_manager.js:109:26)
+    at async Object.execute (/data/data/com.termux/files/home/JavaKat/commands/fun/vsay.js:42:13)
+    at async Client.<anonymous> (/data/data/com.termux/files/home/JavaKat/bot.js:441:9)
+
+[2026-02-06T17:55:38.913Z] [ERROR] speakAIResponse Error
+TypeError: genAITextClient.getGenerativeModel is not a function
+    at speakAIResponse (/data/data/com.termux/files/home/JavaKat/events/voice_interactions.js:33:39)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Object.handleVoiceInteraction (/data/data/com.termux/files/home/JavaKat/events/voice_interactions.js:78:30)
+    at async Client.<anonymous> (/data/data/com.termux/files/home/JavaKat/bot.js:486:28)
+
+[2026-02-06T22:22:39.234Z] [ERROR] speakAIResponse Error
+TypeError: genAITextClient.getGenerativeModel is not a function
+    at speakAIResponse (/data/data/com.termux/files/home/JavaKat/events/voice_interactions.js:33:39)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Object.execute (/data/data/com.termux/files/home/JavaKat/commands/fun/trigger.js:38:34)
+    at async Client.<anonymous> (/data/data/com.termux/files/home/JavaKat/bot.js:458:9)
+
+[2026-02-06T22:28:49.630Z] [ERROR] speakAIResponse Error
+TypeError: genAITextClient.getGenerativeModel is not a function
+    at speakAIResponse (/data/data/com.termux/files/home/JavaKat/events/voice_interactions.js:33:39)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Object.execute (/data/data/com.termux/files/home/JavaKat/commands/fun/trigger.js:38:34)
+    at async Client.<anonymous> (/data/data/com.termux/files/home/JavaKat/bot.js:458:9)
+
+[2026-02-06T22:30:19.312Z] [ERROR] speakAIResponse Error
+TypeError: genAITextClient.getGenerativeModel is not a function
+    at speakAIResponse (/data/data/com.termux/files/home/JavaKat/events/voice_interactions.js:33:39)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Object.execute (/data/data/com.termux/files/home/JavaKat/commands/fun/trigger.js:38:34)
+    at async Client.<anonymous> (/data/data/com.termux/files/home/JavaKat/bot.js:458:9)
+
+[2026-02-06T23:35:38.507Z] [ERROR] speakAIResponse Streaming Error
+TypeError: Cannot read properties of undefined (reading 'Symbol(Symbol.asyncIterator)')
+    at speakAIResponse (/data/data/com.termux/files/home/JavaKat/events/voice_interactions.js:60:48)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Object.handleVoiceInteraction (/data/data/com.termux/files/home/JavaKat/events/voice_interactions.js:123:30)
+    at async Client.<anonymous> (/data/data/com.termux/files/home/JavaKat/bot.js:486:28)
+
+[2026-02-06T23:36:45.978Z] [ERROR] speakAIResponse Streaming Error
+TypeError: Cannot read properties of undefined (reading 'Symbol(Symbol.asyncIterator)')
+    at speakAIResponse (/data/data/com.termux/files/home/JavaKat/events/voice_interactions.js:60:48)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Object.execute (/data/data/com.termux/files/home/JavaKat/commands/fun/trigger.js:38:34)
+    at async Client.<anonymous> (/data/data/com.termux/files/home/JavaKat/bot.js:458:9)
+
+[2026-02-06T23:57:57.643Z] [ERROR] speakAIResponse Hybrid Error
+TypeError: Cannot read properties of undefined (reading 'Symbol(Symbol.asyncIterator)')
+    at speakAIResponse (/data/data/com.termux/files/home/JavaKat/events/voice_interactions.js:83:48)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Object.execute (/data/data/com.termux/files/home/JavaKat/commands/fun/trigger.js:49:34)
+    at async Client.<anonymous> (/data/data/com.termux/files/home/JavaKat/bot.js:458:9)
+
