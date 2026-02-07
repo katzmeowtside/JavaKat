@@ -8,7 +8,7 @@ const { logError } = require('../../services/logging/file_logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
-        .setName('audio')
+        .setName('vaudio')
         .setDescription('Play a sound file from the audio folder.')
         .addStringOption(option => 
             option.setName('file')

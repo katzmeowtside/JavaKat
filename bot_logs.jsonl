@@ -372,3 +372,10 @@
 {"timestamp":"2026-02-07T06:59:31.621Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
 {"timestamp":"2026-02-07T06:59:31.668Z","level":"INFO","context":"Deepgram","message":"Deepgram Raw: \"\" (is_final: true)"}
 {"timestamp":"2026-02-07T06:59:31.676Z","level":"INFO","context":"Deepgram","message":"STT Stream closed for tr4sh0raclek4t"}
+{"timestamp":"2026-02-07T11:02:59.559Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T11:08:01.109Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T13:42:20.250Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T13:45:46.310Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}
+{"timestamp":"2026-02-07T14:03:22.201Z","level":"INFO","context":"Deploy Commands","message":"Started refreshing 14 application (/) commands globally."}
+{"timestamp":"2026-02-07T14:03:22.945Z","level":"INFO","context":"Deploy Commands","message":"Successfully reloaded 14 application (/) commands globally."}
+{"timestamp":"2026-02-07T14:26:12.550Z","level":"INFO","context":"","message":"Ready! Logged in as KatBot.js#9636. Debug Mode: false"}

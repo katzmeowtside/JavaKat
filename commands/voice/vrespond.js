@@ -6,12 +6,12 @@ const { logError } = require('../../services/logging/file_logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
-        .setName('trigger')
-        .setDescription('Manually trigger KatBot AI voice response.')
+        .setName('vrespond')
+        .setDescription('Make KatBot respond to a specific prompt in voice.')
         .addStringOption(option => 
             option.setName('prompt')
-                .setDescription('Prompt to start the conversation')
-                .setRequired(false)
+                .setDescription('The prompt you want KatBot to respond to')
+                .setRequired(true)
         )
         .addStringOption(option =>
             option.setName('context')
@@ -41,17 +41,17 @@ module.exports = {
             });
         }
 
-        const prompt = interaction.options.getString('prompt') || "Greetings!";
+        const prompt = interaction.options.getString('prompt');
         const context = interaction.options.getString('context') || 'casual';
         
         await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
 
         try {
             const responseText = await speakAIResponse(interaction.guild, interaction.member, interaction.client, prompt, context);
-            await interaction.editReply({ content: `🗣️ **[${context.toUpperCase()}] sent to voice:** ${responseText}` });
+            await interaction.editReply({ content: `🗣️ **[${context.toUpperCase()}] response:** ${responseText}` });
         } catch (error) {
-            logError(error, 'Failed to trigger voice automation');
-            await interaction.editReply({ content: `Failed to trigger automation: ${error.message}` });
+            logError(error, 'Failed to get voice response');
+            await interaction.editReply({ content: `Failed to get response: ${error.message}` });
         }
     },
 };

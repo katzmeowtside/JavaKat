@@ -5,7 +5,7 @@ const { logError } = require('../../services/logging/file_logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
-        .setName('leave')
+        .setName('vleave')
         .setDescription('Disconnect the bot from the voice channel.'),
 
     async execute(interaction) {

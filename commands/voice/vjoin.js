@@ -5,7 +5,7 @@ const { logError } = require('../../services/logging/file_logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
-        .setName('join')
+        .setName('vjoin')
         .setDescription('Make the bot join your current voice channel.'),
 
     async execute(interaction) {
