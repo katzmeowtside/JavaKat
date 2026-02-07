@@ -56,6 +56,7 @@ const { handleGuildCreate } = require('./services/core/onboarding');
 const { sendErrorLog } = require('./services/logging/logger');
 const { JsonStore } = require('./services/storage/json_store');
 const { getCaptcha, deleteCaptcha } = require('./services/security/captcha_store');
+const NarrationService = require('./services/dev/narration_service');
 
 // --- Config ---
 const config = JSON.parse(fs.readFileSync('config/bot_config.json', 'utf8'));
@@ -309,6 +310,13 @@ client.once('clientReady', () => {
     
     updateStatus(client);
     startVerificationLoop(client);
+
+    // --- Dev Narration Service ---
+    const isDevNarrationEnabled = process.argv.includes('--enable-dev-narration') || process.argv.includes('-dn');
+    if (isDevNarrationEnabled) {
+        const narrationService = new NarrationService(client);
+        narrationService.start();
+    }
 });
 
 // Guild Join Event

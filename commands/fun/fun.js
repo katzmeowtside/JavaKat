@@ -70,6 +70,7 @@ module.exports = {
                 .addSubcommand(sub => sub.setName('joust').setDescription('Dumpster Joust.'))
                 .addSubcommand(sub => sub.setName('dive').setDescription('Dumpster Dive.'))
                 .addSubcommand(sub => sub.setName('spin').setDescription('Slots.'))
+                .addSubcommand(sub => sub.setName('hangman').setDescription('Play a game of Hangman.'))
         ),
 
     async execute(interaction) {
@@ -152,6 +153,7 @@ module.exports = {
             if (subcommand === 'joust') await handleJoust(interaction);
             else if (subcommand === 'dive') await handleDive(interaction);
             else if (subcommand === 'spin') await handleSpin(interaction);
+            else if (subcommand === 'hangman') await handleHangman(interaction);
         }
     }
 };
@@ -204,4 +206,86 @@ async function handleSpin(interaction) {
     const win = r[0]===r[1] && r[1]===r[2];
     const embed = new EmbedBuilder().setTitle('🎰 Slots').setDescription(`[ ${r.join(' | ')} ]\n${win ? 'WINNER!' : 'Lost.'}`).setColor(win?0xFFD700:0xFF0000);
     await interaction.reply({ embeds: [embed] });
+}
+
+async function handleHangman(interaction) {
+    const words = ['JAVAKAT', 'DISCORD', 'NODEJS', 'JAVASCRIPT', 'DUMPSTER', 'RACCOON', 'WHISKERS', 'MEOW', 'CATNIP', 'SCRATCH'];
+    const word = words[Math.floor(Math.random() * words.length)];
+    let guessed = [];
+    let lives = 6;
+
+    const getDisplay = () => {
+        return word.split('').map(l => guessed.includes(l) ? l : '\\_').join(' ');
+    };
+
+    const getEmbed = (status = 'Guess a letter!') => {
+        return new EmbedBuilder()
+            .setTitle('🐱 Hangman')
+            .setDescription(`**${getDisplay()}**\n\nLives: ${'❤️'.repeat(lives)}${'🖤'.repeat(6 - lives)}\nGuessed: ${guessed.join(', ') || 'None'}\n\n${status}`)
+            .setColor(lives > 2 ? 0x00FF00 : 0xFF0000);
+    };
+
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const getMenu = () => {
+        const options = alphabet
+            .filter(l => !guessed.includes(l))
+            .map(l => new StringSelectMenuOptionBuilder().setLabel(l).setValue(l));
+        
+        if (options.length === 0) return null;
+
+        return new StringSelectMenuBuilder()
+            .setCustomId('hangman_chars')
+            .setPlaceholder('Pick a letter...')
+            .addOptions(options.slice(0, 25)); // Discord limit
+    };
+
+    const row = new ActionRowBuilder().addComponents(getMenu());
+    const response = await interaction.reply({ 
+        embeds: [getEmbed()], 
+        components: [row]
+    });
+
+    const collector = response.createMessageComponentCollector({ 
+        componentType: ComponentType.StringSelect, 
+        time: 120000 
+    });
+
+    collector.on('collect', async i => {
+        if (i.user.id !== interaction.user.id) {
+            return i.reply({ content: "This isn't your game!", flags: [MessageFlags.Ephemeral] });
+        }
+
+        const char = i.values[0];
+        guessed.push(char);
+
+        let status = 'Keep going!';
+        if (!word.includes(char)) {
+            lives--;
+            status = `Nope! No **${char}**.`;
+        } else {
+            status = `Yes! **${char}** is in there.`;
+        }
+
+        const isWin = word.split('').every(l => guessed.includes(l));
+        const isLoss = lives <= 0;
+
+        if (isWin || isLoss) {
+            collector.stop(isWin ? 'win' : 'loss');
+            const finalEmbed = new EmbedBuilder()
+                .setTitle(isWin ? '🎉 Victory!' : '💀 Game Over')
+                .setDescription(`The word was: **${word}**\n\n${isWin ? 'You saved the kitty!' : 'The kitty is sad.'}`)
+                .setColor(isWin ? 0x00FF00 : 0xFF0000);
+            await i.update({ embeds: [finalEmbed], components: [] });
+        } else {
+            const nextMenu = getMenu();
+            const nextRow = nextMenu ? [new ActionRowBuilder().addComponents(nextMenu)] : [];
+            await i.update({ embeds: [getEmbed(status)], components: nextRow });
+        }
+    });
+
+    collector.on('end', async (collected, reason) => {
+        if (reason === 'time') {
+            await interaction.editReply({ content: 'Game timed out.', components: [] });
+        }
+    });
 }
