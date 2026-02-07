@@ -38,8 +38,14 @@ async function joinChannel(channel, client) {
         const { handleVoiceStream, cleanupUserStream } = require('./voice_stream_listener');
         
         connection.receiver.speaking.on('start', (userId) => {
+            console.log(`[Speaking] User started speaking: ${userId}`);
             const user = client.users.cache.get(userId);
-            if (user) handleVoiceStream(connection, user, client);
+            if (user) {
+                console.log(`[Speaking] Identified user: ${user.tag}. Starting stream.`);
+                handleVoiceStream(connection, user, client);
+            } else {
+                console.log(`[Speaking] Could not identify user ${userId} in cache.`);
+            }
         });
 
         // Cleanup stream when user is removed from receiver (leaves VC)

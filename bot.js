@@ -4,6 +4,8 @@ const { Client, GatewayIntentBits, Collection, MessageFlags, Partials, ActivityT
 require('dotenv').config();
 
 // --- Services Imports ---
+const { getVoiceConnection } = require('@discordjs/voice');
+const { handleVoiceStream, cleanupUserStream } = require('./services/voice/voice_stream_listener');
 const { genAITextClient, /* checkRateLimit, getRemainingWaitTime */ } = require('./services/Google/client');
 const axios = require('axios');
 const { getSystemPrompt } = require('./services/ai/system_prompt');
@@ -565,6 +567,44 @@ client.on('messageCreate', async message => {
     await client.generateAIResponse(message, contentText, imageUrls, convoHistory, isCreator, guildIdStr);
 });
 
+// --- Voice State Update for Autonomous Listening ---
+client.on('voiceStateUpdate', (oldState, newState) => {
+    const guild = newState.guild;
+    const botId = client.user.id;
+    const connection = getVoiceConnection(guild.id);
 
+    // Scenario A: The Bot itself joins a channel
+    if (newState.member.id === botId && newState.channelId && oldState.channelId !== newState.channelId) {
+        console.log(`[VoiceState] Bot joined channel: ${newState.channel.name}`);
+        if (connection) {
+            newState.channel.members.forEach(member => {
+                if (!member.user.bot) {
+                    console.log(`[VoiceState] Initializing listener for existing member: ${member.user.tag}`);
+                    handleVoiceStream(connection, member.user, client);
+                }
+            });
+        } else {
+            console.log(`[VoiceState] Warning: No voice connection found after bot joined.`);
+        }
+    }
+
+    // If bot is not in a channel, no need to proceed for scenarios B and C
+    if (!connection) return;
+
+    const botChannelId = guild.members.me.voice.channelId;
+    if (!botChannelId) return;
+
+    // Scenario B: A user joins the channel the bot is currently in
+    if (newState.member.id !== botId && newState.channelId === botChannelId && oldState.channelId !== newState.channelId) {
+        console.log(`[VoiceState] User joined bot channel: ${newState.member.user.tag}`);
+        handleVoiceStream(connection, newState.member.user, client);
+    }
+
+    // Scenario C: A user leaves the bot's channel
+    if (oldState.member.id !== botId && oldState.channelId === botChannelId && newState.channelId !== botChannelId) {
+        console.log(`[VoiceState] User left bot channel: ${oldState.member.user.tag}`);
+        cleanupUserStream(oldState.member.id);
+    }
+});
 
 client.login(process.env.DISCORD_TOKEN);
