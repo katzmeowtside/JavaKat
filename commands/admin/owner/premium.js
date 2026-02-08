@@ -30,10 +30,8 @@ module.exports = {
 
         collector.on('collect', async i => {
             if (i.customId === 'prem_list') {
-                const list = Object.entries(premiumStore.all()).map(([id, d]) => `<@${id}>: ${d.tier}`).join('
-') || "None.";
-                await i.reply({ content: `**Premium Users:**
-${list}`, flags: [MessageFlags.Ephemeral] });
+                const list = Object.entries(premiumStore.all()).map(([id, d]) => `<@${id}>: ${d.tier}`).join('\n') || "None.";
+                await i.reply({ content: `**Premium Users:**\n${list}`, flags: [MessageFlags.Ephemeral] });
             }
             else if (i.customId === 'prem_add') {
                 const userRow = new ActionRowBuilder().addComponents(
