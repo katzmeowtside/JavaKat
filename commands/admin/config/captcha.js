@@ -89,8 +89,7 @@ module.exports = {
                 const row = new ActionRowBuilder().addComponents(
                     new ButtonBuilder().setCustomId(`verify_btn_${conf.verified_role_id}`).setLabel('Verify').setStyle(ButtonStyle.Success)
                 );
-                await interaction.channel.send({ content: "🛡️ **Server Verification**
-Click below to verify.", components: [row] });
+                await interaction.channel.send({ content: "🛡️ **Server Verification**\nClick below to verify.", components: [row] });
                 await i.reply({ content: "Verification message sent.", flags: [MessageFlags.Ephemeral] });
             }
         });
