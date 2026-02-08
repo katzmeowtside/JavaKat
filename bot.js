@@ -21,6 +21,11 @@ process.on('unhandledRejection', (reason, promise) => {
 const { Client, GatewayIntentBits, Collection, MessageFlags, Partials, ActivityType } = require('discord.js');
 require('dotenv').config();
 
+// --- Voice Components (Migrated from PodKats) ---
+const TranscriptBuffer = require('./services/voice/TranscriptBuffer');
+const DeepgramStreamingHandler = require('./services/voice/DeepgramStreamingHandler');
+const VoiceManager = require('./services/voice/VoiceManager');
+
 // --- Services Imports ---
 const { genAITextClient, /* checkRateLimit, getRemainingWaitTime */ } = require('./services/Google/client');
 const axios = require('axios');
@@ -86,6 +91,13 @@ const client = new Client({
     intents,
     partials: [Partials.Channel, Partials.Message, Partials.Reaction] 
 });
+
+const transcriptBuffer = new TranscriptBuffer(25);
+const stt = new DeepgramStreamingHandler(process.env.DEEPGRAM_API_KEY);
+const voiceManager = new VoiceManager(client, stt, transcriptBuffer);
+
+client.voiceManager = voiceManager;
+client.transcriptBuffer = transcriptBuffer;
 client.commands = new Collection();
 client.history = new Map();
 client.mockingState = new Map(); // Stores { userId: expirationTimestamp }
@@ -278,13 +290,11 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
 
                     // --- Autonomous Voice ---
                     try {
-                        const { getVoiceConnection, speak } = require('./services/voice/voice_manager');
-                        const connection = getVoiceConnection(message.guildId);
-                        if (connection) {
+                        if (voiceManager.connection) {
                             // Strip markdown for cleaner TTS
                             const ttsText = cleanReply.replace(/[*_`#]/g, '').trim();
                             if (ttsText) {
-                                await speak(message.guildId, ttsText);
+                                await voiceManager.speak(ttsText);
                             }
                         }
                     } catch (voiceErr) {
@@ -376,11 +386,10 @@ client.on('channelPinsUpdate', handleChannelPinsUpdate);
 client.on('guildMemberUpdate', handleGuildMemberUpdate);
 
 // Voice State Update for cleanup
-const { cleanupUserStream } = require('./services/voice/voice_listener');
 client.on('voiceStateUpdate', (oldState, newState) => {
     // If user left a channel or moved, cleanup their active stream
     if (oldState.channelId && oldState.channelId !== newState.channelId) {
-        cleanupUserStream(oldState.id);
+        stt.stopListening(oldState.id);
     }
 });
 
@@ -541,6 +550,59 @@ client.on('messageCreate', async message => {
 
     if (message.author.bot || !client.user) {
         return;
+    }
+
+    // --- Prefix Command Handling (Migrated from PodKats) ---
+    const prefix = "×";
+    if (message.content.startsWith(prefix)) {
+        const args = message.content.slice(prefix.length).trim().split(/ +/);
+        const commandName = args.shift().toLowerCase();
+
+        // Helper to send a message and delete it after a delay
+        const ephemeralReply = async (content, delay = 5000) => {
+            const msg = await message.reply(content);
+            setTimeout(() => msg.delete().catch(() => {}), delay);
+            return msg;
+        };
+
+        if (commandName === "j" || commandName === "join") {
+            const channel = message.member?.voice.channel;
+            if (channel) {
+                await voiceManager.joinChannel(channel);
+                return ephemeralReply("Joined voice channel. I'm listening... mrow.");
+            } else {
+                return ephemeralReply("Get in a voice channel first, dummy.");
+            }
+        }
+
+        if (commandName === "l" || commandName === "leave") {
+            voiceManager.leave();
+            return ephemeralReply("Later.");
+        }
+
+        if (commandName === "r" || commandName === "respond") {
+            const transcript = transcriptBuffer.getTranscript();
+            if (!transcript || transcript.trim().length === 0) {
+                return ephemeralReply("Nobody's said anything worth responding to yet.");
+            }
+
+            try {
+                const isCreator = (CREATOR_ID === message.author.id);
+                const guildIdStr = message.guild ? String(message.guild.id) : "dm";
+                const key = convoKey(message);
+                if (!history.has(key)) history.set(key, []);
+                const convoHistory = history.get(key);
+
+                // Clear transcript after processing response trigger
+                transcriptBuffer.clear();
+
+                await client.generateAIResponse(message, `TRANSCRIPT OF RECENT CONVERSATION:\n${transcript}\n\nPlease respond to the conversation above.`, [], convoHistory, isCreator, guildIdStr);
+                return;
+            } catch (err) {
+                logError(err, "Voice Respond Error");
+                return ephemeralReply("My brain glitched. Try again.");
+            }
+        }
     }
 
     // --- Autonomous Voice Interaction ---
