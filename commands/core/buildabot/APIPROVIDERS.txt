@@ -15,6 +15,10 @@ LIST OF  API PROVIDERS FOR AI
 - Price: $0.15–$1.25 per 1M input / $0.60–$10.00 per 1M output (GPT-4o mini to GPT-5 flagship).
 - Why: They charge a premium just for being OpenAI. GPT-4o mini is a decent deal, but if you want the full power of GPT-5, prepare to pay through the nose.
 
+5. OpenRouter (The Aggregator)
+- Price: Variable (Aggregates OpenAI, Anthropic, Google, and Open Source models).
+- Why: A single API that gives you access to almost every major model. Great for flexibility and comparing model performance without multiple accounts.
+
 VOICE & AUDIO PROVIDERS
 1. ElevenLabs (The Gold Standard)
 - Premium, human-grade TTS with emotional depth. Best for personality-driven bots.
