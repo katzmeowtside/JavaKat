@@ -27,11 +27,6 @@ VOICE & AUDIO PROVIDERS
 5. OpenVoice (MyShell)
 - Versatile voice cloning and generation capabilities.
 
-######NOT CURRENTLY WORKING WITH ANTHROPIC MODELS DUE TO PRICING
-5. Anthropic (The "Safety" Tax) (I cannot test AI Features without an API as they DO NOT offer a free tier)
-- Price: $3.00–$5.00 per 1M input / $15.00–$25.00 per 1M output (Claude 3.5 Sonnet to 4.5 Opus).
-- Why: They claim their models are "safer" and "smarter," but mostly they’re just more expensive. It’s the high-end boutique of AI where everything costs three times more for no reason.
-
 
 If you decide to run your bot on free API tiers, you aren’t just "saving money"—you are essentially putting your bot on a diet of digital crumbs and hoping it doesn’t faint in front of your users.
 
