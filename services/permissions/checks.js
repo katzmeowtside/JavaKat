@@ -2,10 +2,7 @@ const { PermissionsBitField } = require('discord.js');
 
 async function isServerModOrAdmin(client, interaction) {
     // Check if the user is the bot owner
-    // client.application.owner is a User or Team object, need to get its ID
-    const botOwner = await client.application.fetch(); // Fetches application info including owner
-    const isOwner = (botOwner.owner.id === interaction.user.id);
-    if (isOwner) {
+    if (await isOwner(client, interaction)) {
         return true;
     }
 
@@ -27,8 +24,15 @@ async function isServerModOrAdmin(client, interaction) {
 }
 
 async function isOwner(client, interaction) {
-    const botOwner = await client.application.fetch();
-    return botOwner.owner.id === interaction.user.id;
+    const app = await client.application.fetch();
+    if (app.owner.tag) {
+        // Owner is a User
+        return app.owner.id === interaction.user.id;
+    } else if (app.owner.members) {
+        // Owner is a Team
+        return app.owner.members.has(interaction.user.id);
+    }
+    return false;
 }
 
 module.exports = {

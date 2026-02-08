@@ -463,13 +463,21 @@ client.on('interactionCreate', async interaction => {
             const devId = '1429887737053581474'; // The developer's user ID
 
             try {
-                // Extract data from the modal
-                const botName = interaction.fields.getTextInputValue('botName');
-                const corePurpose = interaction.fields.getTextInputValue('corePurpose');
-                const features = interaction.fields.getTextInputValue('features');
-                const vibe = interaction.fields.getTextInputValue('vibe');
-                const apiProvider = interaction.fields.getTextInputValue('apiProvider') || 'Not specified';
-                const specialRequests = interaction.fields.getTextInputValue('specialRequests') || 'None';
+                // Extract data from the modal safely
+                const getField = (id, fallback = 'Not specified') => {
+                    try {
+                        return interaction.fields.getTextInputValue(id) || fallback;
+                    } catch (e) {
+                        return fallback;
+                    }
+                };
+
+                const botName = getField('botName');
+                const corePurpose = getField('corePurpose');
+                const features = getField('features');
+                const vibe = getField('vibe');
+                const apiProvider = getField('apiProvider');
+                const specialRequests = getField('specialRequests', 'None');
 
                 logInfo(`Bot Application Data for ${botName}`, 'Modal');
 

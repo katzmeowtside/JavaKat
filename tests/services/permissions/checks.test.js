@@ -9,7 +9,7 @@ describe('checks', () => {
         mockClient = {
             application: {
                 fetch: jest.fn().mockResolvedValue({
-                    owner: { id: 'owner-id' }
+                    owner: { id: 'owner-id', tag: 'Owner#1234' }
                 })
             }
         };
@@ -41,6 +41,16 @@ describe('checks', () => {
         it('should return false for other users', async () => {
             mockInteraction.user.id = 'user-id';
             expect(await isOwner(mockClient, mockInteraction)).toBe(false);
+        });
+
+        it('should return true for team member owner', async () => {
+            mockClient.application.fetch.mockResolvedValue({
+                owner: { 
+                    members: new Map([['team-member-id', {}]]) 
+                }
+            });
+            mockInteraction.user.id = 'team-member-id';
+            expect(await isOwner(mockClient, mockInteraction)).toBe(true);
         });
     });
 

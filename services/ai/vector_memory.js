@@ -39,8 +39,10 @@ class VectorMemory {
             throw new Error("GenAI client not initialized");
         }
         try {
-            const model = genAITextClient.getGenerativeModel({ model: this.model });
-            const result = await model.embedContent(text);
+            const result = await genAITextClient.models.embedContent({
+                model: this.model,
+                contents: [{ parts: [{ text: text }] }]
+            });
             return result.embedding.values;
         } catch (e) {
             logError(e, `Failed to get embedding for text: ${text.substring(0, 50)}...`);

@@ -132,23 +132,45 @@ module.exports = {
                 new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('botName').setLabel("Bot Name").setStyle(TextInputStyle.Short).setRequired(true)),
                 new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('corePurpose').setLabel("Purpose").setStyle(TextInputStyle.Paragraph).setRequired(true)),
                 new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('features').setLabel("Features").setStyle(TextInputStyle.Paragraph).setRequired(true)),
-                new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('vibe').setLabel("Vibe").setStyle(TextInputStyle.Paragraph).setRequired(true))
+                new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('apiProvider').setLabel("Preferred API Provider").setStyle(TextInputStyle.Short).setPlaceholder("e.g., OpenAI, Gemini").setRequired(false)),
+                new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('specialRequests').setLabel("Special Requests").setStyle(TextInputStyle.Paragraph).setRequired(false))
             );
             await interaction.showModal(modal);
         }
         else if (group === 'forhire') {
+            if (subcommand === 'view_pricing') {
+                const embed = new EmbedBuilder()
+                    .setTitle('💰 Bot Development Pricing')
+                    .setColor(0x5865F2)
+                    .setDescription('Flexible tiers for every project. Prices are for labor and delivery.')
+                    .addFields(
+                        { name: '1. Basic Bots', value: '• $1.50 (No AI) / $5 (Basic AI)\n• Singular, repetitive tasks (announcements, basic moderation).', inline: false },
+                        { name: '2. Medium Complexity', value: '• $10 (Flat Rate)\n• Multi-taskers (weather, dice, basic API stats, 5-6 tools).', inline: false },
+                        { name: '3. Advanced Bots', value: '• $15 (No Economy) / $20-$30 (With Economy)\n• Full-scale ecosystems, LLM personality, complex integrations.', inline: false },
+                        { name: 'API & Management', value: '• Provide your own keys (OpenAI/Gemini) for best value.\n• Managed Access: $10/mo ($5 Fee + $5 Credit).', inline: false },
+                        { name: 'Hosting Tiers', value: '• DIY: $0\n• Bug Fixes Only: $3/mo\n• Upgrades/Maintenance: $5/mo\n• Minimalist Hosting: $5/mo\n• Deluxe (Hands-off): $10/mo\n• Partnership (Collab): $10/mo', inline: true },
+                        { name: 'One-Offs', value: '• Aesthetic (PFP): $2\n• Setup Manual: $2\n• One-time Patch: $5\n• Manual Upgrade: $5/req', inline: true }
+                    )
+                    .setFooter({ text: 'All sales are final. No refunds.' });
+                
+                return interaction.reply({ embeds: [embed], flags: [MessageFlags.Ephemeral] });
+            }
+
             const map = {
                 'list_features': ['FEAT MENU.txt', '📝 Features'],
                 'list_vibes': ['vibe.txt', '🎭 Vibes'],
                 'list_providers': ['APIPROVIDERS.txt', '🔌 Providers'],
-                'list_models': ['models.txt', '🧠 Models'],
-                'view_pricing': ['pricemenu.txt', '💰 Pricing']
+                'list_models': ['models.txt', '🧠 Models']
             };
             const [file, title] = map[subcommand];
             const content = getInfo(file);
             const embeds = [];
             for(let i=0; i<content.length; i+=4096) {
-                embeds.push(new EmbedBuilder().setTitle(i===0?title:'').setDescription(content.substring(i, i+4096)).setColor(0x5865F2));
+                const embed = new EmbedBuilder()
+                    .setDescription(content.substring(i, i+4096))
+                    .setColor(0x5865F2);
+                if (i === 0) embed.setTitle(title);
+                embeds.push(embed);
             }
             await interaction.reply({ embeds, flags: [MessageFlags.Ephemeral] });
         }
