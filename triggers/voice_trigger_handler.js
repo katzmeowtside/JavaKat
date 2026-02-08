@@ -1,6 +1,6 @@
 const transcriptBuffer = require('../services/voice/transcript_buffer');
 const { getSpeechStream } = require('../services/voice/tts_service');
-const { playAudio } = require('../services/voice/voice_manager');
+const { playAudio } = require('../services/voice/voice_manager_old');
 const { getSystemPrompt } = require('../services/ai/system_prompt');
 const { genAITextClient } = require('../services/Google/client');
 const { get_text_model, get_max_completion_tokens, get_temperature } = require('../services/ai/engine');

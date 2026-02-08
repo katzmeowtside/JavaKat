@@ -21,8 +21,7 @@ class DeepgramStreamingHandler extends EventEmitter {
         console.log(`\x1b[36m${logEntry}\x1b[0m`); // Cyan color for transcripts
 
         // Log to file
-        fs.appendFileSync(this.logFile, logEntry + "
-");
+        fs.appendFileSync(this.logFile, logEntry + "\n");
     }
 
     async listenToUser(receiver, userId, username, transcriptBuffer) {

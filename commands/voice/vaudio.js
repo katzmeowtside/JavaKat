@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, MessageFlags } = require('discord.js');
-const { playFile, getVoiceConnection, joinChannel } = require('../../services/voice/voice_manager');
+const { playFile, getVoiceConnection, joinChannel } = require('../../services/voice/voice_manager_old');
 const { checkPaywall } = require('../../services/permissions/paywall');
 const fs = require('fs');
 const path = require('path');

@@ -15,8 +15,7 @@ class TranscriptBuffer {
     }
 
     getTranscript() {
-        return this.buffer.join('
-');
+        return this.buffer.join('\n');
     }
 
     clear() {

@@ -1,6 +1,6 @@
 const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 const { speakAIResponse } = require('../../events/voice_interactions');
-const { getVoiceConnection } = require('../../services/voice/voice_manager');
+const { getVoiceConnection } = require('../../services/voice/voice_manager_old');
 const { checkPaywall } = require('../../services/permissions/paywall');
 const { logError } = require('../../services/logging/file_logger');
 

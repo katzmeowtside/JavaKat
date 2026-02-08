@@ -1,5 +1,5 @@
 const { getSpeechStream } = require('../services/voice/tts_service');
-const { playAudio, getVoiceConnection } = require('../services/voice/voice_manager');
+const { playAudio, getVoiceConnection } = require('../services/voice/voice_manager_old');
 const { logError } = require('../services/logging/file_logger');
 
 // AI Services

@@ -1,6 +1,6 @@
 const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 const { handleVoiceTrigger } = require('../../triggers/voice_trigger_handler');
-const { getVoiceConnection } = require('../../services/voice/voice_manager');
+const { getVoiceConnection } = require('../../services/voice/voice_manager_old');
 
 module.exports = {
     data: new SlashCommandBuilder()
