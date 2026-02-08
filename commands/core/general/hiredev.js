@@ -12,7 +12,7 @@ function getInfo(fileName) {
 
 module.exports = {
     data: new SlashCommandBuilder()
-        .setName('menu4custom')
+        .setName('hiredev')
         .setDescription('Custom bot services menu.'),
 
     async execute(interaction) {
