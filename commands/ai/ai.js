@@ -3,6 +3,7 @@ const {
     MessageFlags 
 } = require('discord.js');
 const { MemoryStore } = require('../../services/ai/memory_store');
+const vectorMemory = require('../../services/ai/vector_memory');
 const { convoKey } = require('../../services/ai/prompt_builder');
 const { get_creator_id } = require('../../services/ai/engine');
 
@@ -39,6 +40,7 @@ module.exports = {
             if (subcommand === 'remember') {
                 const text = interaction.options.getString('text');
                 memoryStore.saveUserMemory(userId, guildId, text);
+                vectorMemory.addMemory(text, { userId, guildId }).catch(e => console.error("Vector save failed", e));
                 await interaction.reply({ content: `🧠 **Remembered:** "${text}"`, flags: [MessageFlags.Ephemeral] });
             } else if (subcommand === 'list') {
                 const memories = memoryStore.getUserMemories(userId, guildId);

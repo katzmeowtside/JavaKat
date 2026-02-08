@@ -20,7 +20,7 @@
   },
   "1465623432296403018": {
     "welcome_channel": "1468606813267034416",
-    "welcome_message": null,
+    "welcome_message": "$ cd ~/.katlabs/dev <a:MatrixCodeRain:1454361674323853486>  Welcome, {member.mention}. You're now in an experimental landing and this environment is *live*",
     "autorole_enabled": false,
     "autorole_id": "1468720725400621056",
     "captcha_enabled": true,

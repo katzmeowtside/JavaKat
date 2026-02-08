@@ -33,6 +33,7 @@ const {
     get_max_turns
 } = require('./services/ai/engine');
 const { MemoryStore } = require('./services/ai/memory_store');
+const vectorMemory = require('./services/ai/vector_memory');
 const { convoKey, stripBotMentions, pickMeow, buildUserContent } = require('./services/ai/prompt_builder');
 const { sendLargeMessageService } = require('./services/discord_utils');
 const { checkPaywall, recordUsage, getUserCapabilities } = require('./services/permissions/paywall');
@@ -139,7 +140,19 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
     }
 
         try {
-            let systemPrompt = await getSystemPrompt(message.author.id, message.member, isCreator);
+            // Semantic Memory Retrieval
+            let vectorContext = "";
+            try {
+                const vectorMemories = await vectorMemory.search(contentText, 3, { userId: message.author.id, guildId: guildIdStr });
+                if (vectorMemories.length > 0) {
+                    vectorContext = "\n\n### RELEVANT MEMORIES (SEMANTIC) ###\n" + 
+                                    vectorMemories.map(m => `- ${m.text}`).join('\n');
+                }
+            } catch (err) {
+                logWarn(err, "Vector Memory Search Failed");
+            }
+
+            let systemPrompt = await getSystemPrompt(message.author.id, message.member, isCreator, vectorContext);
             
             if (message.client.debugMode) {
                 const errors = getRecentErrors();
@@ -238,6 +251,9 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
                         const memoryContent = match.replace(/^\[MEMORY:\s*/, "").replace(/\]$/, "").trim();
                         if (memoryContent) {
                             memoryStore.saveUserMemory(message.author.id, guildIdStr, memoryContent);
+                            // Async vector save
+                            vectorMemory.addMemory(memoryContent, { userId: message.author.id, guildId: guildIdStr })
+                                .catch(e => logError(e, "Vector Save Error"));
                         }
                     }
                 }
