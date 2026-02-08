@@ -12,7 +12,7 @@ if (!token || !clientId) {
 const rest = new REST({ version: '10' }).setToken(token);
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
-client.once('ready', async () => {
+client.once('clientReady', async () => {
     console.log(`Logged in as ${client.user.tag}`);
     const guilds = await client.guilds.fetch();
     console.log(`Found ${guilds.size} guilds. Clearing guild-specific commands...`);
