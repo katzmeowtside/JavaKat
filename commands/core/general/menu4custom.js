@@ -42,24 +42,12 @@ module.exports = {
                     .setColor(0x5865F2)
                     .setDescription('Flexible tiers for every project. Prices are for labor and delivery.')
                     .addFields(
-                        { name: '1. Basic Bots', value: '• $1.50 (No AI) / $5 (Basic AI)
-• Singular, repetitive tasks (announcements, basic moderation).', inline: false },
-                        { name: '2. Medium Complexity', value: '• $10 (Flat Rate)
-• Multi-taskers (weather, dice, basic API stats, 5-6 tools).', inline: false },
-                        { name: '3. Advanced Bots', value: '• $15 (No Economy) / $20-$30 (With Economy)
-• Full-scale ecosystems, LLM personality, complex integrations.', inline: false },
-                        { name: 'API & Management', value: '• Provide your own keys (OpenAI/Gemini) for best value.
-• Managed Access: $10/mo ($5 Fee + $5 Credit).', inline: false },
-                        { name: 'Hosting Tiers', value: '• DIY: $0
-• Bug Fixes Only: $3/mo
-• Upgrades/Maintenance: $5/mo
-• Minimalist Hosting: $5/mo
-• Deluxe (Hands-off): $10/mo
-• Partnership (Collab): $10/mo', inline: true },
-                        { name: 'One-Offs', value: '• Aesthetic (PFP): $2
-• Setup Manual: $2
-• One-time Patch: $5
-• Manual Upgrade: $5/req', inline: true }
+                        { name: '1. Basic Bots', value: '• $1.50 (No AI) / $5 (Basic AI)\n• Singular, repetitive tasks (announcements, basic moderation).', inline: false },
+                        { name: '2. Medium Complexity', value: '• $10 (Flat Rate)\n• Multi-taskers (weather, dice, basic API stats, 5-6 tools).', inline: false },
+                        { name: '3. Advanced Bots', value: '• $15 (No Economy) / $20-$30 (With Economy)\n• Full-scale ecosystems, LLM personality, complex integrations.', inline: false },
+                        { name: 'API & Management', value: '• Provide your own keys (OpenAI/Gemini) for best value.\n• Managed Access: $10/mo ($5 Fee + $5 Credit).', inline: false },
+                        { name: 'Hosting Tiers', value: '• DIY: $0\n• Bug Fixes Only: $3/mo\n• Upgrades/Maintenance: $5/mo\n• Minimalist Hosting: $5/mo\n• Deluxe (Hands-off): $10/mo\n• Partnership (Collab): $10/mo', inline: true },
+                        { name: 'One-Offs', value: '• Aesthetic (PFP): $2\n• Setup Manual: $2\n• One-time Patch: $5\n• Manual Upgrade: $5/req', inline: true }
                     )
                     .setFooter({ text: 'All sales are final. No refunds.' });
                 await i.reply({ embeds: [embed], flags: [MessageFlags.Ephemeral] });
@@ -86,7 +74,11 @@ module.exports = {
                 const content = getInfo(file);
                 const embeds = [];
                 for(let j=0; j<content.length; j+=4096) {
-                    embeds.push(new EmbedBuilder().setTitle(j===0?title:'').setDescription(content.substring(j, j+4096)).setColor(0x5865F2));
+                    const embed = new EmbedBuilder()
+                        .setDescription(content.substring(j, j+4096))
+                        .setColor(0x5865F2);
+                    if (j === 0) embed.setTitle(title);
+                    embeds.push(embed);
                 }
                 await i.reply({ embeds, flags: [MessageFlags.Ephemeral] });
             }
