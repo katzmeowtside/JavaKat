@@ -35,7 +35,7 @@ module.exports = {
         .addSubcommand(sub => sub.setName('feedback').setDescription('Send feedback.')
             .addStringOption(o => o.setName('type').setDescription('Type').setRequired(true).addChoices({name:'Bug',value:'bug'},{name:'Suggestion',value:'suggestion'},{name:'General',value:'feedback'}))
             .addStringOption(o => o.setName('message').setDescription('Message').setRequired(true)))
-        .addSubcommand(sub => sub.setName('hire').setDescription('Apply for custom bot.'))
+        .addSubcommand(sub => sub.setName('hirekat').setDescription('Apply for custom bot.'))
         .addSubcommandGroup(group => 
             group.setName('forhire').setDescription('Custom bot info menus.')
                 .addSubcommand(sub => sub.setName('list_features').setDescription('Feature menu.'))
@@ -126,7 +126,7 @@ module.exports = {
                 await interaction.reply({ content: "Error sending feedback.", flags: [MessageFlags.Ephemeral] });
             }
         }
-        else if (subcommand === 'hire') {
+        else if (subcommand === 'hirekat') {
             const modal = new ModalBuilder().setCustomId('hireDevModal').setTitle('Bot App');
             modal.addComponents(
                 new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('botName').setLabel("Bot Name").setStyle(TextInputStyle.Short).setRequired(true)),
