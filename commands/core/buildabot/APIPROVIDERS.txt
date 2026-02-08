@@ -15,6 +15,18 @@ LIST OF  API PROVIDERS FOR AI
 - Price: $0.15–$1.25 per 1M input / $0.60–$10.00 per 1M output (GPT-4o mini to GPT-5 flagship).
 - Why: They charge a premium just for being OpenAI. GPT-4o mini is a decent deal, but if you want the full power of GPT-5, prepare to pay through the nose.
 
+VOICE & AUDIO PROVIDERS
+1. ElevenLabs (The Gold Standard)
+- Premium, human-grade TTS with emotional depth. Best for personality-driven bots.
+2. Deepgram (The Speed King)
+- Ultra-low latency STT and TTS. Perfect for real-time voice interactions.
+3. Whisper (OpenAI / Open Source)
+- The industry standard for high-accuracy STT transcription.
+4. Coqui TTS / Piper (Self-Hosted Options)
+- High performance, low-cost (or free) alternatives for local hosting.
+5. OpenVoice (MyShell)
+- Versatile voice cloning and generation capabilities.
+
 ######NOT CURRENTLY WORKING WITH ANTHROPIC MODELS DUE TO PRICING
 5. Anthropic (The "Safety" Tax) (I cannot test AI Features without an API as they DO NOT offer a free tier)
 - Price: $3.00–$5.00 per 1M input / $15.00–$25.00 per 1M output (Claude 3.5 Sonnet to 4.5 Opus).

@@ -67,3 +67,9 @@ FEAT MENU
 - Banter Tools: Automated roasts, joke battles, or rumor networks
 - Confessionals: Anonymous posting features where users guess the author
 - Debate Club: Arguing ridiculous or user-defined topics with bot judging
+
+13. VOICE & AUDIO INTEGRATION
+- Text-to-Speech (TTS): Bot can speak in voice channels using various high-quality AI voices
+- Speech-to-Text (STT): Bot can listen to and transcribe users in real-time
+- Autonomous Voice: Bot can trigger its own voice responses based on conversation flow
+- Keyword Voice Triggers: Responds when specific words are spoken in a voice channel

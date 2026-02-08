@@ -45,6 +45,7 @@ module.exports = {
                         { name: '1. Basic Bots', value: '• $1.50 (No AI) / $5 (Basic AI)\n• Singular, repetitive tasks (announcements, basic moderation).', inline: false },
                         { name: '2. Medium Complexity', value: '• $10 (Flat Rate)\n• Multi-taskers (weather, dice, basic API stats, 5-6 tools).', inline: false },
                         { name: '3. Advanced Bots', value: '• $15 (No Economy) / $20-$30 (With Economy)\n• Full-scale ecosystems, LLM personality, complex integrations.', inline: false },
+                        { name: 'Voice Add-ons (NEW)', value: '• Basic (TTS/STT): +$30-$40\n• Advanced (Active Listening/Triggers): +$50', inline: false },
                         { name: 'API & Management', value: '• Provide your own keys (OpenAI/Gemini) for best value.\n• Managed Access: $10/mo ($5 Fee + $5 Credit).', inline: false },
                         { name: 'Hosting Tiers', value: '• DIY: $0\n• Bug Fixes Only: $3/mo\n• Upgrades/Maintenance: $5/mo\n• Minimalist Hosting: $5/mo\n• Deluxe (Hands-off): $10/mo\n• Partnership (Collab): $10/mo', inline: true },
                         { name: 'One-Offs', value: '• Aesthetic (PFP): $2\n• Setup Manual: $2\n• One-time Patch: $5\n• Manual Upgrade: $5/req', inline: true }

@@ -9,6 +9,15 @@ These handle handfuls of related features. They can manage a small suite of comm
 3. Advanced Bots (The Ecosystems) - $15 (Without Eco) / $20-$30 (Depending on Economy complexity)
 These are full-scale platforms. They don't just "do things"; they manage entire environments. They handle everything from complex economy systems and automated moderation to integrating with three different social media APIs and an LLM for "personality." At this level, the bot is essentially a piece of enterprise software disguised as a chat participant.
 
+VOICE INTEGRATION ADD-ONS (NEW)
+
+• Basic Voice Addition: +$30 to $40
+  - Includes Text-to-Speech (TTS) and/or Speech-to-Text (STT) capabilities.
+  - Price varies depending on the complexity of the API and models used.
+• Advanced Voice Engine: +$50
+  - Includes active listening, real-time processing, and voice triggers.
+  - Bot can autonomously respond to users in voice channels based on flow.
+
 
 API COSTS & MANAGEMENT
 
