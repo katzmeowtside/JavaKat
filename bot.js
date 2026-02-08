@@ -92,7 +92,7 @@ const client = new Client({
     partials: [Partials.Channel, Partials.Message, Partials.Reaction] 
 });
 
-const transcriptBuffer = new TranscriptBuffer(25);
+const transcriptBuffer = new TranscriptBuffer(30);
 const stt = new DeepgramStreamingHandler(process.env.DEEPGRAM_API_KEY);
 const voiceManager = new VoiceManager(client, stt, transcriptBuffer);
 
@@ -124,7 +124,7 @@ for (const folder of commandFolders) {
 }
 
 // --- AI Response Logic ---
-client.generateAIResponse = async function(message, contentText, imageUrls, convoHistory, isCreator, guildIdStr) {
+client.generateAIResponse = async function(message, contentText, imageUrls, convoHistory, isCreator, guildIdStr, voiceOnly = false) {
     if (!genAITextClient) {
         await message.reply("My AI brain is missing! (API Key not configured)");
         return;
@@ -286,7 +286,10 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
     
                 if (cleanReply) {
                     convoHistory.push({ role: "assistant", content: cleanReply });
-                    await sendLargeMessageService(message, cleanReply);
+                    
+                    if (!voiceOnly) {
+                        await sendLargeMessageService(message, cleanReply);
+                    }
 
                     // --- Autonomous Voice ---
                     try {
@@ -586,6 +589,10 @@ client.on('messageCreate', async message => {
                 return ephemeralReply("Nobody's said anything worth responding to yet.");
             }
 
+            if (!voiceManager.connection) {
+                return ephemeralReply("I'm not in a voice channel. Use ×join first.");
+            }
+
             try {
                 const isCreator = (CREATOR_ID === message.author.id);
                 const guildIdStr = message.guild ? String(message.guild.id) : "dm";
@@ -596,7 +603,8 @@ client.on('messageCreate', async message => {
                 // Clear transcript after processing response trigger
                 transcriptBuffer.clear();
 
-                await client.generateAIResponse(message, `TRANSCRIPT OF RECENT CONVERSATION:\n${transcript}\n\nPlease respond to the conversation above.`, [], convoHistory, isCreator, guildIdStr);
+                // Pass voiceOnly = true
+                await client.generateAIResponse(message, `TRANSCRIPT OF RECENT CONVERSATION:\n${transcript}\n\nPlease respond to the conversation above.`, [], convoHistory, isCreator, guildIdStr, true);
                 return;
             } catch (err) {
                 logError(err, "Voice Respond Error");
