@@ -14,9 +14,7 @@ module.exports = {
         const memories = memoryStore.getUserMemories(userId, guildId);
         
         if (memories.length === 0) return interaction.reply({ content: "No memories found.", flags: [MessageFlags.Ephemeral] });
-        const list = memories.map((m, i) => ``${i + 1}.` ${m}`).join('
-');
-        await interaction.reply({ content: `**Memories:**
-${list}`, flags: [MessageFlags.Ephemeral] });
+        const list = memories.map((m, i) => `\`${i + 1}.\` ${m}`).join('\n');
+        await interaction.reply({ content: `**Memories:**\n${list}`, flags: [MessageFlags.Ephemeral] });
     }
 };
