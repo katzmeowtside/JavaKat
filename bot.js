@@ -104,24 +104,31 @@ client.mockingState = new Map(); // Stores { userId: expirationTimestamp }
 const history = client.history;
 
 // Load Commands
-const foldersPath = path.join(__dirname, 'commands');
-const commandFolders = fs.readdirSync(foldersPath);
+const commandsPath = path.join(__dirname, 'commands');
 
-for (const folder of commandFolders) {
-    const commandsPath = path.join(foldersPath, folder);
-    if (!fs.lstatSync(commandsPath).isDirectory()) continue;
-    const commandFiles = fs.readdirSync(commandsPath).filter(file => file.endsWith('.js'));
-    for (const file of commandFiles) {
-        const filePath = path.join(commandsPath, file);
-        const command = require(filePath);
-        if ('data' in command && 'execute' in command) {
-            command.category = folder; // Store folder name as category
-            client.commands.set(command.data.name, command);
-        } else {
-            logWarn(`The command at ${filePath} is missing a required "data" or "execute" property.`, 'Command Loader');
+function loadCommandsRecursively(dir) {
+    const files = fs.readdirSync(dir);
+    for (const file of files) {
+        const filePath = path.join(dir, file);
+        const stat = fs.statSync(filePath);
+        if (stat.isDirectory()) {
+            loadCommandsRecursively(filePath);
+        } else if (file.endsWith('.js')) {
+            const command = require(filePath);
+            if ('data' in command && 'execute' in command) {
+                // Determine category from the parent directory name inside 'commands/'
+                const relativePath = path.relative(commandsPath, filePath);
+                const category = relativePath.split(path.sep)[0];
+                command.category = category;
+                client.commands.set(command.data.name, command);
+            } else {
+                logWarn(`The command at ${filePath} is missing a required "data" or "execute" property.`, 'Command Loader');
+            }
         }
     }
 }
+
+loadCommandsRecursively(commandsPath);
 
 // --- AI Response Logic ---
 client.generateAIResponse = async function(message, contentText, imageUrls, convoHistory, isCreator, guildIdStr, voiceOnly = false) {
