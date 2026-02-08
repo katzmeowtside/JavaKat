@@ -145,8 +145,20 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
             try {
                 const vectorMemories = await vectorMemory.search(contentText, 3, { userId: message.author.id, guildId: guildIdStr });
                 if (vectorMemories.length > 0) {
-                    vectorContext = "\n\n### RELEVANT MEMORIES (SEMANTIC) ###\n" + 
-                                    vectorMemories.map(m => `- ${m.text}`).join('\n');
+                    const sanitize = (val) => val
+                        .replace(/```[\s\S]*?```/g, "") // Strip triple backtick blocks
+                        .replace(/`/g, "")             // Remove inline backticks
+                        .replace(/^\s+/gm, "")         // Remove leading indentation
+                        .trim();
+
+                    const sanitizedMems = vectorMemories
+                        .map(m => sanitize(m.text))
+                        .filter(t => t.length > 0);
+
+                    if (sanitizedMems.length > 0) {
+                        vectorContext = "\n\n### RELEVANT MEMORIES (SEMANTIC) ###\n" + 
+                                        sanitizedMems.map(t => `- ${t}`).join('\n');
+                    }
                 }
             } catch (err) {
                 logWarn(err, "Vector Memory Search Failed");
