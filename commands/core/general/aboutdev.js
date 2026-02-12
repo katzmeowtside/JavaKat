@@ -14,6 +14,7 @@ Kat approaches development with a hands-on, systems-level mindset. If something 
             .setAuthor({ name: 'Kat', iconURL: interaction.client.user.displayAvatarURL() })
             .setDescription(`**Developer:** <@1429887737053581474>\n\n${bio}`)
             .setColor(0x000000)
+            .addFields({ name: '🌐 Website', value: 'https://feedthekat.lol' })
             .setFooter({ text: 'Driven by curiosity and code.' });
             
         await interaction.reply({ embeds: [embed] });
