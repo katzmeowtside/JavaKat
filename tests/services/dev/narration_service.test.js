@@ -42,8 +42,7 @@ async function test() {
         area: 'Test',
         motivation: 'Unit testing',
         outcome: 'Verified'
-    }) + '
-');
+    }) + '\n');
 
     mockStdin.push(null); // End of stream
 

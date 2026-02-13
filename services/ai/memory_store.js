@@ -64,18 +64,6 @@ class MemoryStore {
         return false;
     }
 
-    updateUserMemory(userId, guildId, index, newText) {
-        const key = `${userId}:${guildId}`;
-        const memoryList = this.allMemories[key] || [];
-        if (index >= 0 && index < memoryList.length) {
-            memoryList[index] = newText;
-            this.allMemories[key] = memoryList;
-            fs.writeFileSync(this.memoryPath, JSON.stringify(this.allMemories, null, 2), 'utf-8');
-            return true;
-        }
-        return false;
-    }
-
     deleteUserMemory(userId, guildId, index) {
         const key = `${userId}:${guildId}`;
         const memoryList = this.allMemories[key] || [];
