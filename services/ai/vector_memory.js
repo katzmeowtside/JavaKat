@@ -41,9 +41,9 @@ class VectorMemory {
         try {
             const result = await genAITextClient.models.embedContent({
                 model: this.model,
-                contents: [{ parts: [{ text: text }] }]
+                contents: text
             });
-            return result.embedding.values;
+            return result.embeddings?.[0]?.values || null;
         } catch (e) {
             logError(e, `Failed to get embedding for text: ${text.substring(0, 50)}...`);
             return null;

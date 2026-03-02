@@ -80,9 +80,9 @@ class AmbientMemory {
         try {
             const result = await genAITextClient.models.embedContent({
                 model: this.embeddingModel,
-                contents: [{ parts: [{ text }] }]
+                contents: text
             });
-            return result.embedding.values;
+            return result.embeddings?.[0]?.values || null;
         } catch (e) {
             logError(e, `AmbientMemory: Embedding failed for "${text.substring(0, 50)}..."`);
             return null;
