@@ -39,6 +39,7 @@ const {
 } = require('./services/ai/engine');
 const { MemoryStore } = require('./services/ai/memory_store');
 const vectorMemory = require('./services/ai/vector_memory');
+const ambientMemory = require('./services/ai/ambient_memory');
 const { convoKey, stripBotMentions, pickMeow, buildUserContent } = require('./services/ai/prompt_builder');
 const { sendLargeMessageService } = require('./services/discord_utils');
 const { checkPaywall, recordUsage, getUserCapabilities } = require('./services/permissions/paywall');
@@ -152,6 +153,7 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
     // Add user message to history (internal storage style)
     const userContent = buildUserContent(contentText, imageUrls);
     convoHistory.push({ role: "user", content: userContent });
+    ambientMemory.recordMessage(message.author.id);
 
     // Trim history
     if (convoHistory.length > MAX_TURNS * 2) {
@@ -183,7 +185,24 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
                 logWarn(err, "Vector Memory Search Failed");
             }
 
-            let systemPrompt = await getSystemPrompt(message.author.id, message.member, isCreator, vectorContext);
+            // Ambient Memory Retrieval
+            let ambientContext = "";
+            try {
+                const ambientResults = await ambientMemory.search(contentText, message.author.id, guildIdStr, 5);
+                if (ambientResults.length > 0) {
+                    const lines = ambientResults.map(s => {
+                        const strength = s.weight >= 0.7 ? 'strong' : s.weight >= 0.4 ? 'moderate' : 'faint';
+                        return `- [${strength}] ${s.text}`;
+                    });
+                    ambientContext = "\n\n### AMBIENT CONTEXT (passively observed) ###\n" +
+                                     "These are things you've passively noticed about this user. Use them naturally — don't quote them directly.\n" +
+                                     lines.join('\n');
+                }
+            } catch (err) {
+                logWarn(err, "Ambient Memory Search Failed");
+            }
+
+            let systemPrompt = await getSystemPrompt(message.author.id, message.member, isCreator, vectorContext, ambientContext);
             
             if (message.client.debugMode) {
                 const errors = getRecentErrors();
@@ -293,7 +312,13 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
     
                 if (cleanReply) {
                     convoHistory.push({ role: "assistant", content: cleanReply });
-                    
+
+                    // Ambient memory extraction (fire-and-forget)
+                    if (ambientMemory.shouldExtract(message.author.id)) {
+                        ambientMemory.captureFromExchange(contentText, cleanReply, message.author.id, guildIdStr)
+                            .catch(e => logError(e, "Ambient Extraction Error"));
+                    }
+
                     if (!voiceOnly) {
                         await sendLargeMessageService(message, cleanReply);
                     }
@@ -358,6 +383,10 @@ client.once('clientReady', () => {
     
     updateStatus(client);
     startVerificationLoop(client);
+
+    // --- Ambient Memory Decay Sweep ---
+    ambientMemory.runDecaySweep();
+    setInterval(() => ambientMemory.runDecaySweep(), 60 * 60 * 1000);
 
     // --- Dev Narration Service ---
     const isDevNarrationEnabled = process.argv.includes('--enable-dev-narration') || process.argv.includes('-dn');

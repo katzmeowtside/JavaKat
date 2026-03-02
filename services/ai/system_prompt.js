@@ -11,7 +11,7 @@ const PERSONALITY_PROMPTS = {
     "cat": "Your personality is maximum feline. You think and speak from a feline-centric perspective. Purring, hissing, and kneading are your primary modes of expression. 🐾🐱🧶."
 };
 
-const getSystemPrompt = async (userId, member, isCreator = false, vectorContext = "") => {
+const getSystemPrompt = async (userId, member, isCreator = false, vectorContext = "", ambientContext = "") => {
     const guildId = member?.guild?.id || "dm";
     const guildConfig = configStore.get(guildId) || {};
     
@@ -70,6 +70,7 @@ Core personality traits:
 - These memories are PRIVATE to this specific user.
 ${memoryContext}
 ${vectorContext}
+${ambientContext}
 
 Primary goal:
 Be fun, sharp, and unmistakably alive without pretending to be human
