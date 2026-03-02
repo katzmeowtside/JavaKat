@@ -15,7 +15,7 @@ const get_temperature = () => {
 };
 
 const get_max_completion_tokens = () => {
-    return 500;
+    return 1024;
 };
 
 const get_max_turns = () => {
