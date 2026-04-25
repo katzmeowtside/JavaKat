@@ -56,6 +56,21 @@ describe('system_prompt', () => {
         expect(prompt).toContain('### YOUR MEMORIES OF THIS USER IN THIS SERVER ###');
     });
 
+    it('should include current time awareness', async () => {
+        const prompt = await getSystemPrompt('user1', { guild: { id: 'guild1' } });
+        expect(prompt).toContain('[CURRENT TIME:');
+        expect(prompt).toContain('(UTC)]');
+    });
+
+    it('should include user memories with relative time', async () => {
+        mockMemoryStore.getUserMemories.mockReturnValue([
+            { text: 'User loves pizza', timestamp: new Date().toISOString() }
+        ]);
+        const prompt = await getSystemPrompt('user1', { guild: { id: 'guild1' } });
+        expect(prompt).toContain('User loves pizza');
+        expect(prompt).toContain('(Saved');
+    });
+
     it('should include creator context', async () => {
         const prompt = await getSystemPrompt('user1', { guild: { id: 'guild1' } }, true);
         expect(prompt).toContain('### CREATOR OVERRIDE ###');

@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node --check:*)",
+      "Bash(for file in \"services/voice/transcript_buffer.js\" \"services/Google/client.js\" \"services/voice/tts_service.js\" \"services/ai/system_prompt.js\" \"services/ai/engine.js\" \"services/logging/file_logger.js\" \"services/voice/voice_manager_old.js\" \"services/ai/prompt_builder.js\")",
+      "Bash(do)",
+      "Bash(if [ -f \"$file\" ])",
+      "Bash(then)",
+      "Bash(echo:*)",
+      "Bash(else)",
+      "Bash(fi:*)",
+      "Bash(done)"
+    ]
+  }
+}

@@ -39,9 +39,19 @@ class MemoryStore {
 
     saveUserMemory(userId, guildId, newMemory) {
         const key = `${userId}:${guildId}`;
-        const memoryList = this.allMemories[key] || [];
-        if (!memoryList.includes(newMemory)) {
-            memoryList.push(newMemory);
+        let memoryList = this.allMemories[key] || [];
+        
+        // Check if it's already there (either as string or object)
+        const exists = memoryList.some(m => {
+            const text = typeof m === 'string' ? m : m.text;
+            return text === newMemory;
+        });
+
+        if (!exists) {
+            memoryList.push({
+                text: newMemory,
+                timestamp: new Date().toISOString()
+            });
             this.allMemories[key] = memoryList;
             fs.writeFileSync(this.memoryPath, JSON.stringify(this.allMemories, null, 2), 'utf-8');
         }

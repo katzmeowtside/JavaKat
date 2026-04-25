@@ -166,6 +166,7 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
             try {
                 const vectorMemories = await vectorMemory.search(contentText, 3, { userId: message.author.id, guildId: guildIdStr });
                 if (vectorMemories.length > 0) {
+                    const { DateTime } = require('luxon');
                     const sanitize = (val) => val
                         .replace(/```[\s\S]*?```/g, "") // Strip triple backtick blocks
                         .replace(/`/g, "")             // Remove inline backticks
@@ -173,12 +174,16 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
                         .trim();
 
                     const sanitizedMems = vectorMemories
-                        .map(m => sanitize(m.text))
-                        .filter(t => t.length > 0);
+                        .map(m => {
+                            const text = sanitize(m.text);
+                            const timeAgo = m.metadata?.timestamp ? DateTime.fromISO(m.metadata.timestamp).toRelative() : 'some time ago';
+                            return text.length > 0 ? `- (Recorded ${timeAgo}): ${text}` : null;
+                        })
+                        .filter(t => t !== null);
 
                     if (sanitizedMems.length > 0) {
                         vectorContext = "\n\n### RELEVANT MEMORIES (SEMANTIC) ###\n" + 
-                                        sanitizedMems.map(t => `- ${t}`).join('\n');
+                                        sanitizedMems.join('\n');
                     }
                 }
             } catch (err) {
@@ -190,9 +195,11 @@ client.generateAIResponse = async function(message, contentText, imageUrls, conv
             try {
                 const ambientResults = await ambientMemory.search(contentText, message.author.id, guildIdStr, 5);
                 if (ambientResults.length > 0) {
+                    const { DateTime } = require('luxon');
                     const lines = ambientResults.map(s => {
                         const strength = s.weight >= 0.7 ? 'strong' : s.weight >= 0.4 ? 'moderate' : 'faint';
-                        return `- [${strength}] ${s.text}`;
+                        const timeAgo = DateTime.fromISO(s.createdAt).toRelative() || 'recently';
+                        return `- [${strength}] (Observed ${timeAgo}): ${s.text}`;
                     });
                     ambientContext = "\n\n### AMBIENT CONTEXT (passively observed) ###\n" +
                                      "These are things you've passively noticed about this user. Use them naturally — don't quote them directly.\n" +

@@ -1,5 +1,6 @@
 const { JsonStore } = require('../storage/json_store');
 const { MemoryStore } = require('./memory_store');
+const { DateTime } = require('luxon');
 
 const configStore = new JsonStore('server_configs.json');
 const memoryStore = new MemoryStore();
@@ -15,6 +16,10 @@ const getSystemPrompt = async (userId, member, isCreator = false, vectorContext 
     const guildId = member?.guild?.id || "dm";
     const guildConfig = configStore.get(guildId) || {};
     
+    // Time Awareness
+    const now = DateTime.now().setZone('UTC'); // Using UTC as a standard base
+    const timeContext = `\n[CURRENT TIME: ${now.toFormat('ffff')} (UTC)]`;
+    
     let personalityPrompt = "";
     if (guildConfig.personality === "custom") {
         personalityPrompt = `CUSTOM OVERRIDE: ${guildConfig.custom_prompt}`;
@@ -26,7 +31,16 @@ const getSystemPrompt = async (userId, member, isCreator = false, vectorContext 
     let memoryContext = "";
     if (memories.length > 0) {
         memoryContext = "\n\n### YOUR MEMORIES OF THIS USER IN THIS SERVER ###\n" + 
-                        memories.map((m, i) => `- ${m}`).join('\n');
+                        memories.map((m, i) => {
+                            const text = typeof m === 'string' ? m : m.text;
+                            const timestamp = typeof m === 'string' ? null : m.timestamp;
+                            let timeStr = "";
+                            if (timestamp) {
+                                const rel = DateTime.fromISO(timestamp).toRelative();
+                                timeStr = ` (Saved ${rel})`;
+                            }
+                            return `- ${text}${timeStr}`;
+                        }).join('\n');
     }
 
     let creatorContext = "";
@@ -36,6 +50,7 @@ const getSystemPrompt = async (userId, member, isCreator = false, vectorContext 
 
     return `
 You are KatBot.
+${timeContext}
 ${personalityPrompt}
 ${creatorContext}
 
